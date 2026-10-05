@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import PeopleRevealDeck from "../../components/PeopleRevealDeck";
+import PersonCard from "../../components/PersonCard";
 
 const core = [
   {
@@ -104,27 +104,6 @@ export default function Core() {
 
       <section className="people-hero section-shell">
 
-        {/* KICKER */}
-
-        <motion.p
-          className="section-kicker"
-          initial={{
-            opacity: 0,
-            y: 20,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.35,
-            ease: "easeOut",
-          }}
-        >
-          [ CURRENT COMMAND / ACTIVE TEAM ]
-        </motion.p>
-
-
         {/* MAIN TITLE */}
 
         <h1>
@@ -193,22 +172,6 @@ export default function Core() {
             and slightly chaotic late-night build session.
           </p>
 
-
-          <motion.b
-            initial={{
-              opacity: 0,
-            }}
-            animate={{
-              opacity: 1,
-            }}
-            transition={{
-              duration: 0.3,
-              delay: 1,
-            }}
-          >
-            {String(core.length).padStart(2, "0")} CORE MEMBERS
-          </motion.b>
-
         </motion.div>
 
       </section>
@@ -219,33 +182,13 @@ export default function Core() {
          ========================= */}
 
       <motion.section
-        className="section-shell"
-
-        initial={{
-          opacity: 0,
-          y: 45,
-        }}
-
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-
-        transition={{
-          duration: 0.5,
-          delay: 1.55,
-          ease: "easeOut",
-        }}
+        className="section-shell profile-grid"
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        aria-label="Core committee members"
       >
-
-        <PeopleRevealDeck
-          people={core}
-          title="Core"
-          heading="Meet the people"
-          subheading="driving the chapter."
-          showProgress={true}
-        />
-
+        {core.map((person, index) => <PersonCard person={person} index={index} className="profile-card" key={person.name} />)}
       </motion.section>
 
     </div>

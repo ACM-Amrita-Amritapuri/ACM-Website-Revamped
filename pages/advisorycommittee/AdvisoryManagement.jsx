@@ -97,7 +97,7 @@ const Advisory = () => {
             background: '#071A2B',
           },
           '&::-webkit-scrollbar-thumb': {
-            background: '#D6C507',
+            background: '#C6DBE7',
             borderRadius: '20px',
             border: '3px solid #071A2B',
           },

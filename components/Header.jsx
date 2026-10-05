@@ -2,8 +2,9 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import SiteSearch from "./SiteSearch";
 
-const links=[{label:"About",href:"/about"},{label:"SIGs",href:"/sigs"},{label:"Events",href:"/events"},{label:"Achievements",href:"/achievements"},{label:"Core",href:"/core"},{label:"Alumni",href:"/alumni"},{label:"Faculty",href:"/faculty"},{label:"Contact",href:"/contact"}];
+const links=[{label:"SIGs",href:"/sigs"},{label:"Events",href:"/events"},{label:"Achievements",href:"/achievements"},{label:"Core",href:"/core"},{label:"Alumni",href:"/alumni"},{label:"Faculty",href:"/faculty"}];
 
 export default function Header(){
   const [open,setOpen]=useState(false);
@@ -11,46 +12,19 @@ export default function Header(){
   
   return (
     <header className="site-header">
-      
-      {/* 
-        This style block forces the Cyber Aurora theme onto your navigation links
-        and upgrades the JOIN button to a glowing gradient.
-      */}
-      <style dangerouslySetInnerHTML={{__html: `
-        .site-header nav a:hover {
-          color: #D6C507 !important;
-        }
-        .site-header nav a.active {
-          color: #D6C507 !important;
-        }
-        .site-header nav a.active::after {
-          background-color: #D6C507 !important;
-        }
-        .site-header .nav-cta {
-          background: #D6C507 !important;
-          color: #ffffff !important;
-          border: none !important;
-          box-shadow: 0 0 15px rgba(214, 197, 7, 0.2) !important;
-          transition: all 0.3s ease !important;
-        }
-        .site-header .nav-cta:hover {
-          background: #FFFFFF !important;
-          box-shadow: 0 0 20px rgba(214, 197, 7, 0.24) !important;
-        }
-      `}} />
-
       <div className="section-shell header-inner">
         <Link href="/" className="brand" aria-label="ACM Amritapuri home">
           <Image src="/Logo.png" alt="" width={174} height={38} priority/>
         </Link>
-        <button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open} aria-label="Toggle navigation">
+        <button className="menu-button" onClick={()=>setOpen(!open)} aria-expanded={open} aria-label="Toggle navigation" aria-controls="main-navigation">
           <span/>
           <span/>
         </button>
-        <nav className={open?"open":""} aria-label="Main navigation">
+        <nav id="main-navigation" className={open?"open":""} aria-label="Main navigation">
           {links.map(link=>
             <Link 
-              className={router.pathname===link.href?"active":""} 
+              className={router.pathname===link.href?"active":""}
+              aria-current={router.pathname===link.href?"page":undefined}
               href={link.href} 
               key={link.label} 
               onClick={event=>{
@@ -62,6 +36,7 @@ export default function Header(){
             </Link>
           )}
         </nav>
+        <SiteSearch />
       </div>
     </header>
   );

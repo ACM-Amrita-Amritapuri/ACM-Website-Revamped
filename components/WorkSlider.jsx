@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BsArrowRight } from "react-icons/bs";
-import { Pagination, Navigation } from "swiper";
+import { Pagination, Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
 import "swiper/css";
@@ -95,7 +95,7 @@ const WorkSlider = () => {
 
                     {/* overlay gradient */}
                     <div
-                      className="absolute inset-0 bg-gradient-to-l from-transparent via-[#0B2033] to-[#D6C507] opacity-0 group-hover:opacity-80 transition-all duration-700"
+                      className="absolute inset-0 bg-gradient-to-l from-transparent via-[#0B2033] to-[#C6DBE7] opacity-0 group-hover:opacity-80 transition-all duration-700"
                       aria-hidden
                     />
 
@@ -131,7 +131,7 @@ const WorkSlider = () => {
   className="swiper-button-prev"
   style={{
     left: "-50px",
-    color: "#be2188", // Setting the color
+    color: "#C6DBE7",
     width: "44px",
     height: "44px",
     borderRadius: "50%",
@@ -156,7 +156,7 @@ const WorkSlider = () => {
   className="swiper-button-next"
   style={{
     right: "-50px",
-    color: "#be2188", // Setting the color
+    color: "#C6DBE7",
     width: "44px",
     height: "44px",
     borderRadius: "50%",

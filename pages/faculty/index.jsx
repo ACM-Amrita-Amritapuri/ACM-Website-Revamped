@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import PeopleRevealDeck from "../../components/PeopleRevealDeck";
+import PersonCard from "../../components/PersonCard";
 
 const faculty = [
   {
@@ -55,33 +54,9 @@ const faculty = [
 ];
 
 export default function Faculty() {
-  const [showPeople, setShowPeople] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowPeople(true);
-    }, 1900);
-
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
     <div className="subpage people-clean-page faculty-clean-page">
-
       <section className="people-hero section-shell">
-
-        <motion.p
-          className="section-kicker"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.35,
-            ease: "easeOut",
-          }}
-        >
-          [ GUIDANCE / FACULTY ]
-        </motion.p>
-
         <h1>
           <motion.span
             initial={{ opacity: 0, y: 70 }}
@@ -120,51 +95,17 @@ export default function Faculty() {
             THE EXPERIMENT.
           </motion.span>
         </h1>
-
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{
-            duration: 0.45,
-            delay: 0.85,
-            ease: "easeOut",
-          }}
-        >
-          <p>
-            Faculty mentors who protect the space to explore, open doors,
-            and help student ambition become sustainable impact.
-          </p>
-
-          <motion.b
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{
-              duration: 0.3,
-              delay: 1.15,
-            }}
-          >
-            {String(faculty.length).padStart(2, "0")} FACULTY MEMBERS
-          </motion.b>
-        </motion.div>
-
       </section>
 
-      {showPeople && (
-        <motion.section
-          className="section-shell"
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: 0.45,
-            ease: "easeOut",
-          }}
-        >
-          <PeopleRevealDeck
-            title="Faculty"
-            people={faculty}
-          />
-        </motion.section>
-      )}
+      <motion.section
+        className="section-shell profile-grid"
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        aria-label="Faculty mentors"
+      >
+        {faculty.map((person, index) => <PersonCard person={person} index={index} className="profile-card" key={person.name} />)}
+      </motion.section>
 
     </div>
   );

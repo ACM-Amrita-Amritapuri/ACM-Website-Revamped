@@ -8,7 +8,7 @@ export default function FacultyCards(props) {
 
     return (
         <div
-            className={`relative flex flex-col items-center bg-[#393970] shadow-xl shadow-[#8383fd] hover:shadow-[#bc86ff] hover:bg-[#000000] rounded-lg p-[8px] glowing-border transition-all duration-300 transform ${hover ? 'scale-110' : 'scale-100'} transform ${mg}`}
+            className={`relative flex flex-col items-center bg-[#5a7d8c] shadow-xl shadow-[#5a7d8c] hover:shadow-[#5a7d8c] hover:bg-[#000000] rounded-lg p-[8px] glowing-border transition-all duration-300 transform ${hover ? 'scale-110' : 'scale-100'} transform ${mg}`}
             style={{ width: width, height: height }}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
@@ -16,7 +16,7 @@ export default function FacultyCards(props) {
             <div>
                 <Image src={src} alt={name} width={width} height={height} className="rounded-lg object-cover" />
             </div>
-            <div className="absolute bottom-0 w-full rounded-[px] bg-black shadow-lg shadow-[#393970] bg-opacity-100 text-center text-white py-2">
+            <div className="absolute bottom-0 w-full rounded-[px] bg-black shadow-lg shadow-[#5a7d8c] bg-opacity-100 text-center text-white py-2">
                 <p className="text-xl text-white">{name}</p>
                 <p className="text-[15px] text-white">{position}</p>
             </div>

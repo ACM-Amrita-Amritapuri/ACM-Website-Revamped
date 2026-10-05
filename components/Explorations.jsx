@@ -137,12 +137,12 @@ export default function Explorations({ sig = {} }) {
   return (
     <>
       <section ref={sectionRef} id="achievements" className="relative z-10" style={{ minHeight: `${SCROLL_VH}vh` }}>
-        <div ref={pinnedRef} className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-transparent via-[#020204]/40 to-[#020204]">
+        <div ref={pinnedRef} className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-transparent via-[#2e4359]/40 to-[#2e4359]">
           <style>{`
             /* Plasma Orange lightning flashes */
-            @keyframes lightning-flash { 0%, 93%, 95%, 97%, 100% { opacity: 0; } 94%, 96% { opacity: 0.15; background-color: #f97316; } }
+            @keyframes lightning-flash { 0%, 93%, 95%, 97%, 100% { opacity: 0; } 94%, 96% { opacity: 0.15; background-color: #c6dbe7; } }
             /* Orange/Amber background pulse */
-            @keyframes pulse-rift { 0%, 100% { opacity: 0.2; filter: drop-shadow(0 0 8px #f97316); } 50% { opacity: 0.5; filter: drop-shadow(0 0 20px #eab308); } }
+            @keyframes pulse-rift { 0%, 100% { opacity: 0.2; filter: drop-shadow(0 0 8px #c6dbe7); } 50% { opacity: 0.5; filter: drop-shadow(0 0 20px #5a7d8c); } }
             @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
             .animate-lightning { animation: lightning-flash 9s infinite alternate; }
             .animate-pulse-rift { animation: pulse-rift 4s infinite ease-in-out; }
@@ -151,9 +151,9 @@ export default function Explorations({ sig = {} }) {
           <div className="absolute inset-0 pointer-events-none z-[2] animate-lightning" />
           
           <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-64 pointer-events-none z-0 flex items-center justify-center animate-pulse-rift">
-            <svg viewBox="0 0 100 800" className="h-full w-full text-orange-600 fill-current opacity-20">
+            <svg viewBox="0 0 100 800" className="h-full w-full text-sky-600 fill-current opacity-20">
               <path d="M 50,0 Q 48,100 52,200 Q 55,300 48,400 Q 43,500 51,600 Q 55,700 50,800 L 51,800 Q 56,700 52,600 Q 44,500 49,400 Q 56,300 53,200 Q 49,100 51,0 Z" />
-              <path d="M 50,250 Q 30,230 15,200 M 52,380 Q 75,410 90,430 M 47,550 Q 25,580 10,620 M 53,150 Q 70,120 85,90" stroke="#f97316" strokeWidth="1.5" fill="none" className="opacity-40" />
+              <path d="M 50,250 Q 30,230 15,200 M 52,380 Q 75,410 90,430 M 47,550 Q 25,580 10,620 M 53,150 Q 70,120 85,90" stroke="#c6dbe7" strokeWidth="1.5" fill="none" className="opacity-40" />
             </svg>
           </div>
           
@@ -165,8 +165,8 @@ export default function Explorations({ sig = {} }) {
                 style={{ 
                   top: star.top, left: star.left, width: star.size, height: star.size, opacity: star.opacity, 
                   animation: `twinkle ${star.duration}s ${star.delay}s ease-in-out infinite alternate`,
-                  background: i % 2 === 0 ? 'rgba(249,115,22,0.3)' : 'rgba(234,179,8,0.3)',
-                  boxShadow: i % 2 === 0 ? '0 0 6px #f97316' : '0 0 6px #eab308'
+                  background: i % 2 === 0 ? 'rgba(198,219,231,0.3)' : 'rgba(90,125,140,0.3)',
+                  boxShadow: i % 2 === 0 ? '0 0 6px #c6dbe7' : '0 0 6px #5a7d8c'
                 }} 
               />
             ))}
@@ -182,12 +182,12 @@ export default function Explorations({ sig = {} }) {
             <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
               <motion.div className="text-center px-6 max-w-md pointer-events-auto" initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}>
                 <div className="flex items-center justify-center gap-3 mb-3">
-                  <div className="w-8 h-px bg-orange-500/50" />
-                  <span className="text-[10px] text-orange-500 uppercase tracking-[0.35em] font-bold font-retro">INVESTIGATIONS</span>
-                  <div className="w-8 h-px bg-orange-500/50" />
+                  <div className="w-8 h-px bg-sky-500/50" />
+                  <span className="text-[10px] text-sky-500 uppercase tracking-[0.35em] font-bold font-retro">INVESTIGATIONS</span>
+                  <div className="w-8 h-px bg-sky-500/50" />
                 </div>
                 <h2 className="text-5xl md:text-6xl font-extrabold uppercase text-neutral-200 leading-tight mb-4 font-display">
-                  <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(249,115,22,0.4)]">
+                  <span className="bg-gradient-to-r from-sky-500 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(198,219,231,0.4)]">
                     Gallery
                   </span>
                 </h2>
@@ -203,7 +203,7 @@ export default function Explorations({ sig = {} }) {
             <motion.img 
               src={lightbox.image} 
               alt="" 
-              className="max-w-full max-h-full rounded-2xl border border-white/10 object-contain shadow-[0_0_40px_rgba(249,115,22,0.15)]" 
+              className="max-w-full max-h-full rounded-2xl border border-white/10 object-contain shadow-[0_0_40px_rgba(198,219,231,0.15)]"
               initial={{ scale: 0.85, opacity: 0 }} 
               animate={{ scale: 1, opacity: 1 }} 
               exit={{ scale: 0.85, opacity: 0 }} 
@@ -229,8 +229,8 @@ function SpiralCard({ card, onCardClick, innerRef }) {
           onClick={onCardClick}
         >
           <img src={card.image} alt="" loading="lazy" className="w-full aspect-[21/9] object-cover opacity-80 transition-opacity duration-300 hover:opacity-100" draggable={false} />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#020204]/80 pointer-events-none" />
-          <div className="absolute inset-0 border border-orange-500/20 rounded-2xl pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#2e4359]/80 pointer-events-none" />
+          <div className="absolute inset-0 border border-sky-500/20 rounded-2xl pointer-events-none" />
         </motion.div>
       </div>
     </div>

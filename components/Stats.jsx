@@ -61,13 +61,13 @@ export default function Stats({ sig }) {
           transition={{ duration: 1, ease: [0.25, 0.1, 0.25, 1] }}
         >
           <div className="mb-4 flex items-center justify-center gap-3">
-            <div className="h-px w-8 bg-orange-500/50" />
-            <span className="text-xs font-bold uppercase tracking-[0.3em] text-orange-500 font-retro">METRICS</span>
-            <div className="h-px w-8 bg-orange-500/50" />
+            <div className="h-px w-8 bg-sky-500/50" />
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-sky-500 font-retro">METRICS</span>
+            <div className="h-px w-8 bg-sky-500/50" />
           </div>
           <h2 className="text-4xl font-extrabold uppercase leading-tight text-neutral-200 font-display md:text-5xl">
             {/* Added fallback to sig.title if shortName is missing */}
-            {sig.shortName || sig.title} telemetry <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(249,115,22,0.4)]">recorded</span>
+            {sig.shortName || sig.title} telemetry <span className="bg-gradient-to-r from-sky-500 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(198,219,231,0.4)]">recorded</span>
           </h2>
         </motion.div>
 
@@ -92,10 +92,10 @@ function StatItem({ stat, index, inView }) {
       transition={{ duration: 0.8, delay: index * 0.15, ease: [0.25, 0.1, 0.25, 1] }}
     >
       <span
-        className="mb-3 text-6xl leading-none font-retro tabular-nums md:text-7xl drop-shadow-[0_0_20px_rgba(249,115,22,0.4)]"
+        className="mb-3 text-6xl leading-none font-retro tabular-nums md:text-7xl drop-shadow-[0_0_20px_rgba(198,219,231,0.4)]"
         style={{
           // Changed number gradient to Orange/Amber
-          background: 'linear-gradient(90deg, #f97316 0%, #facc15 100%)',
+          background: 'linear-gradient(90deg, #c6dbe7 0%, #5a7d8c 100%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
@@ -103,7 +103,7 @@ function StatItem({ stat, index, inView }) {
       >
         {count}{stat.suffix}
       </span>
-      <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-orange-500 font-retro">
+      <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-sky-500 font-retro">
         {stat.label}
       </p>
       <p className="max-w-[180px] text-xs leading-relaxed text-neutral-400 font-body">

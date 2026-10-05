@@ -10,16 +10,16 @@ export default function Domains({ sig }) {
         {/* Section Header */}
         <div className="mb-16 text-center">
           <div className="mb-3 flex items-center justify-center gap-2">
-            <span className="h-px w-6 bg-orange-500/50" />
-            <span className="text-xs font-bold uppercase tracking-[0.3em] text-orange-500 font-retro">
+            <span className="h-px w-6 bg-sky-500/50" />
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-sky-500 font-retro">
               OPERATIONS
             </span>
-            <span className="h-px w-6 bg-orange-500/50" />
+            <span className="h-px w-6 bg-sky-500/50" />
           </div>
 
           <h2 className="text-4xl font-black uppercase tracking-tight text-white font-display md:text-5xl lg:text-6xl">
             CHOOSE YOUR{' '}
-            <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(249,115,22,0.4)]">
+            <span className="bg-gradient-to-r from-sky-500 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(198,219,231,0.4)]">
               MISSION PATH
             </span>
           </h2>
@@ -44,15 +44,15 @@ export default function Domains({ sig }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.02] p-6 shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-orange-500/50 hover:bg-white/[0.05] hover:shadow-[0_0_30px_rgba(249,115,22,0.15)]"
+                className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.02] p-6 shadow-xl backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-sky-500/50 hover:bg-white/[0.05] hover:shadow-[0_0_30px_rgba(198,219,231,0.15)]"
               >
                 <div>
                   {/* Card Icon Accent */}
-                  <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-950/30 text-orange-400">
+                  <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-950/30 text-sky-400">
                     <span className="text-sm font-bold font-retro">{index + 1}</span>
                   </div>
 
-                  <h3 className="text-xl font-bold text-white font-display transition-colors group-hover:text-orange-300">
+                  <h3 className="text-xl font-bold text-white font-display transition-colors group-hover:text-sky-300">
                     {title}
                   </h3>
 
@@ -67,7 +67,7 @@ export default function Domains({ sig }) {
                     {skills.map((skill, sIdx) => (
                       <div
                         key={sIdx}
-                        className="rounded-lg border border-orange-500/20 bg-orange-950/20 py-2 text-center text-xs font-bold uppercase tracking-wider text-orange-300 font-retro transition-colors duration-200 group-hover:border-orange-500/40 group-hover:bg-orange-900/30"
+                        className="rounded-lg border border-sky-500/20 bg-sky-950/20 py-2 text-center text-xs font-bold uppercase tracking-wider text-sky-300 font-retro transition-colors duration-200 group-hover:border-sky-500/40 group-hover:bg-sky-900/30"
                       >
                         {skill}
                       </div>

@@ -26,14 +26,14 @@ export default function CyberWorks({ sig }) {
         >
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <div className="h-px w-8 bg-red-900/50" />
-              <span className="text-xs font-bold uppercase tracking-[0.3em] text-red-500 font-retro">
+              <div className="h-px w-8 bg-teal-900/50" />
+              <span className="text-xs font-bold uppercase tracking-[0.3em] text-teal-500 font-retro">
                 {sig.worksEyebrow || 'OPERATIONS LOG'}
               </span>
             </div>
             <h2 className="text-4xl font-extrabold uppercase leading-tight text-neutral-200 font-display md:text-5xl">
               {sig.worksHeadingPlain || 'Classified'}{' '}
-              <span className="text-red-600 stranger-glow">
+              <span className="text-teal-600 stranger-glow">
                 {sig.worksHeadingHighlight || 'archives'}
               </span>
             </h2>
@@ -46,10 +46,10 @@ export default function CyberWorks({ sig }) {
             href={GITHUB_ORG}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative hidden items-center gap-2 rounded-full border border-red-950/60 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-red-500 transition-all duration-300 hover:border-red-600/60 md:inline-flex font-retro"
+            className="relative hidden items-center gap-2 rounded-full border border-teal-950/60 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-teal-500 transition-all duration-300 hover:border-teal-600/60 md:inline-flex font-retro"
           >
             Open GitHub vault
-            <span className="text-red-700">-&gt;</span>
+            <span className="text-teal-700">-&gt;</span>
           </a>
         </motion.div>
 
@@ -79,7 +79,7 @@ function CyberProjectCard({ project }) {
       href={GITHUB_ORG}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative block w-full overflow-hidden rounded-2xl border border-red-950/40 bg-[#090002]/40 cursor-pointer aspect-[4/3]"
+      className="group relative block w-full overflow-hidden rounded-2xl border border-teal-950/40 bg-[#2e4359]/40 cursor-pointer aspect-[4/3]"
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       initial={{ opacity: 0, y: 40 }}
@@ -96,7 +96,7 @@ function CyberProjectCard({ project }) {
         transition={{ duration: 0.5, ease: 'easeOut' }}
       />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,#000_1px,transparent_1px)] bg-[length:4px_4px] opacity-20 mix-blend-multiply" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020204]/95 via-[#020204]/25 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2e4359]/95 via-[#2e4359]/25 to-transparent" />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
         <h3 className="text-lg font-semibold leading-tight text-neutral-100 font-body">{project.title}</h3>
@@ -104,20 +104,20 @@ function CyberProjectCard({ project }) {
       </div>
 
       <motion.div
-        className="absolute inset-0 flex flex-col justify-between bg-[#020204]/85 p-6 backdrop-blur-lg vhs-noise"
+        className="absolute inset-0 flex flex-col justify-between bg-[#2e4359]/85 p-6 backdrop-blur-lg vhs-noise"
         animate={{ opacity: hovered ? 1 : 0 }}
         transition={{ duration: 0.3 }}
       >
         <div className="flex flex-wrap gap-2">
           {project.tags.map((tag) => (
-            <span key={tag} className="rounded-full border border-red-950 bg-red-950/20 px-2.5 py-1 text-[11px] text-red-500 font-retro">
+            <span key={tag} className="rounded-full border border-teal-950 bg-teal-950/20 px-2.5 py-1 text-[11px] text-teal-500 font-retro">
               {tag}
             </span>
           ))}
         </div>
         <div>
           <p className="mb-4 max-w-xs text-sm text-neutral-400 font-body">{project.subtitle}</p>
-          <span className="relative inline-flex rounded-full bg-red-600 px-4 py-2 text-sm font-bold uppercase text-white shadow-md shadow-red-950/30 font-retro">
+          <span className="relative inline-flex rounded-full bg-teal-600 px-4 py-2 text-sm font-bold uppercase text-white shadow-md shadow-teal-950/30 font-retro">
             Open directory
           </span>
         </div>

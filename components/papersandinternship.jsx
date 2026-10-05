@@ -43,19 +43,19 @@ export default function InternshipsAndPapers({ sig }) {
 
   return (
     <section id="internships-papers" className="relative bg-transparent py-24 px-6 md:px-12 overflow-hidden border-b border-white/10 w-full z-10">
-      {/* Cinematic Cyber Ambient Glow - Changed from purple to orange */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-orange-900/10 rounded-full blur-[140px] pointer-events-none" />
+      {/* Cyber accent glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-sky-900/10 rounded-full blur-[140px] pointer-events-none" />
       
       <div className="max-w-7xl mx-auto relative z-10">
         
         {/* Section Header */}
         <div className="mb-20">
           <div className="flex items-center gap-2 mb-3">
-            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse shadow-[0_0_8px_#f97316]" />
-            <span className="text-[10px] font-retro tracking-[0.4em] text-orange-500 uppercase font-bold">DISPATCHES</span>
+            <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse shadow-[0_0_8px_#c6dbe7]" />
+            <span className="text-[10px] font-retro tracking-[0.4em] text-sky-500 uppercase font-bold">DISPATCHES</span>
           </div>
           <h2 className="text-4xl md:text-6xl font-black uppercase tracking-tight text-neutral-200 font-display">
-            INTERNSHIPS & <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(249,115,22,0.4)]">PUBLICATIONS</span>
+            INTERNSHIPS & <span className="bg-gradient-to-r from-sky-500 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(198,219,231,0.4)]">PUBLICATIONS</span>
           </h2>
           <p className="text-sm text-neutral-400 mt-3 max-w-xl font-body leading-relaxed">
             Real-world impact. Review the industry placements and published research contributions delivered by our unit.
@@ -66,7 +66,7 @@ export default function InternshipsAndPapers({ sig }) {
         {internships.length > 0 && (
           <div className="mb-20">
             <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-8">
-              <h3 className="text-xs font-retro tracking-[0.3em] text-orange-500 uppercase font-black">
+              <h3 className="text-xs font-retro tracking-[0.3em] text-sky-500 uppercase font-black">
                 // SYSTEM PLACEMENTS
               </h3>
               <span className="text-xs text-neutral-500 font-retro">[{internships.length} RECOGNIZED]</span>
@@ -80,18 +80,18 @@ export default function InternshipsAndPapers({ sig }) {
                   <motion.div
                     key={idx}
                     // Glassmorphism update
-                    className="group relative bg-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-md hover:border-orange-500/50 hover:shadow-[0_0_30px_rgba(249,115,22,0.15)] transition-all duration-300"
+                    className="group relative bg-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-md hover:border-sky-500/50 hover:shadow-[0_0_30px_rgba(198,219,231,0.15)] transition-all duration-300"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: (idx % 2) * 0.1 }}
                   >
-                    <div className="absolute top-0 left-0 w-1 h-full bg-transparent group-hover:bg-orange-500 rounded-l-2xl transition-colors shadow-[0_0_10px_#f97316_inset]" />
+                    <div className="absolute top-0 left-0 w-1 h-full bg-transparent group-hover:bg-sky-500 rounded-l-2xl transition-colors shadow-[0_0_10px_#c6dbe7_inset]" />
                     
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="space-y-2">
                         {/* HUGE STUDENT NAME */}
-                        <h4 className="text-2xl md:text-3xl font-black uppercase tracking-wide text-neutral-100 font-display group-hover:text-orange-400 transition-colors duration-300">
+                        <h4 className="text-2xl md:text-3xl font-black uppercase tracking-wide text-neutral-100 font-display group-hover:text-sky-400 transition-colors duration-300">
                           {studentName}
                         </h4>
                         <p className="text-base text-neutral-300 font-body tracking-wide">
@@ -103,7 +103,7 @@ export default function InternshipsAndPapers({ sig }) {
                       </div>
                       
                       <div className="shrink-0">
-                        <div className="mx-auto mb-5 flex h-36 w-36 items-center justify-center shadow-[0_0_15px_rgba(249,115,22,0.1)] rounded-full">
+                        <div className="mx-auto mb-5 flex h-36 w-36 items-center justify-center shadow-[0_0_15px_rgba(198,219,231,0.1)] rounded-full">
                           <img src={localLogoUrl} alt={`${company} logo`} loading="lazy" className="h-36 w-36 rounded-full object-cover" />
                         </div>
                       </div>
@@ -119,7 +119,7 @@ export default function InternshipsAndPapers({ sig }) {
         {papers.length > 0 && (
           <div>
             <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-8">
-              <h3 className="text-xs font-retro tracking-[0.3em] text-amber-500 uppercase font-black">
+              <h3 className="text-xs font-retro tracking-[0.3em] text-teal-500 uppercase font-black">
                 // RESEARCH ARCHIVES
               </h3>
               <span className="text-xs text-neutral-500 font-retro">[{papers.length} INDEXED]</span>
@@ -133,18 +133,18 @@ export default function InternshipsAndPapers({ sig }) {
                   <motion.div
                     key={idx}
                     // Glassmorphism update
-                    className="group relative bg-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-md hover:border-amber-500/50 hover:shadow-[0_0_30px_rgba(245,158,11,0.15)] transition-all duration-300"
+                    className="group relative bg-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-8 backdrop-blur-md hover:border-teal-500/50 hover:shadow-[0_0_30px_rgba(90,125,140,0.15)] transition-all duration-300"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: (idx % 2) * 0.1 }}
                   >
-                    <div className="absolute top-0 right-0 w-1 h-full bg-transparent group-hover:bg-amber-500 rounded-r-2xl transition-colors shadow-[0_0_10px_#f59e0b_inset]" />
+                    <div className="absolute top-0 right-0 w-1 h-full bg-transparent group-hover:bg-teal-500 rounded-r-2xl transition-colors shadow-[0_0_10px_#5a7d8c_inset]" />
                     
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-4">
                         {/* HUGE AUTHOR NAME */}
-                        <h4 className="text-2xl md:text-3xl font-black uppercase tracking-wide text-neutral-100 font-display group-hover:text-amber-400 transition-colors duration-300">
+                        <h4 className="text-2xl md:text-3xl font-black uppercase tracking-wide text-neutral-100 font-display group-hover:text-teal-400 transition-colors duration-300">
                           {authorName}
                         </h4>
                         <span className="text-xs font-retro text-neutral-500 tracking-wider shrink-0">{year}</span>
@@ -155,7 +155,7 @@ export default function InternshipsAndPapers({ sig }) {
                       </p>
                       
                       <div className="pt-2">
-                        <span className="inline-block text-[10px] font-retro font-bold tracking-widest text-amber-300 bg-amber-900/20 border border-amber-500/30 px-3 py-1.5 rounded-lg uppercase">
+                        <span className="inline-block text-[10px] font-retro font-bold tracking-widest text-teal-300 bg-teal-900/20 border border-teal-500/30 px-3 py-1.5 rounded-lg uppercase">
                           {conference}
                         </span>
                       </div>

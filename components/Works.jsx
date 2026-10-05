@@ -63,14 +63,14 @@ export default function Works({ sig }) {
         >
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <div className="h-px w-8 bg-orange-500/50" />
-              <span className="text-xs font-bold uppercase tracking-[0.3em] text-orange-500 font-retro">
+              <div className="h-px w-8 bg-sky-500/50" />
+              <span className="text-xs font-bold uppercase tracking-[0.3em] text-sky-500 font-retro">
                 {isCyber ? 'SECURITY ARSENAL' : 'FEATURED WORKS'}
               </span>
             </div>
             
             <h2 className="text-4xl font-extrabold uppercase leading-tight text-neutral-200 font-display md:text-5xl">
-              Built by the <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(249,115,22,0.4)]">
+              Built by the <span className="bg-gradient-to-r from-sky-500 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_25px_rgba(198,219,231,0.4)]">
                 {isCyber ? 'Cyber unit' : 'community'}
               </span>
             </h2>
@@ -104,17 +104,17 @@ function WorkCard({ work, index, isCyber }) {
       transition={{ duration: 0.7, delay: index * 0.1, ease: [0.25, 0.1, 0.25, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-md p-6 md:p-8 transition-all duration-300 hover:border-orange-500/50 hover:shadow-[0_0_30px_rgba(249,115,22,0.2)] hover:-translate-y-1.5"
+      className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.02] backdrop-blur-md p-6 md:p-8 transition-all duration-300 hover:border-sky-500/50 hover:shadow-[0_0_30px_rgba(198,219,231,0.2)] hover:-translate-y-1.5"
     >
       <div>
         <div className="mb-4 flex items-center justify-between">
-          <span className="rounded-full bg-orange-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-orange-400 font-retro border border-orange-500/20">
+          <span className="rounded-full bg-sky-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-400 font-retro border border-sky-500/20">
             {work.category || (isCyber ? 'Security' : 'Engineering')}
           </span>
           <span className="text-xs font-mono text-neutral-500">0{index + 1}</span>
         </div>
 
-        <h3 className="text-xl font-bold uppercase text-neutral-100 font-display transition-colors group-hover:text-orange-300 mb-3">
+        <h3 className="text-xl font-bold uppercase text-neutral-100 font-display transition-colors group-hover:text-sky-300 mb-3">
           {work.title}
         </h3>
 

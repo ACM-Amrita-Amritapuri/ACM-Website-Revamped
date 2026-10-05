@@ -60,16 +60,16 @@ export default function Web3DBackground({ sig }) {
     }
 
     // Non-cyber configurations (Neural Matrix)
-    let primaryColor = '#f97316'
-    let secondaryColor = '#eab308'
+    let primaryColor = '#c6dbe7'
+    let secondaryColor = '#5a7d8c'
     let nodeSpeed = 0.5
 
     if (sigId === 'glitch') {
-      primaryColor = '#D6C507'
+      primaryColor = '#C6DBE7'
       secondaryColor = '#FFFFFF'
       nodeSpeed = 0.8
     } else if (sigId === 'ai') {
-      primaryColor = '#D6C507'
+      primaryColor = '#C6DBE7'
       secondaryColor = '#FFFFFF'
       nodeSpeed = 0.4
     }
@@ -261,7 +261,7 @@ export default function Web3DBackground({ sig }) {
   }, [isCyber, sigId])
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#020204]">
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#2e4359]">
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full pointer-events-none" />
     </div>
   )
