@@ -1427,6 +1427,19 @@ footer a:hover {
   -webkit-text-stroke: 1.3px #D6C507 !important;
 }
 
+.core-page .people-hero h1 span {
+  background: transparent !important;
+  background-image: none !important;
+  color: #D6C507 !important;
+  -webkit-text-fill-color: #D6C507 !important;
+}
+
+.core-page .people-hero h1 span.outlined {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-text-stroke: 1.3px #D6C507 !important;
+}
+
 /* Alumni archive cards and controls */
 .alumni-year-switcher {
   display: grid;
