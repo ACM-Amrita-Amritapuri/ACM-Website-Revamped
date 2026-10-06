@@ -1,69 +1,31 @@
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
-import Image from "next/image";
+// import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { FiArrowUpRight } from "react-icons/fi";
-import PhotoStackGallery from "../components/PhotoStackGallery";
+import { FiArrowUpRight, FiCode, FiCpu, FiLayers, FiLock } from "react-icons/fi";
+import { HiArrowRight } from "react-icons/hi2";
+import HeroScene from "../components/HeroScene";
+
+const achievements = [
+  { value: "08", label: "Hackathon awards" },
+  { value: "100+", label: "Projects shipped" },
+  { value: "26", label: "Events hosted" },
+  { value: "08", label: "Research papers" },
+];
+
+const groups = [
+  { number: "01", title: "Artificial Intelligence", short: "AI / ML", text: "Intelligent systems, research, and ambitious experiments turned into real products.", Icon: FiCpu },
+  { number: "02", title: "Cybersecurity", short: "CYBER", text: "Offensive and defensive security through CTFs, workshops, and hands-on challenges.", Icon: FiLock },
+  { number: "03", title: "Web & App", short: "DEV", text: "Useful digital experiences built with modern tools and a product-first mindset.", Icon: FiCode },
+  { number: "04", title: "Game Development", short: "GAME", text: "Stories and mechanics brought to life through game jams and creative code.", Icon: FiLayers },
+];
 
 const highlights = [
   { tag: "National stage", title: "Adversary CTF winners at c0c0n", meta: "SIG Cyber · 2023", accent: "01" },
   { tag: "Competitive coding", title: "ICPC Asia-West regional finalists", meta: "Team ACM Amritapuri", accent: "02" },
   { tag: "Innovation", title: "Two teams awarded at Smart India Hackathon", meta: "Student Projects · 2022", accent: "03" },
-];
-
-const galleryPhotos = [
-  {
-    src: "/assets/ACM-Pics/team-photo.jpg",
-    alt: "ACM Amritapuri students and mentors together at a chapter gathering",
-    caption: "ACM Amritapuri chapter",
-  },
-  {
-    src: "/assets/aiEvents/agentic ai workshop.jpeg",
-    alt: "Students attending an Agentic AI workshop",
-    caption: "Agentic AI workshop",
-  },
-  {
-    src: "/assets/aiEvents/epochon 2.0.jpeg",
-    alt: "Students gathered for the EpochOn event",
-    caption: "EpochOn 2.0",
-  },
-  {
-    src: "/assets/cyberworkshops/hero.jpeg",
-    alt: "A student presenting a cybersecurity workshop",
-    caption: "Cybersecurity workshop",
-  },
-  {
-    src: "/pastEvents/1.jpg",
-    alt: "ACM Amritapuri representatives at an ACM India event",
-    caption: "ACM India annual event",
-  },
-];
-
-const labs = [
-  {
-    id: "ai",
-    code: "AI / 01",
-    title: "Artificial Intelligence",
-    text: "Machine learning, applied research, intelligent products, and experiments that turn ambitious ideas into working systems.",
-  },
-  {
-    id: "cyber",
-    code: "CYBER / 02",
-    title: "Cybersecurity",
-    text: "Offensive and defensive security learned through CTFs, security labs, workshops, and shared investigation.",
-  },
-  {
-    id: "web",
-    code: "DEV / 03",
-    title: "Web & App",
-    text: "Product-minded design and development for useful experiences on the web, mobile devices, and campus.",
-  },
-  {
-    id: "glitch",
-    code: "GAME / 04",
-    title: "Glitch",
-    text: "Game design, creative coding, visual systems, and interactive worlds explored through collaborative jams.",
-  },
 ];
 
 const reveal = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } } };
