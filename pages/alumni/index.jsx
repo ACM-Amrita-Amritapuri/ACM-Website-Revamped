@@ -76,19 +76,24 @@ export default function Alumni() {
 
   return <div className="subpage people-clean-page">
     <section className="people-hero section-shell">
-      <p className="section-kicker">[ Chapter archive / alumni ]</p>
       <h1>Once ACM.<br/><span>Always ACM.</span></h1>
-      <div><p>The builders and leaders who shaped each chapter era and carried that energy into what came next.</p><b>ARCHIVE / {years.length} COHORTS</b></div>
+      <div><p>The builders and leaders who shaped each chapter era and carried that energy into what came next.</p></div>
     </section>
     <section className="alumni-destinations section-shell">
       <div className="alumni-destinations-copy">
-        <p className="section-kicker">[ Alumni destinations ]</p>
-        <h2>From our chapter<br/>to teams that <span>shape industries.</span></h2>
-        <p>Our alumni carry the chapter's curiosity, craft, and collaborative spirit into leading technology, consulting, automotive, and research organizations.</p>
-        <b>GLOBAL IMPACT / GROWING EVERY YEAR</b>
+        <p className="section-kicker">Alumni destinations</p>
+        <h2>From our chapter<br/>to <span>new teams.</span></h2>
+        <p>Our alumni carry their experience into technology, consulting, automotive, and research organizations.</p>
       </div>
-      <div className="alumni-company-wall">
-        <Image src="/alumni-companies.png" alt="Companies where ACM Amritapuri alumni work" width={443} height={231} sizes="(max-width: 900px) 100vw, 520px" priority />
+      <div className="alumni-network" aria-label="Fields where alumni work">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50L22 25M50 50L78 25M50 50L22 75M50 50L78 75" /></svg>
+        <div className="alumni-network-center">
+          <Image src="/alumni-companies.png" alt="Organization logos where ACM Amritapuri alumni work" width={443} height={231} sizes="(max-width: 900px) 80vw, 360px" priority />
+        </div>
+        <span className="alumni-network-node alumni-node-tech">Technology</span>
+        <span className="alumni-network-node alumni-node-consulting">Consulting</span>
+        <span className="alumni-network-node alumni-node-auto">Automotive</span>
+        <span className="alumni-network-node alumni-node-research">Research</span>
       </div>
     </section>
     <div className="year-switcher alumni-year-switcher section-shell" role="tablist" aria-label="Alumni year">

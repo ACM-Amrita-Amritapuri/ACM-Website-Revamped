@@ -5,26 +5,26 @@ const theme = extendTheme({
   styles: {
     global: {
       "html, body": {
-        bg: "#1a1a2e",
+        bg: "#2e4359",
       },
       "::-webkit-scrollbar": {
         width: "8px",
       },
       "::-webkit-scrollbar-track": {
-        background: "#2e2e4e",
+        background: "#25394d",
         borderRadius: "10px",
       },
       "::-webkit-scrollbar-thumb": {
-        backgroundColor: "#393970",
+        backgroundColor: "#c6dbe7",
         borderRadius: "10px",
         transition: "background-color 0.3s ease, width 0.3s ease",
       },
       "::-webkit-scrollbar-thumb:hover": {
-        backgroundColor: "#D6C507",
+        backgroundColor: "#c6dbe7",
         width: "12px",
       },
       "::-webkit-scrollbar-corner": {
-        background: "#1a1a2e",
+        background: "#2e4359",
       },
     },
   },

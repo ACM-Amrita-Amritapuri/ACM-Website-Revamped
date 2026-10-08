@@ -51,15 +51,15 @@ export default function WhyJoin({ sig }) {
           viewport={{ once: true, margin: '-100px' }}
         >
           <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="w-8 h-px bg-orange-500/50" />
-            <span className="text-xs text-orange-500 uppercase tracking-[0.3em] font-retro font-bold">
+            <div className="w-8 h-px bg-sky-500/50" />
+            <span className="text-xs text-sky-500 uppercase tracking-[0.3em] font-retro font-bold">
               {sig?.whyJoinHeading ?? 'WHY ACM AMRITAPURI'}
             </span>
-            <div className="w-8 h-px bg-orange-500/50" />
+            <div className="w-8 h-px bg-sky-500/50" />
           </div>
           <h2 className="text-4xl md:text-5xl font-display uppercase font-extrabold text-neutral-200 leading-tight">
             {sig?.whyJoinTitle ?? (
-              <>Not just a club - <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(249,115,22,0.4)]">a launchpad</span></>
+              <>Not just a club - <span className="bg-gradient-to-r from-sky-500 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(198,219,231,0.4)]">a launchpad</span></>
             )}
           </h2>
           <p className="text-sm text-neutral-400 mt-3 max-w-2xl mx-auto font-body leading-relaxed">
@@ -91,13 +91,13 @@ function BenefitCard({ benefit, index }) {
       // Fills with gradient on hover and turns all text inside to solid black
       className={`relative group rounded-2xl backdrop-blur-md border p-6 flex flex-col cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
         hovered 
-          ? 'bg-gradient-to-br from-orange-500 to-amber-400 border-transparent shadow-[0_0_30px_rgba(249,115,22,0.4)] text-black' 
+          ? 'bg-gradient-to-br from-sky-500 to-teal-400 border-transparent shadow-[0_0_30px_rgba(198,219,231,0.4)] text-black'
           : 'bg-white/[0.02] border-white/10 text-neutral-200'
       }`}
     >
       <div
         className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 transition-all duration-300 ${
-          hovered ? 'bg-black/10 text-black' : 'bg-orange-500/10 text-orange-400'
+          hovered ? 'bg-black/10 text-black' : 'bg-sky-500/10 text-sky-400'
         }`}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">

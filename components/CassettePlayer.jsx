@@ -47,20 +47,20 @@ export default function CassettePlayer() {
       <div 
         className={`w-52 p-3 bg-neutral-900 border-2 rounded-xl flex flex-col gap-2 transition-all duration-500 shadow-2xl ${
           isPlaying 
-            ? 'border-red-600 shadow-red-900/50 stranger-glow' 
+            ? 'border-teal-600 shadow-teal-900/50 stranger-glow'
             : 'border-neutral-800 shadow-black'
         }`}
       >
         {/* Label */}
         <div className="h-10 bg-neutral-800 rounded border border-neutral-700 p-1 flex flex-col justify-between overflow-hidden relative">
-          <div className="flex justify-between items-center text-[10px] text-red-500/80 tracking-wider">
+          <div className="flex justify-between items-center text-[10px] text-teal-500/80 tracking-wider">
             <span>A-SIDE</span>
             <span>STEREO</span>
           </div>
           <div className="text-[12px] text-center text-neutral-300 font-bold tracking-widest truncate animate-pulse">
             {isPlaying ? "PLAYING: AV MIX" : "CASSETTE TAPE"}
           </div>
-          <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-red-600/5 via-transparent to-red-600/5" />
+          <div className="absolute inset-0 pointer-events-none bg-gradient-to-r from-teal-600/5 via-transparent to-teal-600/5" />
         </div>
 
         {/* Tape Reels window */}
@@ -106,7 +106,7 @@ export default function CassettePlayer() {
             onClick={togglePlay}
             className={`px-3 py-1.5 rounded border font-bold cursor-pointer transition-all ${
               isPlaying 
-                ? 'bg-red-950 border-red-700 text-red-500' 
+                ? 'bg-teal-950 border-teal-700 text-teal-500'
                 : 'bg-neutral-800 border-neutral-700 text-neutral-400 hover:text-neutral-200'
             }`}
           >
@@ -131,7 +131,7 @@ export default function CassettePlayer() {
                 setVolume(parseFloat(e.target.value))
                 setMuted(false)
               }}
-              className="w-14 accent-red-600 bg-neutral-950 rounded h-1 cursor-pointer"
+              className="w-14 accent-teal-600 bg-neutral-950 rounded h-1 cursor-pointer"
             />
           </div>
         </div>

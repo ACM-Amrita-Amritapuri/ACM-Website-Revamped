@@ -37,15 +37,15 @@ function FeatureCard({ title, description, index }) {
       onMouseLeave={() => setHovered(false)}
       // Fills with gradient on hover/click and transitions text to black
       className={`relative group rounded-2xl backdrop-blur-md border p-6 flex flex-col transition-all duration-300 hover:-translate-y-1 cursor-pointer ${
-        hovered 
-          ? 'bg-gradient-to-br from-orange-500 to-amber-400 border-transparent shadow-[0_0_30px_rgba(249,115,22,0.4)] text-black' 
+        hovered
+          ? 'bg-gradient-to-br from-sky-500 to-teal-400 border-transparent shadow-[0_0_30px_rgba(198,219,231,0.4)] text-black'
           : 'bg-white/[0.02] border-white/10 text-neutral-200'
       }`}
     >
       {/* Icon Accent */}
       <div 
         className={`w-10 h-10 rounded-xl flex items-center justify-center mb-5 transition-all duration-300 font-retro text-xs font-bold ${
-          hovered ? 'bg-black/10 text-black' : 'bg-orange-500/10 text-orange-400'
+          hovered ? 'bg-black/10 text-black' : 'bg-sky-500/10 text-sky-400'
         }`}
       >
         {index + 1}

@@ -51,7 +51,7 @@ const ParticlesContainer = () => {
             value: "#e68e2e",
           },
           links: {
-            color: "#f5d393",
+            color: "#F3EEE9",
             distance: 150,
             enable: true,
             opacity: 0.5,

@@ -13,7 +13,7 @@ export default function Manifesto({ sig }) {
   if (!data) return null
 
   return (
-    <section id="manifesto" className="border-t border-red-950/40 bg-bg py-16 md:py-24">
+    <section id="manifesto" className="border-t border-teal-950/40 bg-bg py-16 md:py-24">
       <div className="mx-auto max-w-[1200px] px-6 md:px-10 lg:px-16">
         <motion.div
           className="mb-10 text-center md:mb-14"
@@ -23,12 +23,12 @@ export default function Manifesto({ sig }) {
           viewport={{ once: true, margin: '-100px' }}
         >
           <div className="mb-4 flex items-center justify-center gap-3">
-            <div className="h-px w-8 bg-red-900/50" />
-            <span className="text-xs font-bold uppercase tracking-[0.3em] text-red-500 font-retro">{data.eyebrow}</span>
-            <div className="h-px w-8 bg-red-900/50" />
+            <div className="h-px w-8 bg-teal-900/50" />
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-teal-500 font-retro">{data.eyebrow}</span>
+            <div className="h-px w-8 bg-teal-900/50" />
           </div>
           <h2 className="text-4xl font-extrabold uppercase leading-tight text-neutral-200 font-display md:text-5xl">
-            {data.headingPlain} <span className="font-black text-red-600 stranger-glow">{data.headingHighlight}</span>
+            {data.headingPlain} <span className="font-black text-teal-600 stranger-glow">{data.headingHighlight}</span>
           </h2>
         </motion.div>
 
@@ -66,15 +66,15 @@ export default function Manifesto({ sig }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
-            className="mt-8 rounded-2xl border border-red-950/40 bg-[#090002]/40 p-8 text-center md:p-10"
+            className="mt-8 rounded-2xl border border-teal-950/40 bg-[#2e4359]/40 p-8 text-center md:p-10"
           >
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-red-500 font-retro">{data.cta.eyebrow}</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-teal-500 font-retro">{data.cta.eyebrow}</p>
             <p className="mx-auto mb-6 max-w-xl text-sm leading-relaxed text-neutral-400 font-body md:text-base">
               {data.cta.line}
             </p>
             <button
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              className="relative inline-flex items-center gap-2 rounded-full bg-red-600 px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-neutral-100 shadow-lg shadow-red-900/30 transition-transform duration-300 hover:scale-105 font-retro md:text-sm"
+              className="relative inline-flex items-center gap-2 rounded-full bg-teal-600 px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-neutral-100 shadow-lg shadow-teal-900/30 transition-transform duration-300 hover:scale-105 font-retro md:text-sm"
             >
               {data.cta.buttonLabel || 'Join us'} <span>-&gt;</span>
             </button>
@@ -92,12 +92,12 @@ function ChipBlock({ label, items, delay }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.6, delay, ease: [0.25, 0.1, 0.25, 1] }}
-      className="rounded-2xl border border-red-950/40 bg-[#090002]/30 p-7 md:p-8"
+      className="rounded-2xl border border-teal-950/40 bg-[#2e4359]/30 p-7 md:p-8"
     >
-      <h3 className="mb-5 text-sm font-bold uppercase tracking-[0.25em] text-red-500 font-retro">{label}</h3>
+      <h3 className="mb-5 text-sm font-bold uppercase tracking-[0.25em] text-teal-500 font-retro">{label}</h3>
       <div className="flex flex-wrap gap-2.5">
         {items.map((item) => (
-          <span key={item} className="rounded-full border border-red-950/60 bg-[#020204]/80 px-3.5 py-1.5 text-xs text-red-500/80 font-retro">
+          <span key={item} className="rounded-full border border-teal-950/60 bg-[#2e4359]/80 px-3.5 py-1.5 text-xs text-teal-500/80 font-retro">
             {item}
           </span>
         ))}

@@ -22,9 +22,12 @@ module.exports = {
     },
     extend: {
       colors: {
-        primary: "#000000",
-        secondary: "#00ff00",
-        accent: "#D6C507",
+        primary: "#2e4359",
+        secondary: "#c6dbe7",
+        accent: "#c6dbe7",
+        teal: "#c6dbe7",
+        sky: "#c6dbe7",
+        beige: "#c6dbe7",
       },
       backgroundImage: {
         explosion: 'url("/bg-explosion.png")',

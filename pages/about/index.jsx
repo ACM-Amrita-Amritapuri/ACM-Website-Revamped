@@ -1,13 +1,5 @@
-import { useState } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-
-const sigs = [
-  { id: "AI / 01", title: "SIG AI", desc: "Researchs, machine learning, intelligent products, and experiments that move beyond notebooks.", wins: ["Hack the Plan winners", "Commercially deployed software"] },
-  { id: "CYBER / 02", title: "SIG Cyber", desc: "A home for security researchers, CTF players, and people curious about how systems break.", wins: ["Adversary CTF winner at c0c0n", "Dome CTF runner-up"] },
-  { id: "GAME / 03", title: "Glitch", desc: "Games, interactive worlds, creative tooling, and the strange ideas that make play memorable.", wins: ["GameJam winners", "Multiple research internships"] },
-  { id: "DEV / 04", title: "Web & App", desc: "Product-minded developers shipping experiences that solve real problems on campus and beyond.", wins: ["ICPC Asia-West finalists", "Two Smart India Hackathon awards"] },
-];
+import { useRouter } from "next/router";
+import { useEffect } from "react";
 
 export default function About() {
   const [active, setActive] = useState(0);
@@ -96,9 +88,6 @@ export default function About() {
             </button>
           ))}
         </div>
-        
-
-
         
         <AnimatePresence mode="wait">
           <motion.div key={active} className="console-panel" initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-20}}>
