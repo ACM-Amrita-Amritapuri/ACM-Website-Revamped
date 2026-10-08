@@ -22,19 +22,19 @@ export default function Header() {
     <header className="site-header">
       
       {/* 
-        VIBRANT STRIPE THEME HEADER STYLES
+        ELEGANT NAVY/TEAL THEME HEADER STYLES
       */}
       <style dangerouslySetInnerHTML={{__html: `
         .site-header {
-          background: rgba(255, 255, 255, 0.05) !important; /* Extremely faint white glass */
-          backdrop-filter: blur(16px) !important; /* Premium blur effect */
-          -webkit-backdrop-filter: blur(16px) !important;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+          background: rgba(47, 65, 86, 0.95) !important; /* Navy Background */
+          backdrop-filter: blur(12px) !important; 
+          -webkit-backdrop-filter: blur(12px) !important;
+          border-bottom: 1px solid #567C8D !important; /* Teal Border */
           padding-top: 15px !important;
           padding-bottom: 15px !important;
         }
 
-        /* Automatically forces your logo to be pure white to match the theme */
+        /* Forces logo to pure white to contrast with Navy */
         .brand img {
           filter: brightness(0) invert(1) !important;
         }
@@ -49,31 +49,31 @@ export default function Header() {
           font-size: 1rem !important;
           font-weight: 600 !important;
           padding: 8px 16px !important;
-          border-radius: 20px !important; /* Stripe uses rounded pill-like hovers */
+          border-radius: 6px !important;
           transition: all 0.2s ease-in-out !important;
-          color: rgba(255, 255, 255, 0.9) !important; /* Soft white */
+          color: #C8D9E6 !important; /* Sky Blue Text */
           text-decoration: none !important;
         }
 
-        /* Hover Effect - Crisp White Pill */
+        /* Hover Effect - Teal Box with Beige Text */
         .site-header nav a:hover {
-          color: #ffffff !important; 
-          background-color: rgba(255, 255, 255, 0.2) !important; /* White glass highlight */
+          color: #F5EFE6 !important; /* Beige Text */
+          background-color: #567C8D !important; /* Teal Background */
         }
 
-        /* Active State */
+        /* Active State - Sky Blue Box with Navy Text */
         .site-header nav a.active {
-          color: #ffffff !important;
-          background-color: rgba(255, 255, 255, 0.25) !important;
+          color: #2F4156 !important; /* Navy Text */
+          background-color: #C8D9E6 !important; /* Sky Blue Background */
         }
         
         .site-header nav a.active::after {
           display: none !important; 
         }
 
-        /* Mobile menu button lines to white */
+        /* Mobile menu button lines -> Sky Blue */
         .menu-button span {
-          background-color: #ffffff !important;
+          background-color: #C8D9E6 !important;
         }
       `}} />
 

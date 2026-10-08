@@ -1,10 +1,8 @@
 import Head from "next/head";
-// import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiArrowUpRight, FiCode, FiCpu, FiLayers, FiLock } from "react-icons/fi";
 import { HiArrowRight } from "react-icons/hi2";
-import HeroScene from "../components/HeroScene";
 
 const achievements = [
   { value: "08", label: "Hackathon awards" },
@@ -36,6 +34,139 @@ export default function Home() {
         <meta name="description" content="ACM Amritapuri is where curious students build, research, compete, and shape what comes next." />
       </Head>
 
+      {/* --- ELEGANT NAVY/TEAL/BEIGE THEME OVERRIDES --- */}
+      <style jsx global>{`
+        /* 1. SOLID NAVY BACKGROUND (#2F4156) */
+        :root, html, body, #__next {
+          background-color: #2F4156 !important;
+          background-image: none !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 100vw !important;
+          overflow-x: hidden !important;
+          min-height: 100vh !important;
+        }
+
+        /* 2. TRANSPARENT WRAPPERS */
+        #__next > div, main, section, .hero, .hero-noise, .section-shell {
+          background: transparent !important;
+          background-color: transparent !important;
+          background-image: none !important;
+        }
+
+        /* 3. BODY TEXT -> SKY BLUE (#C8D9E6) */
+        body, p, section, div, .hero-copy p, small, strong {
+          color: #C8D9E6 !important;
+        }
+
+        /* 4. HEADINGS -> WHITE (#FFFFFF) */
+        h1, h2, h3, h4, .hero-status span {
+          color: #FFFFFF !important;
+        }
+
+        /* 5. HIGHLIGHTS & NUMBERS -> BEIGE (#F5EFE6) */
+        h1 span, h2 span, .hero-copy h1 span, .eyebrow b, .stat strong, .manifesto-number, .section-kicker, .highlight-index, .data-note b {
+          color: #F5EFE6 !important; 
+          background: none !important;
+          -webkit-text-fill-color: #F5EFE6 !important; 
+          text-shadow: none !important;
+        }
+
+        /* 6. BORDERS & LINES -> TEAL (#567C8D) */
+        .signal-line i, .signal-line span, .hero-status i, .ticker i {
+          background-color: #567C8D !important;
+          border-color: #567C8D !important;
+        }
+
+        /* 7. PRIMARY BUTTON -> TEAL (#567C8D) to SKY BLUE (#C8D9E6) */
+        .button-primary {
+          background: #567C8D !important; 
+          color: #FFFFFF !important;
+          border: 1px solid #567C8D !important;
+          border-radius: 4px !important;
+          padding: 12px 24px !important;
+          font-weight: bold !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.5px !important;
+          transition: all 0.3s ease !important;
+          display: inline-block !important;
+          box-shadow: none !important;
+        }
+        .button-primary:hover {
+          background: #C8D9E6 !important;
+          color: #2F4156 !important;
+          border-color: #C8D9E6 !important;
+          transform: translateY(-2px) !important;
+        }
+
+        /* 8. SECONDARY BUTTON -> BEIGE (#F5EFE6) */
+        .text-link, .button-light {
+          background: #F5EFE6 !important;
+          color: #2F4156 !important; 
+          border: none !important;
+          border-radius: 4px !important;
+          padding: 12px 24px !important;
+          font-weight: bold !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.5px !important;
+          transition: all 0.3s ease !important;
+          display: inline-block !important;
+          text-decoration: none !important;
+        }
+        .text-link:hover, .button-light:hover {
+          background: #FFFFFF !important;
+          color: #567C8D !important;
+          transform: translateY(-2px) !important;
+        }
+        
+        .hero-actions { display: flex !important; gap: 15px !important; align-items: center !important; }
+        .hero-actions svg { display: none !important; }
+
+        /* 9. CARDS (Solid Navy with Teal Border) */
+        .program-card {
+          background-color: #2F4156 !important; 
+          border: 1px solid #567C8D !important;
+          transition: all 0.3s ease !important;
+        }
+        .program-card:hover {
+          background-color: #567C8D !important; /* Fills Teal on hover */
+          border-color: #C8D9E6 !important;
+          transform: translateY(-5px) !important;
+        }
+        .program-top span, .program-top svg { color: #C8D9E6 !important; -webkit-text-fill-color: #C8D9E6 !important; }
+        .program-card p { color: #C8D9E6 !important; }
+        
+        /* Change card text to White on hover for contrast */
+        .program-card:hover h3, .program-card:hover p, .program-card:hover span, .program-card:hover svg {
+          color: #FFFFFF !important;
+          -webkit-text-fill-color: #FFFFFF !important;
+        }
+
+        /* 10. TICKER -> TEAL */
+        .ticker { background-color: #567C8D !important; border: none !important; color: #F5EFE6 !important; }
+        
+        /* 11. LISTS & TAGS */
+        .highlight-list article { border-bottom: 1px solid #567C8D !important; }
+        .highlight-list article:hover { background-color: #567C8D !important; }
+        .highlight-list article:hover h3, .highlight-list article:hover p, .highlight-list article:hover .highlight-index {
+          color: #FFFFFF !important;
+        }
+
+        /* TAGS -> SKY BLUE (#C8D9E6) */
+        .tag { 
+          background-color: #C8D9E6 !important; 
+          border: none !important; 
+          color: #2F4156 !important; 
+          font-weight: bold !important; 
+        }
+        
+        .data-note, .join-section { 
+          background-color: #2F4156 !important; 
+          border: 1px solid #567C8D !important; 
+        }
+        svg { color: #C8D9E6 !important; }
+      `}</style>
+
       <section className="hero section-shell">
         <div className="hero-noise" aria-hidden="true" />
         <div className="hero-copy">
@@ -52,7 +183,6 @@ export default function Home() {
             <span><i /> CHAPTER ONLINE</span><span>KERALA / INDIA</span><span>08°59′N 76°29′E</span>
           </motion.div>
         </div>
-        <motion.div initial={{ opacity: 0, scale: .88 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1, delay: .15 }}><HeroScene /></motion.div>
       </section>
 
       <div className="ticker" aria-hidden="true"><div>LEARN BY BUILDING <i>✦</i> CODE WITH PURPOSE <i>✦</i> COMPETE TO GROW <i>✦</i> CREATE WHAT’S NEXT <i>✦</i> LEARN BY BUILDING <i>✦</i> CODE WITH PURPOSE <i>✦</i></div></div>
@@ -82,7 +212,7 @@ export default function Home() {
       </section>
 
       <section className="event-feature section-shell" id="events">
-        <div className="event-image">{/* <Image src="/openHouse.jpeg" alt="ACM Amritapuri open house" fill sizes="(max-width: 900px) 100vw, 50vw" /> */}<span>LIVE / COLLABORATIVE / HANDS-ON</span></div>
+        <div className="event-image"><span>LIVE / COLLABORATIVE / HANDS-ON</span></div>
         <div className="event-copy"><p className="section-kicker">[ Experiences over lectures ]</p><h2>Show up curious.<br /><span>Leave electric.</span></h2><p>Workshops, open houses, hackathons, tech talks, and community nights—built to turn passive interest into hands-on experience.</p><Link href="/events" className="text-link">Explore our events <HiArrowRight /></Link></div>
       </section>
 
