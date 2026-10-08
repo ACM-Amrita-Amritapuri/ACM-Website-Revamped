@@ -38,7 +38,7 @@ export default function LoadingScreen({ onComplete }) {
 
   return (
     <motion.div
-      className="fixed h-screen inset-0 z-[9999] bg-[#2e4359] flex flex-col overflow-hidden vhs-noise"
+      className="fixed h-screen inset-0 z-[9999] bg-[#0b1b34] flex flex-col overflow-hidden vhs-noise"
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
     >
@@ -173,7 +173,7 @@ export default function LoadingScreen({ onComplete }) {
       </div>
 
       {/* ── Horizonal Horizon Silhouette (Matching the picture) ── */}
-      <div className="absolute bottom-0 inset-x-0 h-28 bg-[#2e4359]/90 z-10 border-t border-white/5 pointer-events-none select-none">
+      <div className="absolute bottom-0 inset-x-0 h-28 bg-[#0b1b34]/90 z-10 border-t border-white/5 pointer-events-none select-none">
         <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className="w-full h-full text-[#2e4359] fill-current absolute bottom-0">
           <path d="M 0,100 L 0,60 Q 150,55 300,68 Q 450,75 600,60 Q 750,55 900,68 L 1000,60 L 1000,100 Z" />
           {/* Small towers/antennas silhouettes like the photo */}

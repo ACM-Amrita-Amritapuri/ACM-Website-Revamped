@@ -10,7 +10,7 @@ export default function TataBreach({ sig }) {
   if (!story) return null
 
   return (
-    <section id="breach-story" className="border-t border-sky-950/40 bg-[#2e4359] py-16 md:py-24">
+    <section id="breach-story" className="border-t border-sky-950/40 bg-[#0b1b34] py-16 md:py-24">
       <div className="mx-auto max-w-[1200px] px-6 md:px-10 lg:px-16">
         <motion.div
           className="mb-10 md:mb-14"

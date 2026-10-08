@@ -137,7 +137,7 @@ export default function Explorations({ sig = {} }) {
   return (
     <>
       <section ref={sectionRef} id="achievements" className="relative z-10" style={{ minHeight: `${SCROLL_VH}vh` }}>
-        <div ref={pinnedRef} className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-transparent via-[#2e4359]/40 to-[#2e4359]">
+        <div ref={pinnedRef} className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-transparent via-[#0b1b34]/40 to-[#0b1b34]">
           <style>{`
             /* Plasma Orange lightning flashes */
             @keyframes lightning-flash { 0%, 93%, 95%, 97%, 100% { opacity: 0; } 94%, 96% { opacity: 0.15; background-color: #c6dbe7; } }
@@ -229,7 +229,7 @@ function SpiralCard({ card, onCardClick, innerRef }) {
           onClick={onCardClick}
         >
           <img src={card.image} alt="" loading="lazy" className="w-full aspect-[21/9] object-cover opacity-80 transition-opacity duration-300 hover:opacity-100" draggable={false} />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#2e4359]/80 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#0b1b34]/80 pointer-events-none" />
           <div className="absolute inset-0 border border-sky-500/20 rounded-2xl pointer-events-none" />
         </motion.div>
       </div>

@@ -66,7 +66,7 @@ export default function Manifesto({ sig }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
-            className="mt-8 rounded-2xl border border-teal-950/40 bg-[#2e4359]/40 p-8 text-center md:p-10"
+            className="mt-8 rounded-2xl border border-teal-950/40 bg-[#0b1b34]/40 p-8 text-center md:p-10"
           >
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-teal-500 font-retro">{data.cta.eyebrow}</p>
             <p className="mx-auto mb-6 max-w-xl text-sm leading-relaxed text-neutral-400 font-body md:text-base">
@@ -92,12 +92,12 @@ function ChipBlock({ label, items, delay }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.6, delay, ease: [0.25, 0.1, 0.25, 1] }}
-      className="rounded-2xl border border-teal-950/40 bg-[#2e4359]/30 p-7 md:p-8"
+      className="rounded-2xl border border-teal-950/40 bg-[#0b1b34]/30 p-7 md:p-8"
     >
       <h3 className="mb-5 text-sm font-bold uppercase tracking-[0.25em] text-teal-500 font-retro">{label}</h3>
       <div className="flex flex-wrap gap-2.5">
         {items.map((item) => (
-          <span key={item} className="rounded-full border border-teal-950/60 bg-[#2e4359]/80 px-3.5 py-1.5 text-xs text-teal-500/80 font-retro">
+          <span key={item} className="rounded-full border border-teal-950/60 bg-[#0b1b34]/80 px-3.5 py-1.5 text-xs text-teal-500/80 font-retro">
             {item}
           </span>
         ))}

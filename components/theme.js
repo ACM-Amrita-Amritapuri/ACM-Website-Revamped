@@ -5,13 +5,13 @@ const theme = extendTheme({
   styles: {
     global: {
       "html, body": {
-        bg: "#2e4359",
+        bg: "#0b1b34",
       },
       "::-webkit-scrollbar": {
         width: "8px",
       },
       "::-webkit-scrollbar-track": {
-        background: "#25394d",
+        background: "#0b1b34",
         borderRadius: "10px",
       },
       "::-webkit-scrollbar-thumb": {
@@ -24,7 +24,7 @@ const theme = extendTheme({
         width: "12px",
       },
       "::-webkit-scrollbar-corner": {
-        background: "#2e4359",
+        background: "#0b1b34",
       },
     },
   },

@@ -1,7 +1,8 @@
 :root {
   --font-heading: var(--font-display);
   --ink: #f3eee9;
-  --navy: #2e4359;
+  --site-background: #0b1b34;
+  --navy: #0b1b34;
   --navy-2: #25394d;
   --paper: #2e4359;
   --paper-2: #344d62;
@@ -20,7 +21,7 @@
 
 html,
 body {
-  background: var(--navy);
+  background: var(--site-background);
   color: var(--white);
 }
 
@@ -30,7 +31,7 @@ body {
 }
 
 .site-root {
-  background: var(--navy);
+  background: var(--site-background);
   overflow: clip;
 }
 
@@ -49,7 +50,7 @@ h3 {
 }
 
 .tech-backdrop {
-  background: var(--navy);
+  background: var(--site-background);
 }
 
 .tech-aurora { display: none; }
@@ -79,7 +80,7 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 60;
-  background: rgba(46, 67, 89, 0.97);
+  background: rgba(11, 27, 52, 0.97);
   border-bottom: 1px solid rgba(255, 250, 242, 0.08);
   backdrop-filter: blur(16px);
 }
@@ -192,7 +193,7 @@ h3 {
 }
 
 .hero-band {
-  background: var(--navy);
+  background: var(--site-background);
 }
 
 .hero {
@@ -882,12 +883,12 @@ body,
 .people-clean-page,
 .sig-detail-page,
 .sig-events-section {
-  background-color: var(--navy) !important;
+  background-color: var(--site-background) !important;
   color: var(--white);
 }
 
 .site-header {
-  background: rgba(46, 67, 89, .98);
+  background: rgba(11, 27, 52, .98);
   border-bottom-color: rgba(255, 255, 255, .14);
 }
 
@@ -927,7 +928,7 @@ body,
 }
 
 .stats-band {
-  background: var(--navy-2);
+  background: var(--site-background);
 }
 
 .stat,
@@ -1738,7 +1739,7 @@ body,
 }
 
   :root {
-    --navy: #2e4359;
+    --navy: #0b1b34;
     --navy-2: #25394d;
     --paper: #2e4359;
     --paper-2: #25394d;

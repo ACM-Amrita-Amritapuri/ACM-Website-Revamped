@@ -261,7 +261,7 @@ export default function Web3DBackground({ sig }) {
   }, [isCyber, sigId])
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#2e4359]">
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#0b1b34]">
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full pointer-events-none" />
     </div>
   )

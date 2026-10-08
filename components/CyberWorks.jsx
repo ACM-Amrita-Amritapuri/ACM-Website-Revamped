@@ -79,7 +79,7 @@ function CyberProjectCard({ project }) {
       href={GITHUB_ORG}
       target="_blank"
       rel="noopener noreferrer"
-      className="group relative block w-full overflow-hidden rounded-2xl border border-teal-950/40 bg-[#2e4359]/40 cursor-pointer aspect-[4/3]"
+      className="group relative block w-full overflow-hidden rounded-2xl border border-teal-950/40 bg-[#0b1b34]/40 cursor-pointer aspect-[4/3]"
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       initial={{ opacity: 0, y: 40 }}
@@ -96,7 +96,7 @@ function CyberProjectCard({ project }) {
         transition={{ duration: 0.5, ease: 'easeOut' }}
       />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle,#000_1px,transparent_1px)] bg-[length:4px_4px] opacity-20 mix-blend-multiply" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2e4359]/95 via-[#2e4359]/25 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1b34]/95 via-[#0b1b34]/25 to-transparent" />
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-5">
         <h3 className="text-lg font-semibold leading-tight text-neutral-100 font-body">{project.title}</h3>
@@ -104,7 +104,7 @@ function CyberProjectCard({ project }) {
       </div>
 
       <motion.div
-        className="absolute inset-0 flex flex-col justify-between bg-[#2e4359]/85 p-6 backdrop-blur-lg vhs-noise"
+        className="absolute inset-0 flex flex-col justify-between bg-[#0b1b34]/85 p-6 backdrop-blur-lg vhs-noise"
         animate={{ opacity: hovered ? 1 : 0 }}
         transition={{ duration: 0.3 }}
       >

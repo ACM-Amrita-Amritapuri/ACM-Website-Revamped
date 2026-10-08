@@ -67,7 +67,7 @@ export default function Achievements({ sig }) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-            className="rounded-2xl border border-teal-900/30 bg-[#2e4359]/40 p-6 md:p-10 shadow-[0_0_40px_rgba(220,38,38,0.06)] backdrop-blur-sm relative overflow-hidden"
+            className="rounded-2xl border border-teal-900/30 bg-[#0b1b34]/40 p-6 md:p-10 shadow-[0_0_40px_rgba(220,38,38,0.06)] backdrop-blur-sm relative overflow-hidden"
           >
             <div className="absolute top-0 left-0 w-1.5 h-full bg-teal-600" />
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-teal-950/40 pb-5">
@@ -111,7 +111,7 @@ export default function Achievements({ sig }) {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-40px' }}
                     transition={{ duration: 0.6, delay: i * 0.08, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="rounded-2xl border border-teal-950/40 bg-[#2e4359]/30 px-4 py-8 text-center hover:border-teal-900/40"
+                    className="rounded-2xl border border-teal-950/40 bg-[#0b1b34]/30 px-4 py-8 text-center hover:border-teal-900/40"
                   >
                     {localLogoUrl && (
                       <div className="mx-auto mb-5 flex h-36 w-36 items-center justify-center">

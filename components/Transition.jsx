@@ -22,7 +22,7 @@ const Transition = () => {
     <>
       <motion.div
       role="status"
-      className="fixed top-0 bottom-0 right-full w-screen h-screen z-30 bg-[#25394d]"
+      className="fixed top-0 bottom-0 right-full w-screen h-screen z-30 bg-[#0b1b34]"
       variants={transitionVariants}
       initial="initial"
       animate="animate"

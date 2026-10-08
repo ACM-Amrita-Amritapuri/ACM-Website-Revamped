@@ -1,8 +1,16 @@
-import { useState, useEffect } from "react";
-import { useRouter } from "next/router";
 import Head from "next/head";
+<<<<<<< Updated upstream
 import { motion } from "framer-motion";
 import { FiSearch } from "react-icons/fi";
+=======
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { FiArrowUpRight, FiCode, FiCpu, FiLayers, FiLock } from "react-icons/fi";
+import { HiArrowRight } from "react-icons/hi2";
+import HeroScene from "../components/HeroScene";
+import PhotoStackGallery from "../components/PhotoStackGallery";
+>>>>>>> Stashed changes
 
 export default function SearchIntro() {
   const [text, setText] = useState("");
@@ -10,6 +18,7 @@ export default function SearchIntro() {
   const router = useRouter();
   const fullText = "ACM Amritapuri";
 
+<<<<<<< Updated upstream
   useEffect(() => {
     // 👇 MEMORY FEATURE: Commented out for testing. 
     // Uncomment these lines when you launch so users only see the animation once!
@@ -17,6 +26,21 @@ export default function SearchIntro() {
     //   router.replace("/home");
     //   return;
     // }
+=======
+const labs = [
+  { id: "ai", code: "AI / 01", title: "Artificial Intelligence", text: "Intelligent systems, research, and ambitious experiments turned into real products." },
+  { id: "cyber", code: "CYBER / 02", title: "Cybersecurity", text: "Offensive and defensive security through CTFs, workshops, and hands-on challenges." },
+  { id: "web", code: "DEV / 03", title: "Web & App", text: "Useful digital experiences built with modern tools and a product-first mindset." },
+  { id: "glitch", code: "GAME / 04", title: "Game Development", text: "Stories and mechanics brought to life through game jams and creative code." },
+];
+
+const galleryPhotos = [
+  { src: "/assets/ACM-Pics/team-photo.jpg", alt: "ACM Amritapuri student chapter", caption: "Community energy at campus events" },
+  { src: "/assets/aiAchievements/agenticaiworkshop.jpeg", alt: "AI workshop session", caption: "Hands-on AI learning together" },
+  { src: "/assets/glitchExplorations/1.jpg", alt: "Student project showcase", caption: "Creative builds in motion" },
+  { src: "/assets/ACM-Pics/aiAchievements/epochon2_0.jpeg", alt: "Event gathering", caption: "Making room for ideas and experiments" },
+];
+>>>>>>> Stashed changes
 
     let currentIndex = 0;
     
