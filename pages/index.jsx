@@ -1,74 +1,34 @@
 import Head from "next/head";
-<<<<<<< Updated upstream
-import { motion } from "framer-motion";
-import { FiSearch } from "react-icons/fi";
-=======
-import Image from "next/image";
+// import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { FiArrowUpRight, FiCode, FiCpu, FiLayers, FiLock } from "react-icons/fi";
 import { HiArrowRight } from "react-icons/hi2";
 import HeroScene from "../components/HeroScene";
-import PhotoStackGallery from "../components/PhotoStackGallery";
->>>>>>> Stashed changes
 
-export default function SearchIntro() {
-  const [text, setText] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const router = useRouter();
-  const fullText = "ACM Amritapuri";
-
-<<<<<<< Updated upstream
-  useEffect(() => {
-    // 👇 MEMORY FEATURE: Commented out for testing. 
-    // Uncomment these lines when you launch so users only see the animation once!
-    // if (sessionStorage.getItem("acmIntroSeen")) {
-    //   router.replace("/home");
-    //   return;
-    // }
-=======
-const labs = [
-  { id: "ai", code: "AI / 01", title: "Artificial Intelligence", text: "Intelligent systems, research, and ambitious experiments turned into real products." },
-  { id: "cyber", code: "CYBER / 02", title: "Cybersecurity", text: "Offensive and defensive security through CTFs, workshops, and hands-on challenges." },
-  { id: "web", code: "DEV / 03", title: "Web & App", text: "Useful digital experiences built with modern tools and a product-first mindset." },
-  { id: "glitch", code: "GAME / 04", title: "Game Development", text: "Stories and mechanics brought to life through game jams and creative code." },
+const achievements = [
+  { value: "08", label: "Hackathon awards" },
+  { value: "100+", label: "Projects shipped" },
+  { value: "26", label: "Events hosted" },
+  { value: "08", label: "Research papers" },
 ];
 
-const galleryPhotos = [
-  { src: "/assets/ACM-Pics/team-photo.jpg", alt: "ACM Amritapuri student chapter", caption: "Community energy at campus events" },
-  { src: "/assets/aiAchievements/agenticaiworkshop.jpeg", alt: "AI workshop session", caption: "Hands-on AI learning together" },
-  { src: "/assets/glitchExplorations/1.jpg", alt: "Student project showcase", caption: "Creative builds in motion" },
-  { src: "/assets/ACM-Pics/aiAchievements/epochon2_0.jpeg", alt: "Event gathering", caption: "Making room for ideas and experiments" },
+const groups = [
+  { number: "01", title: "Artificial Intelligence", short: "AI / ML", text: "Intelligent systems, research, and ambitious experiments turned into real products.", Icon: FiCpu },
+  { number: "02", title: "Cybersecurity", short: "CYBER", text: "Offensive and defensive security through CTFs, workshops, and hands-on challenges.", Icon: FiLock },
+  { number: "03", title: "Web & App", short: "DEV", text: "Useful digital experiences built with modern tools and a product-first mindset.", Icon: FiCode },
+  { number: "04", title: "Game Development", short: "GAME", text: "Stories and mechanics brought to life through game jams and creative code.", Icon: FiLayers },
 ];
->>>>>>> Stashed changes
 
-    let currentIndex = 0;
-    
-    const typingInterval = setInterval(() => {
-      if (currentIndex < fullText.length) {
-        setText(fullText.slice(0, currentIndex + 1));
-        currentIndex++;
-      } else {
-        clearInterval(typingInterval);
-        
-        setTimeout(() => setIsSearching(true), 500);
-        
-        // Redirect directly to the HOME page after searching
-        setTimeout(() => {
-          // sessionStorage.setItem("acmIntroSeen", "true"); // Uncomment for launch
-          router.push("/home");
-        }, 1500);
-      }
-    }, 100);
+const highlights = [
+  { tag: "National stage", title: "Adversary CTF winners at c0c0n", meta: "SIG Cyber · 2023", accent: "01" },
+  { tag: "Competitive coding", title: "ICPC Asia-West regional finalists", meta: "Team ACM Amritapuri", accent: "02" },
+  { tag: "Innovation", title: "Two teams awarded at Smart India Hackathon", meta: "Student Projects · 2022", accent: "03" },
+];
 
-    return () => clearInterval(typingInterval);
-  }, [router]);
+const reveal = { hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } } };
 
-  // Prevents flashing if the user is being instantly redirected
-  // if (typeof window !== "undefined" && sessionStorage.getItem("acmIntroSeen")) {
-  //   return <div style={{ backgroundColor: "#202124", minHeight: "100vh" }} />;
-  // }
-
+export default function Home() {
   return (
     <>
       <Head>
