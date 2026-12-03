@@ -175,7 +175,7 @@ function TunnelHero({ children }: { children: ReactNode }) {
                 return (
                   <div key={k} className="absolute -left-[70px] -top-[45px] h-[90px] w-[140px] overflow-hidden rounded-lg shadow-soft"
                     style={{ transform: `rotateZ(${(360 / PER) * k + r * 18}deg) translateY(330px) rotateX(90deg)` }}>
-                    <img src={img(ph)} alt="" className="h-full w-full object-cover opacity-80" />
+                    <img src={`/team/tunnel/${ph}.webp`} alt="" decoding="async" className="h-full w-full object-cover opacity-80" />
                   </div>
                 );
               })}
