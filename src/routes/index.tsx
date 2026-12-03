@@ -252,7 +252,8 @@ const CORE = [
   P("Anaswara A", "Chair", "anashwara", "Core Committee"), P("Sanjay", "Vice Chair", "sanjay", "SIG AI"), P("Nishanth", "Vice Chair", "nishanth", "SIG AI"),
   P("Sreelaya", "Secretary", "sreelaya", "Core Committee"), P("Punit", "Treasurer & SIG AI Lead", "punit", "SIG AI"), P("Sai Anand", "Web Master", "sai-anand", "SIG Web & App"),
   P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"), P("Mounish", "SIG Glitch Lead", "mounish", "SIG Glitch"), P("Sreejith", "Web & App Development Lead", "sreejith", "SIG Web & App"),
-  P("Mohith", "AI Co-Lead", "mohith", "SIG AI"), P("Poonguzhaly", "Cyber Co-Lead", "poonguzhaly", "SIG Cyber"), 
+  P("Mohith", "AI Co-Lead", "mohith", "SIG AI"), P("Poonguzhaly", "Cyber Co-Lead", "poonguzhaly", "SIG Cyber"),
+  P("Meera", "Web & App Co-Lead", "meera", "SIG Web & App"),
   P("Anirudh", "Web & App Core Member", "anirudh", "SIG Web & App"), P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"), P("Tenisha", "Cyber Core Member", "tenisha", "SIG Cyber"),
 ];
 const CLUB_SOCIALS = { instagram: "https://www.instagram.com/acm.amrita/", linkedin: "https://www.linkedin.com/company/acm-student-chapter-amrita-amritapuri/", github: "https://github.com/ACM-Amrita-Amritapuri" };
