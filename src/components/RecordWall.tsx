@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Github, Instagram, Linkedin } from "lucide-react";
-import room from "@/assets/record-wall-room.webp.asset.json";
+const room = "/events/record-wall-room.webp";
 
 export type WallPerson = { name: string; role: string; area?: string; photo: string; instagram?: string; linkedin?: string; github?: string };
 export type WallSocials = { instagram: string; linkedin: string; github: string };
@@ -120,7 +120,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
         else if (e.key === "Escape") putBack();
       }}>
       <div className="absolute left-0 top-0 origin-top-left" style={{ width: CW, height: CH, transform: `translate(${ox}px, ${oy}px) scale(${s})` }}>
-        <img src={room.url} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
+        <img src={room} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
 
         {/* Interface projected on the wall */}
         <div className="absolute" style={{ left: wx0, top: WALL.top, width: wallW, height: WALL.bottom - WALL.top }}>
