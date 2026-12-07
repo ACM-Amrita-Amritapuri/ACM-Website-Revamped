@@ -2,14 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { RecordWall } from "@/components/RecordWall";
 import { EventGallery, type GalleryEvent } from "@/components/EventGallery";
-import { SigArchive } from "@/components/SigArchive";
+import { SigShowcase } from "@/components/SigShowcase";
+import { VanteRibbon } from "@/components/VanteRibbon";
 import { Home, BookOpen, Calendar, Users, GraduationCap, History, Lock, ChevronLeft, ChevronRight, RotateCw, X, Plus, Sun, Moon, type LucideIcon } from "lucide-react";
-
-const fpvPoster = "/events/event-fpv-drone.webp";
-const olympiadPoster = "/events/event-programming-olympiad.webp";
-const unityPoster = "/events/event-unity-bootcamp.webp";
-const openHousePoster = "/events/event-open-house.webp";
-const algoQuestPoster = "/events/event-algo-quest.webp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,7 +20,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type PageId = "home" | "about" | "events" | "team" | "faculty" | "alumni";
+type PageId = "home" | "about" | "events" | "team" | "faculty" | "alumni" | "sig-ai" | "sig-web" | "sig-cyber" | "sig-glitch";
 const PAGES: Record<PageId, { title: string; icon: LucideIcon; url: string }> = {
   home: { title: "Home", icon: Home, url: "acm.amritapuri/home" },
   about: { title: "SIGs", icon: BookOpen, url: "acm.amritapuri/sigs" },
@@ -33,8 +28,12 @@ const PAGES: Record<PageId, { title: string; icon: LucideIcon; url: string }> = 
   team: { title: "Core Team", icon: Users, url: "acm.amritapuri/core" },
   faculty: { title: "Faculty", icon: GraduationCap, url: "acm.amritapuri/faculty" },
   alumni: { title: "Alumni", icon: History, url: "acm.amritapuri/alumni" },
+  "sig-ai": { title: "SIG AI", icon: BookOpen, url: "acm.amritapuri/sigs/ai" },
+  "sig-web": { title: "Web & App", icon: BookOpen, url: "acm.amritapuri/sigs/web" },
+  "sig-cyber": { title: "SIG Cyber", icon: BookOpen, url: "acm.amritapuri/sigs/cyber" },
+  "sig-glitch": { title: "Glitch", icon: BookOpen, url: "acm.amritapuri/sigs/glitch" },
 };
-type Tab = { id: number; page: PageId };
+type Tab = { id: number; page: PageId; history: PageId[]; historyIndex: number };
 let nextId = 2;
 
 const ScrollCtx = createContext(0);
@@ -45,14 +44,17 @@ function Px({ speed, children, className = "" }: { speed: number; children: Reac
 }
 
 function Index() {
-  const [tabs, setTabs] = useState<Tab[]>([{ id: 1, page: "home" }]);
+  const [tabs, setTabs] = useState<Tab[]>([{ id: 1, page: "home", history: ["home"], historyIndex: 0 }]);
   const [active, setActive] = useState(1);
   const [scrollY, setScrollY] = useState(0);
-  const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return false;
+  const [minimized, setMinimized] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
     const saved = window.localStorage.getItem("acm-theme");
-    return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+    setDark(saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }, []);
   const raf = useRef(0);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ function Index() {
 
   const open = (page: PageId) => {
     const id = nextId++;
-    setTabs((t) => [...t, { id, page }]);
+    setTabs((t) => [...t, { id, page, history: [page], historyIndex: 0 }]);
     setActive(id);
     setScrollY(0);
   };
@@ -74,25 +76,29 @@ function Index() {
       if (rest.length === 0) {
         const nid = nextId++;
         setActive(nid);
-        return [{ id: nid, page: "home" }];
+        return [{ id: nid, page: "home", history: ["home"], historyIndex: 0 }];
       }
       if (id === active) setActive((rest[Math.max(0, i - 1)] ?? rest[0]!).id);
       return rest;
     });
   };
   const current = tabs.find((t) => t.id === active) ?? tabs[0]!;
+  const navigate = (page: PageId) => { setTabs((items) => items.map((tab) => tab.id !== active ? tab : { ...tab, page, history: [...tab.history.slice(0, tab.historyIndex + 1), page], historyIndex: tab.historyIndex + 1 })); setScrollY(0); };
+  const goBack = () => { if (current.historyIndex <= 0) return; const index = current.historyIndex - 1; setTabs((items) => items.map((tab) => tab.id === active ? { ...tab, historyIndex: index, page: tab.history[index]! } : tab)); setScrollY(0); };
+  const goForward = () => { if (current.historyIndex >= current.history.length - 1) return; const index = current.historyIndex + 1; setTabs((items) => items.map((tab) => tab.id === active ? { ...tab, historyIndex: index, page: tab.history[index]! } : tab)); setScrollY(0); };
   const L = ({ to, children }: { to: PageId; children: ReactNode }) => (
     <button onClick={() => open(to)} className="font-medium text-primary hover:underline">{children}</button>
   );
 
   return (
     <main className="min-h-screen w-full p-0">
-      <div className="flex h-screen w-full flex-col overflow-hidden bg-card">
+      {minimized && <button type="button" onClick={() => setMinimized(false)} className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border bg-card px-5 py-3 text-sm font-medium shadow-xl">Restore ACM Browser</button>}
+      <div className={"flex h-screen w-full flex-col overflow-hidden bg-card " + (minimized ? "hidden" : "") + (expanded ? " fixed inset-0 z-50" : "")}>
         <div className="flex items-center gap-2 border-b bg-chrome px-3 pt-2 backdrop-blur-xl">
           <div className="mr-2 flex gap-2 pb-2">
-            <span className="h-3 w-3 rounded-full bg-dot-red" />
-            <span className="h-3 w-3 rounded-full bg-dot-yellow" />
-            <span className="h-3 w-3 rounded-full bg-dot-green" />
+            <button type="button" aria-label="Close tab" title="Close" onClick={() => close(active)} className="h-3 w-3 rounded-full bg-dot-red hover:opacity-70" />
+            <button type="button" aria-label="Minimize browser" title="Minimize" onClick={() => setMinimized((v) => !v)} className="h-3 w-3 rounded-full bg-dot-yellow hover:opacity-70" />
+            <button type="button" aria-label="Toggle full screen" title="Full screen" onClick={() => setExpanded((v) => !v)} className="h-3 w-3 rounded-full bg-dot-green hover:opacity-70" />
           </div>
           <div className="flex flex-1 items-end gap-1 overflow-x-auto">
             {tabs.map((t) => {
@@ -112,10 +118,10 @@ function Index() {
           </div>
         </div>
         <div className="flex items-center gap-3 border-b bg-card px-4 py-2 text-sm">
-          <div className="flex gap-1 text-muted-foreground"><ChevronLeft className="h-4 w-4" /><ChevronRight className="h-4 w-4" /><RotateCw className="ml-1 h-3.5 w-3.5" /></div>
+          <div className="flex gap-1 text-muted-foreground"><button onClick={goBack} aria-label="Back"><ChevronLeft className="h-4 w-4" /></button><button onClick={goForward} aria-label="Forward"><ChevronRight className="h-4 w-4" /></button><button onClick={() => setRefreshKey((k) => k + 1)} aria-label="Refresh"><RotateCw className="ml-1 h-3.5 w-3.5" /></button></div>
           <div className="mx-auto flex w-full max-w-md items-center justify-center gap-1.5 truncate rounded-lg bg-secondary px-4 py-1 text-xs text-muted-foreground"><Lock className="h-3 w-3" /> {PAGES[current.page].url}</div>
           <nav className="hidden gap-1 md:flex">
-            {(Object.keys(PAGES) as PageId[]).filter((k) => k !== "home").map((k) => (
+            {(Object.keys(PAGES) as PageId[]).filter((k) => k !== "home" && !k.startsWith("sig-")).map((k) => (
               <button key={k} onClick={() => open(k)} className="rounded-md px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground">{PAGES[k].title}</button>
             ))}
           </nav>
@@ -129,7 +135,7 @@ function Index() {
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
-        <div key={current.id} className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
+        <div key={current.id + "-" + refreshKey} className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
           onScroll={(e) => { const y = e.currentTarget.scrollTop; cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => setScrollY(y)); }}>
           <ScrollCtx.Provider value={scrollY}>
             <Page page={current.page} L={L} open={open} />
@@ -175,7 +181,7 @@ function TunnelHero({ children }: { children: ReactNode }) {
                 return (
                   <div key={k} className="absolute -left-[70px] -top-[45px] h-[90px] w-[140px] overflow-hidden rounded-lg shadow-soft"
                     style={{ transform: `rotateZ(${(360 / PER) * k + r * 18}deg) translateY(330px) rotateX(90deg)` }}>
-                    <img src={`/team/tunnel/${ph}.webp`} alt="" decoding="async" className="h-full w-full object-cover opacity-80" />
+                    <img src={img(ph)} alt="" className="h-full w-full object-cover opacity-80" />
                   </div>
                 );
               })}
@@ -235,25 +241,116 @@ const GOALS = [
   ["Mission", "Inspire computing students to excel creatively, making a profound positive impact on society."],
   ["Values", "We back inclusive computer science education, emphasizing teamwork and problem-solving skills."],
 ];
+const ANNUAL_EVENT_2026: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2026",
+  title: "ACM India Annual Event",
+  type: "Annual Chapter Recognition",
+  date: "14 February 2026",
+  format: "ACM India Annual Event · IIT Hyderabad",
+  audience: "ACM chapters and members",
+  text: "A celebration of the Amritapuri ACM Student Chapter’s achievements, bringing members together for recognition, awards, and the wider ACM community.",
+  tags: [],
+  tone: "#3A3550",
+};
+const ACTIVE_DIRECTORY_WORKSHOP: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2025–2026",
+  title: "Active Directory Workshop",
+  type: "Cybersecurity Workshop",
+  date: "2025–2026",
+  format: "Technical workshop and live presentations",
+  audience: "Students",
+  text: "A cybersecurity workshop exploring Active Directory identity management, Managed and Group Managed Service Accounts (MSA & gMSA), and Kerberos Key Distribution Center (KDC) authentication.",
+  tags: ["Cybersecurity", "Active Directory", "Identity Management"],
+  tone: "#3A3550",
+};
+const AGENTIC_AI_WORKSHOP: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2025–2026",
+  title: "Agentic AI Workshop",
+  type: "AI & Agents Workshop",
+  date: "2025–2026",
+  format: "Technical workshop and live presentations",
+  audience: "Students",
+  text: "An interactive session on building autonomous AI agents and connecting models to real-world tools through the Model Context Protocol (MCP).",
+  tags: ["Agentic AI", "MCP", "Artificial Intelligence"],
+  tone: "#3A3550",
+};
+const BRIDGE_COURSE_2_0: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2025–2026",
+  title: "Bridge Course 2.0",
+  type: "First-Year Foundation Program",
+  date: "2025–2026",
+  format: "Hands-on sessions and mentor guidance",
+  audience: "First-year students",
+  text: "A hands-on foundation program introducing incoming students to the command line, Git and GitHub workflows, and core computing skills alongside ACM mentors.",
+  tags: ["CLI", "Git & GitHub", "Foundations"],
+  tone: "#3A3550",
+};
+const CYBER_TRENDS: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2025–2026",
+  title: "Cyber Trends",
+  type: "Cybersecurity Session",
+  date: "2025–2026",
+  format: "Interactive lecture and discussion",
+  audience: "Students",
+  text: "A session exploring modern cybersecurity trends and social engineering threats, equipping students to recognize and defend against evolving attack techniques.",
+  tags: ["Cybersecurity", "Social Engineering", "Security Awareness"],
+  tone: "#3A3550",
+};
+const DEBUGGING_SESSION: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2025–2026",
+  title: "Debugging Session",
+  type: "Competitive Coding & Lab Session",
+  date: "2025–2026",
+  format: "Hands-on lab practice",
+  audience: "Students",
+  text: "A hands-on lab session focused on debugging code, tracing logic errors, and solving algorithmic challenges together.",
+  tags: ["Debugging", "Problem Solving", "Algorithms"],
+  tone: "#3A3550",
+};
+const EPOCHON_2_0: Omit<GalleryEvent, "image" | "aspect"> = {
+  year: "2025–2026",
+  title: "EpochOn 2.0",
+  type: "Innovation & Build Event",
+  date: "2025–2026",
+  format: "Collaborative build and showcase",
+  audience: "Students",
+  text: "EpochOn 2.0 — The Next Evolution Begins: teams collaborating in the labs, building solutions, and presenting their work for recognition.",
+  tags: ["Hackathon", "Collaboration", "Innovation"],
+  tone: "#3A3550",
+};
 const EVENTS: GalleryEvent[] = [
   { year: "2025–2026", title: "ACM Ideathon", type: "Ideation & Innovation Event", date: "2025–2026", format: "Collaborative ideation", audience: "Students", text: "An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.", tags: ["Ideation", "Innovation", "Collaboration"], image: "/events/ideathon-auditorium.webp", aspect: 400 / 382, tone: "#3A3550" },
   { year: "2025–2026", title: "ACM Ideathon", type: "Ideation & Innovation Event", date: "2025–2026", format: "Collaborative ideation", audience: "Students", text: "An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.", tags: ["Ideation", "Innovation", "Collaboration"], image: "/events/ideathon-team.webp", aspect: 480 / 365, tone: "#3A3550" },
-  { year: "2024", title: "EvoLUMIN", type: "National Tech Hackathon", date: "26–27 October 2024", format: "36-hour grand finale", audience: "Students across India", text: "A national innovation challenge built around meaningful real-world problems. More than 250 teams registered, 65 ideas were submitted, and 25 finalist teams came together at Amritapuri for an intense offline build.", tags: ["Healthcare", "Agriculture", "Sustainable Development"], href: "https://evo-lumin.vercel.app/", tone: "#3A3550" },
-  { year: "2023", title: "Algo Quest", type: "Team Coding Quest", date: "10 August 2023", format: "Teams of 4–5", audience: "Student teams", text: "A treasure-map themed coding quest where teams of four to five competed for a ₹450 prize pool.", tags: ["Algorithms", "Team challenge", "Prize pool ₹450"], image: algoQuestPoster, aspect: 877 / 1240 },
-  { year: "2025", title: "ACM Summer School", type: "Technology Outreach Program", date: "Summer 2025", format: "Immersive hands-on program", audience: "Young technology learners", text: "A beginner-friendly technology adventure designed around learning by doing, connecting with experts, and building alongside other curious students.", tags: ["AI & ML", "Cybersecurity", "Web & App", "Game Development", "Robotics & Aerospace"], href: "https://aseam.acm.org/summerschool/", tone: "#C8643A" },
-  { year: "2023", title: "ACM Open House", type: "Club Showcase", date: "23 May 2023 · 4:30 PM", format: "Interactive session at Acharya Hall", audience: "Anyone curious about ACM", text: "An interactive session showcasing our members' projects and what the club has to offer to expand your capabilities.", tags: ["Member projects", "Showcase", "Acharya Hall"], image: openHousePoster, aspect: 819 / 1024 },
-  { year: "2025", title: "OLabs Hackathon", type: "National Education Hackathon", date: "28 Feb – 1 Mar 2025", format: "36-hour offline finale", audience: "Students & industry professionals", text: "A national hackathon focused on reimagining virtual education through creative, practical, and scalable technology for the OLabs learning platform.", tags: ["AI", "Cybersecurity", "VR / AR", "Data Science", "IoT", "LLMs"], href: "https://www.amrita.edu/events/olabs-hackathon/", tone: "#2F6F6A" },
-  { year: "2023", title: "Unity Bootcamp", type: "Vidyut 2023 Workshop", date: "24–28 April & 5 May 2023", format: "Virtual sessions + 5-hour final session", audience: "Vidyut 2023 participants", text: "Creating immersive AR experiences: live Unity 3D training by TiltLabs, with internships for top performers, workshop certificates and goodies from the Glitch club.", tags: ["Unity 3D", "AR", "TiltLabs", "Glitch"], image: unityPoster, aspect: 877 / 1240 },
-  { year: "2024", title: "Bridge Course", type: "First-Year Foundation Program", date: "Two-month program", format: "Theory + practical sessions", audience: "First-year engineering students", text: "A guided transition from school to college that helps new students explore technical fields, build foundational skills, and discover the direction they want to pursue.", tags: ["Artificial Intelligence", "Cybersecurity", "Competitive Programming", "Web Development"], tone: "#A8842C" },
-  { year: "2023", title: "Demystifying FPV Drone Technology", type: "Vidyut 2023 Workshop", date: "5–6 May 2023", format: "Two-day hands-on workshop", audience: "Vidyut 2023 participants", text: "Everything from building to flying an FPV drone, with a certificate from Qoptars and iTIC IIT Hyderabad, free FPV simulation software and internship opportunities.", tags: ["FPV drones", "Simulation", "Qoptars"], image: fpvPoster, aspect: 900 / 1125 },
-  { year: "2023", title: "Amrita Programming Olympiad '23", type: "Coding Competition", date: "5–6 May 2023", format: "Two-day contest at Vidyut 2023", audience: "School & college students", text: "A coding contest to unleash your coding prowess, with prizes worth ₹25K for the top ten performers and participation certificates for all.", tags: ["Competitive programming", "Prizes worth ₹25K", "Vidyut 2023"], image: olympiadPoster, aspect: 900 / 1274 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-1.jpg", aspect: 573 / 777 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-2.jpg", aspect: 1024 / 564 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-3.jpg", aspect: 903 / 697 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-4.jpg", aspect: 930 / 702 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-5.jpg", aspect: 932 / 695 },
+  { ...ACTIVE_DIRECTORY_WORKSHOP, image: "/events/active-directory-workshop-1.jpg", aspect: 941 / 687 },
+  { ...ACTIVE_DIRECTORY_WORKSHOP, image: "/events/active-directory-workshop-2.jpg", aspect: 597 / 771 },
+  { ...ACTIVE_DIRECTORY_WORKSHOP, image: "/events/active-directory-workshop-3.jpg", aspect: 938 / 697 },
+  { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-1.jpg", aspect: 1024 / 560 },
+  { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-2.jpg", aspect: 1024 / 456 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-1.jpg", aspect: 1024 / 586 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-2.jpg", aspect: 1024 / 582 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-3.jpg", aspect: 1024 / 761 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-4.jpg", aspect: 1024 / 762 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-5.jpg", aspect: 1024 / 760 },
+  { ...CYBER_TRENDS, image: "/events/cyber-trends-1.jpg", aspect: 1024 / 740 },
+  { ...CYBER_TRENDS, image: "/events/cyber-trends-2.jpg", aspect: 1024 / 753 },
+  { ...DEBUGGING_SESSION, image: "/events/debugging-session-1.jpg", aspect: 593 / 735 },
+  { ...DEBUGGING_SESSION, image: "/events/debugging-session-2.jpg", aspect: 1024 / 690 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-1.jpg", aspect: 1024 / 676 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-2.jpg", aspect: 1024 / 669 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-3.jpg", aspect: 1024 / 650 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-4.jpg", aspect: 1024 / 766 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-5.jpg", aspect: 1024 / 759 },
 ];
 const CORE = [
   P("Anaswara A", "Chair", "anashwara", "Core Committee"), P("Sanjay", "Vice Chair", "sanjay", "SIG AI"), P("Nishanth", "Vice Chair", "nishanth", "SIG AI"),
   P("Sreelaya", "Secretary", "sreelaya", "Core Committee"), P("Punit", "Treasurer & SIG AI Lead", "punit", "SIG AI"), P("Sai Anand", "Web Master", "sai-anand", "SIG Web & App"),
   P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"), P("Mounish", "SIG Glitch Lead", "mounish", "SIG Glitch"), P("Sreejith", "Web & App Development Lead", "sreejith", "SIG Web & App"),
-  P("Mohith", "AI Co-Lead", "mohith", "SIG AI"), P("Poonguzhaly", "Cyber Co-Lead", "poonguzhaly", "SIG Cyber"),
-  P("Meera", "Web & App Co-Lead", "meera", "SIG Web & App"),
+  P("Mohith", "AI Co-Lead", "mohith", "SIG AI"), P("Poonguzhaly", "Cyber Co-Lead", "poonguzhaly", "SIG Cyber"), 
   P("Anirudh", "Web & App Core Member", "anirudh", "SIG Web & App"), P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"), P("Tenisha", "Cyber Core Member", "tenisha", "SIG Cyber"),
 ];
 const CLUB_SOCIALS = { instagram: "https://www.instagram.com/acm.amrita/", linkedin: "https://www.linkedin.com/company/acm-student-chapter-amrita-amritapuri/", github: "https://github.com/ACM-Amrita-Amritapuri" };
@@ -326,7 +423,12 @@ function Page({ page, L, open }: { page: PageId; L: (p: { to: PageId; children: 
         </>
       );
     case "about":
-      return <SigArchive />;
+      return <VanteRibbon onNavigate={open} />;
+    case "sig-ai":
+    case "sig-web":
+    case "sig-cyber":
+    case "sig-glitch":
+      return <SigShowcase id={page} onOpen={open} onBack={() => open("about")} />;
     case "events":
       return <EventGallery events={EVENTS} />;
     case "team":
