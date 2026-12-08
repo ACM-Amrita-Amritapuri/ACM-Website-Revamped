@@ -2,7 +2,18 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Github, Instagram, Linkedin } from "lucide-react";
 import room from "@/assets/record-wall-room.webp.asset.json";
 
-export type WallPerson = { name: string; role: string; area?: string; photo: string; instagram?: string; linkedin?: string; github?: string };
+export type WallPerson = {
+  name: string;
+  role: string;
+  area?: string;
+  photo: string;
+  photoPosition?: string;
+  photoScale?: number;
+  photoOrigin?: string;
+  instagram?: string;
+  linkedin?: string;
+  github?: string;
+};
 export type WallSocials = { instagram: string; linkedin: string; github: string };
 
 // Everything is laid out on the room photo's 1600 x 893 canvas, then scaled as one piece.
@@ -21,6 +32,14 @@ const isDark = (hex: string) => {
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 150;
 };
 const ms = (d: number) => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : d);
+const photoStyle = (p: WallPerson) =>
+  p.photoPosition || p.photoScale || p.photoOrigin
+    ? {
+        objectPosition: p.photoPosition,
+        transform: p.photoScale ? `scale(${p.photoScale})` : undefined,
+        transformOrigin: p.photoOrigin,
+      }
+    : undefined;
 
 export function RecordWall({ people, socials }: { people: WallPerson[]; socials: WallSocials }) {
   const n = people.length;
@@ -164,7 +183,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                     if (d?.moved) return;
                     if (on) pull(j); else setFocus(j);
                   }}>
-                  <img src={p.photo} alt="" draggable={false} className="h-full w-full object-cover" />
+                  <img src={p.photo} alt="" draggable={false} style={photoStyle(p)} className="h-full w-full object-cover" />
                 </button>
               );
             })}
@@ -204,7 +223,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
             <div className="rw-arm absolute" style={{ left: sleeveLeft + 402, top: sleeveTop + 18, opacity: open ? 1 : 0, transform: `rotate(${playing ? 27 : -8}deg)` }}><i /><b /><em /></div>
             <button key={out} ref={sleeveRef} aria-label="Put the record back" onClick={putBack} className="rw-sleeve absolute origin-top-left overflow-hidden rounded-[3px]"
               style={{ left: sleeveLeft, top: sleeveTop, width: SLEEVE, height: SLEEVE }}>
-              <img src={person.photo} alt={person.name} draggable={false} className="h-full w-full object-cover" />
+              <img src={person.photo} alt={person.name} draggable={false} style={photoStyle(person)} className="h-full w-full object-cover" />
             </button>
           </>
         )}

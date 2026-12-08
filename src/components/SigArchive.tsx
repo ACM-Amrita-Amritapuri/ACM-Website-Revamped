@@ -118,6 +118,10 @@ export function SigArchive() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("button, a, input, textarea, select") && !rootRef.current?.contains(target)) {
+        return;
+      }
       if (event.key === "Escape" && detailOpen) closeDetail();
       else if (detailOpen) return;
       else if (event.key === "ArrowRight") select(active + 1);
