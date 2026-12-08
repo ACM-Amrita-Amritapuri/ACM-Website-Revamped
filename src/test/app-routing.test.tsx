@@ -10,21 +10,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BrowserTabsProvider } from "@/components/AcmAppShell";
 import { routeTree } from "@/routeTree.gen";
 
-vi.mock("three", () => {
-  class StubObject3D {
-    position = { set: vi.fn(), x: 0, y: 0, z: 0 };
-    rotation = { set: vi.fn(), order: "XYZ", x: 0, y: 0, z: 0 };
-    scale = { set: vi.fn() };
-    add = vi.fn();
-    lookAt = vi.fn();
-    updateMatrixWorld = vi.fn();
-  }
+vi.mock("three", async () => {
+  const actual = await vi.importActual<typeof import("three")>("three");
   return {
-    Scene: StubObject3D,
-    PerspectiveCamera: class extends StubObject3D {
-      aspect = 1;
-      updateProjectionMatrix = vi.fn();
-    },
+    ...actual,
     WebGLRenderer: class {
       domElement = document.createElement("canvas");
       capabilities = { getMaxAnisotropy: () => 1 };
@@ -36,71 +25,12 @@ vi.mock("three", () => {
       outputColorSpace = "";
       toneMapping = 0;
     },
-    AmbientLight: StubObject3D,
-    DirectionalLight: StubObject3D,
-    Group: StubObject3D,
-    Mesh: class extends StubObject3D {
-      userData = {};
-    },
-    PlaneGeometry: class {
-      dispose = vi.fn();
-    },
-    BoxGeometry: class {
-      dispose = vi.fn();
-    },
-    CylinderGeometry: class {
-      dispose = vi.fn();
-    },
-    CircleGeometry: class {
-      dispose = vi.fn();
-    },
-    BufferGeometry: class {
-      setAttribute = vi.fn();
-      dispose = vi.fn();
-    },
-    BufferAttribute: class {},
-    Points: StubObject3D,
-    ShaderMaterial: class {
-      uniforms = {
-        uTime: { value: 0 },
-        uPixelRatio: { value: 1 },
-        uPointScale: { value: 20 },
-        uDrift: { value: 1 },
-        uZoomFactor: { value: 0 },
-      };
-      dispose = vi.fn();
-    },
-    MeshBasicMaterial: class {
-      dispose = vi.fn();
-    },
-    MeshStandardMaterial: class {
-      dispose = vi.fn();
-    },
-    CanvasTexture: class {
-      colorSpace = "";
-      anisotropy = 1;
-      dispose = vi.fn();
-    },
     TextureLoader: class {
       load = vi.fn((_url: string, onLoad?: () => void) => {
         if (onLoad) queueMicrotask(onLoad);
         return { colorSpace: "", anisotropy: 1, dispose: vi.fn() };
       });
     },
-    Raycaster: class {
-      setFromCamera = vi.fn();
-      intersectObjects = vi.fn(() => []);
-    },
-    Vector2: class {
-      set = vi.fn();
-    },
-    Color: class {},
-    Fog: class {},
-    SRGBColorSpace: "srgb",
-    NoToneMapping: 0,
-    DoubleSide: 2,
-    BackSide: 1,
-    AdditiveBlending: 2,
   };
 });
 
@@ -127,7 +57,7 @@ const ROUTE_SPECS: Record<TabKey, ExpectedRouteSpec> = {
     path: "/sigs",
     addressUrl: "acm.amritapuri/sigs",
     assertContent: () => {
-      expect(screen.getByText(/SPECIAL INTEREST GROUPS/i)).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Our SIGs" })).toBeInTheDocument();
     },
   },
   Events: {
@@ -242,6 +172,9 @@ describe("App routing and tab synchronization", () => {
     );
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,");
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(() => Promise.resolve());
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     Object.defineProperty(document, "fonts", {
       configurable: true,
       value: { load: vi.fn().mockResolvedValue([]) },
@@ -307,7 +240,7 @@ describe("App routing and tab synchronization", () => {
 
     // Specifically verify Core Team -> SIGs never gets stuck on Core Team / /core
     await clickNav("Core Team");
-    expect(screen.queryByText(/SPECIAL INTEREST GROUPS/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Our SIGs" })).not.toBeInTheDocument();
     await clickNav("SIGs");
     expect(screen.queryByLabelText("Core team record wall")).not.toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/sigs");
