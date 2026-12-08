@@ -16,9 +16,7 @@ const ROLE_PRIORITY: Record<string, number> = {
  * Sorts faculty from highest chapter/academic role to lower roles while
  * preserving the original relative order for equivalent designations.
  */
-export function sortFacultyByHierarchy(
-  members: FacultyMember[],
-): FacultyMember[] {
+export function sortFacultyByHierarchy(members: FacultyMember[]): FacultyMember[] {
   return members
     .map((member, index) => ({ member, index }))
     .sort((a, b) => {

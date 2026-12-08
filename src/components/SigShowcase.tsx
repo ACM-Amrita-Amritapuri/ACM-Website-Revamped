@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { SIG_GROUPS, type SigKey } from "@/lib/sigs";
-import {
-  SECTION_CONFIGS,
-  createSigSceneBundle,
-  customInOut,
-  type SceneBundle,
-} from "./SigScenes";
+import { SECTION_CONFIGS, createSigSceneBundle, customInOut, type SceneBundle } from "./SigScenes";
 import "./SigShowcase.css";
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -18,7 +13,10 @@ const expoOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * clamp(t)));
 const cubicOut = (t: number) => 1 - (1 - clamp(t)) ** 3;
 
 function blockProgress(cam: number, s: number, inn: number, out: number, vis: number) {
-  return clamp(mapRange(cam, s - inn, s, 0, 0.5), 0, 0.5) + clamp(mapRange(cam, s + vis, s + vis + out, 0, 0.5), 0, 0.5);
+  return (
+    clamp(mapRange(cam, s - inn, s, 0, 0.5), 0, 0.5) +
+    clamp(mapRange(cam, s + vis, s + vis + out, 0, 0.5), 0, 0.5)
+  );
 }
 
 function applyFadeUpLines(el: HTMLElement | null, t: number, yPx = 30) {
@@ -76,7 +74,9 @@ class AmbientAudio {
     if (next === this.active) return this.active;
     if (next) {
       if (!this.ctx) {
-        const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AC =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AC) return false;
         this.ctx = new AC();
         const len = this.ctx.sampleRate * 4;
@@ -232,7 +232,13 @@ export function SigShowcase({
   const [soundOn, setSoundOn] = useState(false);
 
   const audioRef = useRef<AmbientAudio | null>(null);
-  const scrollAnimRef = useRef<{ active: boolean; from: number; to: number; t0: number; dur: number } | null>(null);
+  const scrollAnimRef = useRef<{
+    active: boolean;
+    from: number;
+    to: number;
+    t0: number;
+    dur: number;
+  } | null>(null);
   const targetScrollRef = useRef(0);
   const overlayOpenRef = useRef(false);
   overlayOpenRef.current = menuOpen || dossierOpen;
@@ -244,7 +250,10 @@ export function SigShowcase({
     setMenuOpen(false);
     setDossierOpen(false);
     const maxScroll = Math.max(0, root.scrollHeight - root.clientHeight);
-    const dest = sectionIndex === 0 ? 0 : clamp(sec.offsetTop + extraViewport * root.clientHeight, 0, maxScroll);
+    const dest =
+      sectionIndex === 0
+        ? 0
+        : clamp(sec.offsetTop + extraViewport * root.clientHeight, 0, maxScroll);
     targetScrollRef.current = dest;
     scrollAnimRef.current = {
       active: true,
@@ -279,7 +288,11 @@ export function SigShowcase({
     let renderer: THREE.WebGLRenderer;
     let bundle: SceneBundle;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: false,
+        powerPreference: "high-performance",
+      });
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NoToneMapping;
       bundle = createSigSceneBundle(sig.id, isPhone);
@@ -310,7 +323,8 @@ export function SigShowcase({
     const pointer = { x: 0, y: 0 };
     const smooth0 = { x: 0, y: 0 };
     const smooth1 = { x: 0, y: 0 };
-    let prevPx = -1, prevPy = -1;
+    let prevPx = -1,
+      prevPy = -1;
     const spinVelocity = { drag: 0 };
     let dragging = false;
     let dragLastX = 0;
@@ -348,12 +362,17 @@ export function SigShowcase({
       const maxScroll = Math.max(0, root.scrollHeight - root.clientHeight);
       if (maxScroll <= 0) return;
       e.preventDefault();
-      targetScrollRef.current = clamp(targetScrollRef.current + e.deltaY * (e.deltaMode === 1 ? 56 : 2.6), 0, maxScroll);
+      targetScrollRef.current = clamp(
+        targetScrollRef.current + e.deltaY * (e.deltaMode === 1 ? 56 : 2.6),
+        0,
+        maxScroll,
+      );
     };
     const onNativeScroll = () => {
       if (!scrollAnimRef.current?.active) {
         // Keep wheel target synced with scrollbar drag or keyboard PgDn
-        if (Math.abs(root.scrollTop - targetScrollRef.current) > 40) targetScrollRef.current = root.scrollTop;
+        if (Math.abs(root.scrollTop - targetScrollRef.current) > 40)
+          targetScrollRef.current = root.scrollTop;
       }
     };
 
@@ -420,7 +439,8 @@ export function SigShowcase({
         targetScrollRef.current = y;
         if (u >= 1) scrollAnimRef.current.active = false;
       } else if (!reduced) {
-        const nextY = root.scrollTop + (targetScrollRef.current - root.scrollTop) * (1 - Math.exp(-dt * 12));
+        const nextY =
+          root.scrollTop + (targetScrollRef.current - root.scrollTop) * (1 - Math.exp(-dt * 12));
         if (Math.abs(nextY - root.scrollTop) > 0.25) root.scrollTop = nextY;
       } else {
         root.scrollTop = targetScrollRef.current;
@@ -431,11 +451,18 @@ export function SigShowcase({
       const scrollRange = Math.max(1, root.scrollHeight - root.clientHeight);
       const revealProgress = clamp(st / scrollRange);
       root.style.setProperty("--scroll-manuscript-reveal", String(0.035 + revealProgress * 0.48));
-      const s0 = secRefs.current[0], s1 = secRefs.current[1], s2 = secRefs.current[2], s3 = secRefs.current[3];
-      const top0 = s0?.offsetTop ?? 0, h0 = s0?.offsetHeight ?? H * 1.2;
-      const top1 = s1?.offsetTop ?? top0 + h0, h1 = s1?.offsetHeight ?? H * 2.4;
-      const top2 = s2?.offsetTop ?? top1 + h1, h2 = s2?.offsetHeight ?? H * 2.2;
-      const top3 = s3?.offsetTop ?? top2 + h2, h3 = s3?.offsetHeight ?? H * 3.4;
+      const s0 = secRefs.current[0],
+        s1 = secRefs.current[1],
+        s2 = secRefs.current[2],
+        s3 = secRefs.current[3];
+      const top0 = s0?.offsetTop ?? 0,
+        h0 = s0?.offsetHeight ?? H * 1.2;
+      const top1 = s1?.offsetTop ?? top0 + h0,
+        h1 = s1?.offsetHeight ?? H * 2.4;
+      const top2 = s2?.offsetTop ?? top1 + h1,
+        h2 = s2?.offsetHeight ?? H * 2.2;
+      const top3 = s3?.offsetTop ?? top2 + h2,
+        h3 = s3?.offsetHeight ?? H * 3.4;
 
       const rawSec: [number, number, number, number] = [
         clamp((st - top0) / Math.max(1, h0 + 0.35 * H)),
@@ -459,16 +486,20 @@ export function SigShowcase({
       ];
 
       const scrubAlpha = reduced ? 1 : 1 - Math.exp(-dt * 10);
-      for (let i = 0; i < 4; i++) scrollPositions[i]! += (rawSec[i]! - scrollPositions[i]!) * scrubAlpha;
+      for (let i = 0; i < 4; i++)
+        scrollPositions[i]! += (rawSec[i]! - scrollPositions[i]!) * scrubAlpha;
       for (let i = 0; i < 3; i++) transitions[i]! += (rawTrans[i]! - transitions[i]!) * scrubAlpha;
 
       // Magnifier timeline for transition 2 (3 -> 4)
       const tp34 = transitions[2];
-      const revealStop = W >= H ? (W / Math.max(1, W)) * 0.5 * 0.78 : (W / Math.max(1, H)) * 0.5 * 0.87;
+      const revealStop =
+        W >= H ? (W / Math.max(1, W)) * 0.5 * 0.78 : (W / Math.max(1, H)) * 0.5 * 0.87;
       const shaderTrans: [number, number, number] = [
         transitions[0],
         transitions[1],
-        tp34 <= 0.5 ? revealStop * sineOut(tp34 / 0.5) : revealStop + (1 - revealStop) * sineIn((tp34 - 0.5) / 0.5),
+        tp34 <= 0.5
+          ? revealStop * sineOut(tp34 / 0.5)
+          : revealStop + (1 - revealStop) * sineIn((tp34 - 0.5) / 0.5),
       ];
 
       // Pointer parallax smoothing
@@ -484,7 +515,10 @@ export function SigShowcase({
       if (s3MagRef.current) {
         const mb = s3MagRef.current.getBoundingClientRect();
         const cb = canvas.getBoundingClientRect();
-        magOrigin = [clamp((mb.left - cb.left) / Math.max(1, cb.width)), clamp((cb.height - (mb.top - cb.top)) / Math.max(1, cb.height))];
+        magOrigin = [
+          clamp((mb.left - cb.left) / Math.max(1, cb.width)),
+          clamp((cb.height - (mb.top - cb.top)) / Math.max(1, cb.height)),
+        ];
       }
 
       // Layer visibility & text choreography
@@ -520,7 +554,9 @@ export function SigShowcase({
         }
       }
       if (s1IntroRef.current) {
-        const f = clamp(mapRange(cam0, 0.25, 0.3686, 0, 0.5), 0, 0.5) + clamp(mapRange(cam0, 0.42, 0.58, 0, 0.5), 0, 0.5);
+        const f =
+          clamp(mapRange(cam0, 0.25, 0.3686, 0, 0.5), 0, 0.5) +
+          clamp(mapRange(cam0, 0.42, 0.58, 0, 0.5), 0, 0.5);
         const sc = 0.8 + 0.3 * f;
         const a = f <= 0.333 ? f / 0.333 : f >= 0.666 ? 1 - clamp((f - 0.666) / 0.333) : 1;
         s1IntroRef.current.style.opacity = String(a);
@@ -547,7 +583,9 @@ export function SigShowcase({
             if (btn) btn.style.opacity = String(customInOut(clamp((u - 0.72) / 0.28)));
           } else {
             const out = 1 - clamp((f - 0.5) / 0.5);
-            title?.querySelectorAll<HTMLElement>(".nl-l > span").forEach((sp) => { sp.style.opacity = String(out); });
+            title?.querySelectorAll<HTMLElement>(".nl-l > span").forEach((sp) => {
+              sp.style.opacity = String(out);
+            });
             if (sub) sub.style.opacity = String(out);
             if (body) body.style.opacity = String(out);
             if (btn) btn.style.opacity = String(out);
@@ -587,9 +625,11 @@ export function SigShowcase({
           const cs = clamp(tp34 / 0.3);
           if (s3CrossRef.current) s3CrossRef.current.style.transform = `scale(${cs})`;
           const r1 = clamp(tp34 / 0.35);
-          if (s3Ring1Ref.current) s3Ring1Ref.current.style.transform = `rotate(${33 * (1 - r1)}deg) scale(${r1})`;
+          if (s3Ring1Ref.current)
+            s3Ring1Ref.current.style.transform = `rotate(${33 * (1 - r1)}deg) scale(${r1})`;
           const r2 = clamp((tp34 - 0.05) / 0.35);
-          if (s3Ring2Ref.current) s3Ring2Ref.current.style.transform = `rotate(${-33 * (1 - r2)}deg) scale(${r2})`;
+          if (s3Ring2Ref.current)
+            s3Ring2Ref.current.style.transform = `rotate(${-33 * (1 - r2)}deg) scale(${r2})`;
           if (s3MagLabelRef.current) {
             const li = clamp((tp34 - 0.2) / 0.1);
             const lo = tp34 >= 0.45 ? 1 - clamp((tp34 - 0.45) / 0.08) : 1;
@@ -615,7 +655,22 @@ export function SigShowcase({
         }
       }
 
-      bundle.render(renderer, W, H, dpr, elapsed, dt, scrollPositions, shaderTrans, magOrigin, smooth0, smooth1, isTouch, introZTranslate, spinVelocity);
+      bundle.render(
+        renderer,
+        W,
+        H,
+        dpr,
+        elapsed,
+        dt,
+        scrollPositions,
+        shaderTrans,
+        magOrigin,
+        smooth0,
+        smooth1,
+        isTouch,
+        introZTranslate,
+        spinVelocity,
+      );
     };
 
     raf = requestAnimationFrame(tick);
@@ -658,7 +713,12 @@ export function SigShowcase({
 
         {/* Fixed Header Frame */}
         <header className="nl-header">
-          <button type="button" className="nl-logo" onClick={() => scrollToSection(0)} aria-label={`${sig.title} top`}>
+          <button
+            type="button"
+            className="nl-logo"
+            onClick={() => scrollToSection(0)}
+            aria-label={`${sig.title} top`}
+          >
             <SigEmblem sigId={sig.id} />
             <span className="nl-wordmark">
               <span>{sig.showcase.wordmark[0]}</span>
@@ -667,9 +727,15 @@ export function SigShowcase({
           </button>
           <div className="nl-hairline" />
           <nav className="nl-nav" aria-label="SIG sections">
-            <button type="button" onClick={() => scrollToSection(0)}>{sig.showcase.navLabels[0]}</button>
-            <button type="button" onClick={() => scrollToSection(1)}>{sig.showcase.navLabels[1]}</button>
-            <button type="button" onClick={() => scrollToSection(3, 1)}>{sig.showcase.navLabels[2]}</button>
+            <button type="button" onClick={() => scrollToSection(0)}>
+              {sig.showcase.navLabels[0]}
+            </button>
+            <button type="button" onClick={() => scrollToSection(1)}>
+              {sig.showcase.navLabels[1]}
+            </button>
+            <button type="button" onClick={() => scrollToSection(3, 1)}>
+              {sig.showcase.navLabels[2]}
+            </button>
             <button type="button" className="nl-nav-back" onClick={() => setDossierOpen(true)}>
               Full Dossier
             </button>
@@ -679,7 +745,12 @@ export function SigShowcase({
               </button>
             )}
           </nav>
-          <button type="button" className="nl-menu-btn" aria-label="Open SIG menu" onClick={() => setMenuOpen(true)}>
+          <button
+            type="button"
+            className="nl-menu-btn"
+            aria-label="Open SIG menu"
+            onClick={() => setMenuOpen(true)}
+          >
             <span />
             <span />
             <span />
@@ -704,28 +775,46 @@ export function SigShowcase({
         </div>
 
         {/* Layer 1 */}
-        <div ref={(el) => { layerRefs.current[0] = el; }} className="nl-layer">
+        <div
+          ref={(el) => {
+            layerRefs.current[0] = el;
+          }}
+          className="nl-layer"
+        >
           <div ref={s1LandingRef} className="nl-block nl-block-center nl-block-landing">
             <p className="nl-kicker">{sig.showcase.landingKicker}</p>
             <h2 className="nl-h2">
               <Lines text={sig.showcase.landingTitle} />
             </h2>
           </div>
-          <div ref={s1IntroRef} className="nl-block nl-block-center nl-block-landing" style={{ opacity: 0 }}>
+          <div
+            ref={s1IntroRef}
+            className="nl-block nl-block-center nl-block-landing"
+            style={{ opacity: 0 }}
+          >
             <p className="nl-intro-copy">{sig.showcase.intro}</p>
             <p className="nl-subtitle">{sig.tagline}</p>
           </div>
         </div>
 
         {/* Layer 2 */}
-        <div ref={(el) => { layerRefs.current[1] = el; }} className="nl-layer">
+        <div
+          ref={(el) => {
+            layerRefs.current[1] = el;
+          }}
+          className="nl-layer"
+        >
           <div ref={s2ProjectRef} className="nl-block nl-block-center">
             <p className="nl-kicker">{sig.briefing?.eyebrow ?? sig.heroStory.eyebrow}</p>
             <h2 data-role="title" className="nl-h2">
               <Lines text={sig.showcase.projectTitle} />
             </h2>
-            <p data-role="sub" className="nl-subtitle">{sig.briefing?.title ?? sig.fullName}</p>
-            <p data-role="body" className="nl-p">{sig.briefing?.paragraphs[0] ?? sig.details}</p>
+            <p data-role="sub" className="nl-subtitle">
+              {sig.briefing?.title ?? sig.fullName}
+            </p>
+            <p data-role="body" className="nl-p">
+              {sig.briefing?.paragraphs[0] ?? sig.details}
+            </p>
             {sig.briefing?.stats && sig.briefing.stats.length > 0 && (
               <div className="nl-stats-row">
                 {sig.briefing.stats.map((st) => (
@@ -758,7 +847,9 @@ export function SigShowcase({
                     <p className="nl-card-desc">{d.desc}</p>
                     <div className="nl-tags">
                       {d.tags.map((tag) => (
-                        <span className="nl-tag" key={tag}>{tag}</span>
+                        <span className="nl-tag" key={tag}>
+                          {tag}
+                        </span>
                       ))}
                     </div>
                   </article>
@@ -769,7 +860,12 @@ export function SigShowcase({
         </div>
 
         {/* Layer 3 */}
-        <div ref={(el) => { layerRefs.current[2] = el; }} className="nl-layer">
+        <div
+          ref={(el) => {
+            layerRefs.current[2] = el;
+          }}
+          className="nl-layer"
+        >
           <div ref={s3CaptureRef} className="nl-block nl-block-top">
             <h2 className="nl-h2">
               <Lines text={sig.showcase.captureTitle} />
@@ -787,7 +883,9 @@ export function SigShowcase({
                     <p className="nl-card-desc">{proj.desc}</p>
                     <div className="nl-tags">
                       {proj.tags.map((t) => (
-                        <span className="nl-tag" key={t}>{t}</span>
+                        <span className="nl-tag" key={t}>
+                          {t}
+                        </span>
                       ))}
                     </div>
                   </article>
@@ -824,7 +922,12 @@ export function SigShowcase({
         </div>
 
         {/* Layer 4 */}
-        <div ref={(el) => { layerRefs.current[3] = el; }} className="nl-layer">
+        <div
+          ref={(el) => {
+            layerRefs.current[3] = el;
+          }}
+          className="nl-layer"
+        >
           <div ref={s4StandardRef} className="nl-block nl-block-right">
             <h2 data-role="title" className="nl-h2">
               <Lines text={sig.showcase.passTitle} />
@@ -833,7 +936,10 @@ export function SigShowcase({
               <p className="nl-p">{sig.whyJoin.description}</p>
               <div className="nl-crew-grid">
                 {sig.members.slice(0, 10).map((m) => (
-                  <div className={`nl-crew-chip ${m.tier === "Core" ? "is-core" : ""}`} key={m.name}>
+                  <div
+                    className={`nl-crew-chip ${m.tier === "Core" ? "is-core" : ""}`}
+                    key={m.name}
+                  >
                     <span className="nl-crew-name">{m.name}</span>
                     <span className="nl-crew-role">{m.role ?? m.tier}</span>
                   </div>
@@ -864,16 +970,28 @@ export function SigShowcase({
         </div>
 
         {/* Full Repository SIG Dossier Drawer */}
-        <div className={`nl-dossier-panel ${dossierOpen ? "is-open" : ""}`} aria-hidden={!dossierOpen}>
-          <button type="button" className="nl-menu-close" aria-label="Close dossier" onClick={() => setDossierOpen(false)}>
+        <div
+          className={`nl-dossier-panel ${dossierOpen ? "is-open" : ""}`}
+          aria-hidden={!dossierOpen}
+        >
+          <button
+            type="button"
+            className="nl-menu-close"
+            aria-label="Close dossier"
+            onClick={() => setDossierOpen(false)}
+          >
             ✕
           </button>
           <div className="nl-dossier-inner">
             <div className="nl-dossier-top">
               <div>
-                <p className="nl-kicker">{sig.signal} · {sig.code}</p>
+                <p className="nl-kicker">
+                  {sig.signal} · {sig.code}
+                </p>
                 <h2 className="nl-h2">{sig.fullName}</h2>
-                <p className="nl-p">{sig.tagline} — {sig.desc}</p>
+                <p className="nl-p">
+                  {sig.tagline} — {sig.desc}
+                </p>
               </div>
               <div className="nl-actions" style={{ marginTop: 0 }}>
                 {onBack && (
@@ -886,9 +1004,13 @@ export function SigShowcase({
 
             {sig.briefing && (
               <section className="nl-dossier-sec">
-                <h3 className="nl-dossier-sec-title">{sig.briefing.eyebrow} · {sig.briefing.title}</h3>
+                <h3 className="nl-dossier-sec-title">
+                  {sig.briefing.eyebrow} · {sig.briefing.title}
+                </h3>
                 {sig.briefing.paragraphs.map((p) => (
-                  <p className="nl-p" style={{ maxWidth: "none" }} key={p}>{p}</p>
+                  <p className="nl-p" style={{ maxWidth: "none" }} key={p}>
+                    {p}
+                  </p>
                 ))}
                 {sig.briefing.stats && (
                   <div className="nl-stats-row" style={{ justifyContent: "flex-start" }}>
@@ -904,7 +1026,9 @@ export function SigShowcase({
             )}
 
             <section className="nl-dossier-sec">
-              <h3 className="nl-dossier-sec-title">{sig.domainsHeading.join(" ")} ({sig.domains.length})</h3>
+              <h3 className="nl-dossier-sec-title">
+                {sig.domainsHeading.join(" ")} ({sig.domains.length})
+              </h3>
               <div className="nl-dossier-grid">
                 {sig.domains.map((d) => (
                   <article className="nl-card" key={d.title}>
@@ -912,7 +1036,9 @@ export function SigShowcase({
                     <p className="nl-card-desc">{d.desc}</p>
                     <div className="nl-tags">
                       {d.tags.map((tag) => (
-                        <span className="nl-tag" key={tag}>{tag}</span>
+                        <span className="nl-tag" key={tag}>
+                          {tag}
+                        </span>
                       ))}
                     </div>
                   </article>
@@ -922,8 +1048,12 @@ export function SigShowcase({
 
             {sig.explorations && (
               <section className="nl-dossier-sec">
-                <h3 className="nl-dossier-sec-title">{sig.explorations.eyebrow} · {sig.explorations.heading.join(" ")}</h3>
-                <p className="nl-p" style={{ maxWidth: "none", marginBottom: "1rem" }}>{sig.explorations.description}</p>
+                <h3 className="nl-dossier-sec-title">
+                  {sig.explorations.eyebrow} · {sig.explorations.heading.join(" ")}
+                </h3>
+                <p className="nl-p" style={{ maxWidth: "none", marginBottom: "1rem" }}>
+                  {sig.explorations.description}
+                </p>
                 <div className="nl-dossier-grid">
                   {sig.explorations.items.map((item) => (
                     <article className="nl-card" key={item.title}>
@@ -931,7 +1061,9 @@ export function SigShowcase({
                       <p className="nl-card-desc">{item.desc}</p>
                       <div className="nl-tags">
                         {item.tags.map((t) => (
-                          <span className="nl-tag" key={t}>{t}</span>
+                          <span className="nl-tag" key={t}>
+                            {t}
+                          </span>
                         ))}
                       </div>
                     </article>
@@ -950,7 +1082,9 @@ export function SigShowcase({
                       {proj.desc && <p className="nl-card-desc">{proj.desc}</p>}
                       <div className="nl-tags">
                         {proj.tags.map((t) => (
-                          <span className="nl-tag" key={t}>{t}</span>
+                          <span className="nl-tag" key={t}>
+                            {t}
+                          </span>
                         ))}
                       </div>
                     </article>
@@ -967,7 +1101,9 @@ export function SigShowcase({
                     <article className="nl-card" key={ev.title}>
                       <div className="nl-card-head">
                         <h4 className="nl-card-title">{ev.title}</h4>
-                        <span className="nl-card-meta">{ev.kind} · {ev.date}</span>
+                        <span className="nl-card-meta">
+                          {ev.kind} · {ev.date}
+                        </span>
                       </div>
                       {ev.summary && <p className="nl-card-desc">{ev.summary}</p>}
                     </article>
@@ -978,19 +1114,25 @@ export function SigShowcase({
 
             {sig.papers.length > 0 && (
               <section className="nl-dossier-sec">
-                <h3 className="nl-dossier-sec-title">Research Publications ({sig.papers.length})</h3>
+                <h3 className="nl-dossier-sec-title">
+                  Research Publications ({sig.papers.length})
+                </h3>
                 <div className="nl-dossier-grid">
                   {sig.papers.map((p) => (
                     <article className="nl-card" key={p.title}>
                       <h4 className="nl-card-title">{p.title}</h4>
-                      <p className="nl-card-desc">{p.venue} · {p.year}{p.author ? ` · ${p.author}` : ""}</p>
+                      <p className="nl-card-desc">
+                        {p.venue} · {p.year}
+                        {p.author ? ` · ${p.author}` : ""}
+                      </p>
                     </article>
                   ))}
                 </div>
               </section>
             )}
 
-            {(sig.internships.length > 0 || (sig.achievementsPeople && sig.achievementsPeople.length > 0)) && (
+            {(sig.internships.length > 0 ||
+              (sig.achievementsPeople && sig.achievementsPeople.length > 0)) && (
               <section className="nl-dossier-sec">
                 <h3 className="nl-dossier-sec-title">Internships & Industry Alumni</h3>
                 <ul className="nl-dossier-list">
@@ -1025,14 +1167,17 @@ export function SigShowcase({
               <ul className="nl-dossier-list">
                 {sig.members.map((m) => (
                   <li key={m.name}>
-                    <strong>{m.name}</strong> · {m.role ?? m.tier}{m.specialty ? ` (${m.specialty})` : ""}
+                    <strong>{m.name}</strong> · {m.role ?? m.tier}
+                    {m.specialty ? ` (${m.specialty})` : ""}
                   </li>
                 ))}
               </ul>
             </section>
 
             <section className="nl-dossier-sec">
-              <h3 className="nl-dossier-sec-title">{sig.whyJoin.eyebrow} · {sig.whyJoin.title}</h3>
+              <h3 className="nl-dossier-sec-title">
+                {sig.whyJoin.eyebrow} · {sig.whyJoin.title}
+              </h3>
               <div className="nl-dossier-grid">
                 {sig.whyJoin.benefits.map((b) => (
                   <article className="nl-card" key={b.title}>
@@ -1044,7 +1189,9 @@ export function SigShowcase({
               {sig.arsenal && sig.arsenal.length > 0 && (
                 <div className="nl-tags" style={{ marginTop: "1.2rem" }}>
                   {sig.arsenal.map((tool) => (
-                    <span className="nl-tag" key={tool}>{tool}</span>
+                    <span className="nl-tag" key={tool}>
+                      {tool}
+                    </span>
                   ))}
                 </div>
               )}
@@ -1054,25 +1201,58 @@ export function SigShowcase({
 
         {/* Menu Overlay */}
         <div className={`nl-menu-panel ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
-          <button type="button" className="nl-menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
+          <button
+            type="button"
+            className="nl-menu-close"
+            aria-label="Close menu"
+            onClick={() => setMenuOpen(false)}
+          >
             ✕
           </button>
           <div className="nl-menu-links">
-            <button type="button" onClick={() => scrollToSection(0)}>{sig.showcase.navLabels[0]}</button>
-            <button type="button" onClick={() => scrollToSection(1)}>{sig.showcase.navLabels[1]}</button>
-            <button type="button" onClick={() => scrollToSection(3, 1)}>{sig.showcase.navLabels[2]}</button>
+            <button type="button" onClick={() => scrollToSection(0)}>
+              {sig.showcase.navLabels[0]}
+            </button>
+            <button type="button" onClick={() => scrollToSection(1)}>
+              {sig.showcase.navLabels[1]}
+            </button>
+            <button type="button" onClick={() => scrollToSection(3, 1)}>
+              {sig.showcase.navLabels[2]}
+            </button>
           </div>
           <div className="nl-menu-sigs">
-            <button type="button" className="nl-pill" onClick={() => { setMenuOpen(false); setDossierOpen(true); }}>
+            <button
+              type="button"
+              className="nl-pill"
+              onClick={() => {
+                setMenuOpen(false);
+                setDossierOpen(true);
+              }}
+            >
               Full Dossier
             </button>
             {onBack && (
-              <button type="button" className="nl-pill" onClick={() => { setMenuOpen(false); onBack(); }}>
+              <button
+                type="button"
+                className="nl-pill"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onBack();
+                }}
+              >
                 All SIGs
               </button>
             )}
             {SIG_GROUPS.filter((g) => g.id !== sig.id).map((g) => (
-              <button type="button" key={g.id} className="nl-pill" onClick={() => { setMenuOpen(false); onOpen(g.id); }}>
+              <button
+                type="button"
+                key={g.id}
+                className="nl-pill"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpen(g.id);
+                }}
+              >
                 {g.title}
               </button>
             ))}
@@ -1082,10 +1262,34 @@ export function SigShowcase({
 
       {/* Empty scroll sections supplying 2600vh total scroll distance */}
       <div className="nl-sections" aria-hidden="true">
-        <section ref={(el) => { secRefs.current[0] = el; }} id="sig-sec-1" className="nl-sec-1" />
-        <section ref={(el) => { secRefs.current[1] = el; }} id="sig-sec-2" className="nl-sec-2" />
-        <section ref={(el) => { secRefs.current[2] = el; }} id="sig-sec-3" className="nl-sec-3" />
-        <section ref={(el) => { secRefs.current[3] = el; }} id="sig-sec-4" className="nl-sec-4" />
+        <section
+          ref={(el) => {
+            secRefs.current[0] = el;
+          }}
+          id="sig-sec-1"
+          className="nl-sec-1"
+        />
+        <section
+          ref={(el) => {
+            secRefs.current[1] = el;
+          }}
+          id="sig-sec-2"
+          className="nl-sec-2"
+        />
+        <section
+          ref={(el) => {
+            secRefs.current[2] = el;
+          }}
+          id="sig-sec-3"
+          className="nl-sec-3"
+        />
+        <section
+          ref={(el) => {
+            secRefs.current[3] = el;
+          }}
+          id="sig-sec-4"
+          className="nl-sec-4"
+        />
       </div>
     </div>
   );

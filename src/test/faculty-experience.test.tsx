@@ -1,11 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FacultyExperience } from "@/components/FacultyExperience";
 import { FACULTY_DATA, sortFacultyByHierarchy } from "@/data/faculty";
@@ -49,12 +42,7 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
   };
 
   it("orders faculty by professional role hierarchy while preserving equivalent order", () => {
-    const shuffled = [
-      FACULTY_DATA[2]!,
-      FACULTY_DATA[1]!,
-      FACULTY_DATA[3]!,
-      FACULTY_DATA[0]!,
-    ];
+    const shuffled = [FACULTY_DATA[2]!, FACULTY_DATA[1]!, FACULTY_DATA[3]!, FACULTY_DATA[0]!];
     const sorted = sortFacultyByHierarchy(shuffled);
     expect(sorted.map((m) => m.designation)).toEqual([
       "Chairperson",
@@ -77,9 +65,7 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     const allStageButtons = within(showcase).getAllByRole("button");
     const queueCards = FACULTY_DATA.map((member) => {
       const btn = allStageButtons.find(
-        (el) =>
-          el.getAttribute("aria-label") ===
-          `${member.name}, ${member.designation}`,
+        (el) => el.getAttribute("aria-label") === `${member.name}, ${member.designation}`,
       );
       expect(btn).toBeDefined();
       return btn!;

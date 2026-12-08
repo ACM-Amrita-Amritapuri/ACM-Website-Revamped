@@ -601,22 +601,22 @@ function AppShellView({
               .filter((k) => !k.startsWith("sig-"))
               .map((k) => {
                 const isActive = activePage === k;
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => controller.openPage(k)}
-                  className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
-                    isActive
-                      ? "bg-secondary font-medium text-foreground"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  }`}
-                >
-                  {PAGES[k].title}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => controller.openPage(k)}
+                    className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
+                      isActive
+                        ? "bg-secondary font-medium text-foreground"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {PAGES[k].title}
+                  </button>
+                );
+              })}
           </nav>
           <button
             type="button"
@@ -787,9 +787,21 @@ const EVENTS: GalleryEvent[] = [
   { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-3.jpg", aspect: 903 / 697 },
   { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-4.jpg", aspect: 930 / 702 },
   { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-5.jpg", aspect: 932 / 695 },
-  { ...ACTIVE_DIRECTORY_WORKSHOP, image: "/events/active-directory-workshop-1.jpg", aspect: 941 / 687 },
-  { ...ACTIVE_DIRECTORY_WORKSHOP, image: "/events/active-directory-workshop-2.jpg", aspect: 597 / 771 },
-  { ...ACTIVE_DIRECTORY_WORKSHOP, image: "/events/active-directory-workshop-3.jpg", aspect: 938 / 697 },
+  {
+    ...ACTIVE_DIRECTORY_WORKSHOP,
+    image: "/events/active-directory-workshop-1.jpg",
+    aspect: 941 / 687,
+  },
+  {
+    ...ACTIVE_DIRECTORY_WORKSHOP,
+    image: "/events/active-directory-workshop-2.jpg",
+    aspect: 597 / 771,
+  },
+  {
+    ...ACTIVE_DIRECTORY_WORKSHOP,
+    image: "/events/active-directory-workshop-3.jpg",
+    aspect: 938 / 697,
+  },
   { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-1.jpg", aspect: 1024 / 560 },
   { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-2.jpg", aspect: 1024 / 456 },
   { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-1.jpg", aspect: 1024 / 586 },

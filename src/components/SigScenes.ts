@@ -13,35 +13,94 @@ export type CameraSectionConfig = {
   vignette: number;
 };
 
-export const SECTION_CONFIGS: [CameraSectionConfig, CameraSectionConfig, CameraSectionConfig, CameraSectionConfig] = [
+export const SECTION_CONFIGS: [
+  CameraSectionConfig,
+  CameraSectionConfig,
+  CameraSectionConfig,
+  CameraSectionConfig,
+] = [
   {
-    camPath: [[0, -16.1408, 0], [0, -7.9607, 0]],
-    tgtPath: [[0, -9.3537, 0], [0, -0.5669, 0]],
-    camMarkers: [[0, 0], [1, 1]],
-    tgtMarkers: [[0, 0], [1, 1]],
-    focal: [[80, 0], [80, 0.0693]],
+    camPath: [
+      [0, -16.1408, 0],
+      [0, -7.9607, 0],
+    ],
+    tgtPath: [
+      [0, -9.3537, 0],
+      [0, -0.5669, 0],
+    ],
+    camMarkers: [
+      [0, 0],
+      [1, 1],
+    ],
+    tgtMarkers: [
+      [0, 0],
+      [1, 1],
+    ],
+    focal: [
+      [80, 0],
+      [80, 0.0693],
+    ],
     pathRangeEnd: 0.6,
     zOffset: 16,
     brownian: false,
     vignette: 0.25,
   },
   {
-    camPath: [[0, -4.7923, -23.277], [0.285, -3.8584, -22.0058], [0.8017, -3.729, -20.9838], [0.9678, -4.6098, -20.7366], [0.9688, -7.3717, -20.7359]],
-    tgtPath: [[0, -4.7923, -17.8219], [0.5203, -4.4738, -17.8219], [1.2697, -4.4301, -17.8219], [1.6758, -4.8978, -17.8219], [1.7095, -5.8607, -17.8219], [1.7095, -8.4414, -17.8219]],
-    camMarkers: [[0, 0], [0, 0.596], [1, 1]],
-    tgtMarkers: [[0, 0], [0, 0.596], [1, 1]],
-    focal: [[65, -0.0017], [80, 1]],
+    camPath: [
+      [0, -4.7923, -23.277],
+      [0.285, -3.8584, -22.0058],
+      [0.8017, -3.729, -20.9838],
+      [0.9678, -4.6098, -20.7366],
+      [0.9688, -7.3717, -20.7359],
+    ],
+    tgtPath: [
+      [0, -4.7923, -17.8219],
+      [0.5203, -4.4738, -17.8219],
+      [1.2697, -4.4301, -17.8219],
+      [1.6758, -4.8978, -17.8219],
+      [1.7095, -5.8607, -17.8219],
+      [1.7095, -8.4414, -17.8219],
+    ],
+    camMarkers: [
+      [0, 0],
+      [0, 0.596],
+      [1, 1],
+    ],
+    tgtMarkers: [
+      [0, 0],
+      [0, 0.596],
+      [1, 1],
+    ],
+    focal: [
+      [65, -0.0017],
+      [80, 1],
+    ],
     pathRangeEnd: 0.82,
     zOffset: 9.5,
     brownian: false,
     vignette: 0.2,
   },
   {
-    camPath: [[0, 41.3504, -25], [0, -12.7566, -25]],
-    tgtPath: [[0, 50.0032, 0], [0, -20.2228, 0]],
-    camMarkers: [[0, 0], [1, 1]],
-    tgtMarkers: [[0, 0], [1, 1]],
-    focal: [[80, 0], [80, 0.0763]],
+    camPath: [
+      [0, 41.3504, -25],
+      [0, -12.7566, -25],
+    ],
+    tgtPath: [
+      [0, 50.0032, 0],
+      [0, -20.2228, 0],
+    ],
+    camMarkers: [
+      [0, 0],
+      [1, 1],
+    ],
+    tgtMarkers: [
+      [0, 0],
+      [1, 1],
+    ],
+    focal: [
+      [80, 0],
+      [80, 0.0763],
+    ],
     pathRangeEnd: 1,
     zOffset: 50,
     brownian: true,
@@ -49,14 +108,38 @@ export const SECTION_CONFIGS: [CameraSectionConfig, CameraSectionConfig, CameraS
   },
   {
     camPath: [
-      [0, -6, 55.1432], [0, -6, -0.0855], [0, -6, -1.8722], [-1.2914, -5.9606, -2.3088],
-      [-1.7217, -5.921, -1.4372], [-1.5363, -5.8354, -0.1971], [-0.7147, -5.675, 0.7562],
-      [0.1514, -5.5373, 1.1893], [2.1304, -5.4238, 1.3347], [2.9056, -7.2787, 1.0157], [2.9056, -10.0813, 1.0157],
+      [0, -6, 55.1432],
+      [0, -6, -0.0855],
+      [0, -6, -1.8722],
+      [-1.2914, -5.9606, -2.3088],
+      [-1.7217, -5.921, -1.4372],
+      [-1.5363, -5.8354, -0.1971],
+      [-0.7147, -5.675, 0.7562],
+      [0.1514, -5.5373, 1.1893],
+      [2.1304, -5.4238, 1.3347],
+      [2.9056, -7.2787, 1.0157],
+      [2.9056, -10.0813, 1.0157],
     ],
-    tgtPath: [[0, -6, 61.9111], [0, -6, 56.8927], [0, -6, 16.9843], [0, -6, 5.7415], [0, -6, 0.0024]],
-    camMarkers: [[0, 0], [1, 1]],
-    tgtMarkers: [[0, -0.0013], [1, 0.8048], [1, 1]],
-    focal: [[80, 0], [80, 0.0238]],
+    tgtPath: [
+      [0, -6, 61.9111],
+      [0, -6, 56.8927],
+      [0, -6, 16.9843],
+      [0, -6, 5.7415],
+      [0, -6, 0.0024],
+    ],
+    camMarkers: [
+      [0, 0],
+      [1, 1],
+    ],
+    tgtMarkers: [
+      [0, -0.0013],
+      [1, 0.8048],
+      [1, 1],
+    ],
+    focal: [
+      [80, 0],
+      [80, 0.0238],
+    ],
     pathRangeEnd: 0.99,
     zOffset: 5,
     brownian: true,
@@ -65,14 +148,36 @@ export const SECTION_CONFIGS: [CameraSectionConfig, CameraSectionConfig, CameraS
 ];
 
 const S2_PATHS: [number, number, number][][] = [
-  [[3.9386, -4.3706, -20.5378], [0.2552, -6.0128, -20.299], [-4.2074, -6.1072, -19.7174]],
-  [[-4.0513, -3.9438, -18.7252], [-2.2827, -3.2139, -17.2501], [0.4138, -4.7276, -13.6991]],
-  [[0.8226, -3.8194, -13.3795], [3.2274, -3.8977, -15.9616], [4.6625, -5.4632, -18.9568]],
+  [
+    [3.9386, -4.3706, -20.5378],
+    [0.2552, -6.0128, -20.299],
+    [-4.2074, -6.1072, -19.7174],
+  ],
+  [
+    [-4.0513, -3.9438, -18.7252],
+    [-2.2827, -3.2139, -17.2501],
+    [0.4138, -4.7276, -13.6991],
+  ],
+  [
+    [0.8226, -3.8194, -13.3795],
+    [3.2274, -3.8977, -15.9616],
+    [4.6625, -5.4632, -18.9568],
+  ],
 ];
 
 const S3_PATROLS: [number, number, number][][] = [
-  [[-62.4246, 34.883, 36.2124], [-41.4013, 41.6774, 6.9572], [-6.7597, 39.4798, 35.2546], [-34.7444, 34.8221, 64.1752]],
-  [[-2.5218, 45.2605, 90.0159], [27.4012, 49.1621, 48.127], [76.134, 47.9214, 88.2157], [36.516, 47.6197, 129.3197]],
+  [
+    [-62.4246, 34.883, 36.2124],
+    [-41.4013, 41.6774, 6.9572],
+    [-6.7597, 39.4798, 35.2546],
+    [-34.7444, 34.8221, 64.1752],
+  ],
+  [
+    [-2.5218, 45.2605, 90.0159],
+    [27.4012, 49.1621, 48.127],
+    [76.134, 47.9214, 88.2157],
+    [36.516, 47.6197, 129.3197],
+  ],
 ];
 
 type Placement = [number, number, number, number, number, number, number, number];
@@ -235,7 +340,18 @@ function sampleMarkerTrack(markers: [number, number][], progress: number) {
   return markers[markers.length - 1]![0];
 }
 
-type Part = { geo: THREE.BufferGeometry; x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number; sx?: number; sy?: number; sz?: number };
+type Part = {
+  geo: THREE.BufferGeometry;
+  x?: number;
+  y?: number;
+  z?: number;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  sx?: number;
+  sy?: number;
+  sz?: number;
+};
 
 /** Merges transformed primitive geometries into one centered, unit-span BufferGeometry. */
 function mergeParts(parts: Part[]) {
@@ -295,7 +411,12 @@ function mergeParts(parts: Part[]) {
 }
 
 /** Procedural 3D geometries for each SIG (zero birds anywhere). */
-function buildSigGeometries(sigId: SigKey): { vortex: THREE.BufferGeometry; mid: THREE.BufferGeometry; near: THREE.BufferGeometry; hero: THREE.BufferGeometry } {
+function buildSigGeometries(sigId: SigKey): {
+  vortex: THREE.BufferGeometry;
+  mid: THREE.BufferGeometry;
+  near: THREE.BufferGeometry;
+  hero: THREE.BufferGeometry;
+} {
   if (sigId === "sig-ai") {
     // Sleek mini AI bot silhouette (head, torso, thruster wings & halo).
     const vortex = mergeParts([
@@ -313,8 +434,20 @@ function buildSigGeometries(sigId: SigKey): { vortex: THREE.BufferGeometry; mid:
       { geo: new THREE.BoxGeometry(0.14, 0.12, 0.38), x: 0.2, y: 0.37 }, // visor band
       { geo: new THREE.CylinderGeometry(0.022, 0.022, 0.22, 6), y: 0.68, z: 0.09 }, // antenna L
       { geo: new THREE.CylinderGeometry(0.022, 0.022, 0.22, 6), y: 0.68, z: -0.09 }, // antenna R
-      { geo: new THREE.CylinderGeometry(0.08, 0.06, 0.36, 8), x: 0.08, y: 0.06, z: 0.36, rz: -0.55 }, // raised waving arm
-      { geo: new THREE.CylinderGeometry(0.08, 0.06, 0.34, 8), x: -0.04, y: -0.04, z: -0.36, rz: 0.25 }, // left arm
+      {
+        geo: new THREE.CylinderGeometry(0.08, 0.06, 0.36, 8),
+        x: 0.08,
+        y: 0.06,
+        z: 0.36,
+        rz: -0.55,
+      }, // raised waving arm
+      {
+        geo: new THREE.CylinderGeometry(0.08, 0.06, 0.34, 8),
+        x: -0.04,
+        y: -0.04,
+        z: -0.36,
+        rz: 0.25,
+      }, // left arm
       { geo: new THREE.TorusGeometry(0.22, 0.035, 6, 14), y: -0.34, rx: Math.PI / 2 }, // thruster ring
     ]);
     // Sentinel AI Bot (capsule head, twin ear-sensors, arms & orbit ring).
@@ -333,8 +466,20 @@ function buildSigGeometries(sigId: SigKey): { vortex: THREE.BufferGeometry; mid:
       { geo: new THREE.BoxGeometry(0.14, 0.14, 0.44), x: 0.22, y: 0.49 }, // visor face
       { geo: new THREE.CylinderGeometry(0.024, 0.024, 0.24, 6), x: -0.02, y: 0.84 }, // antenna stem
       { geo: new THREE.SphereGeometry(0.055, 8, 8), x: -0.02, y: 0.96 }, // antenna beacon
-      { geo: new THREE.CylinderGeometry(0.08, 0.065, 0.42, 8), x: 0.1, y: 0.16, z: 0.42, rz: -0.68 }, // waving right arm
-      { geo: new THREE.CylinderGeometry(0.08, 0.065, 0.4, 8), x: -0.06, y: -0.04, z: -0.42, rz: 0.22 }, // left arm
+      {
+        geo: new THREE.CylinderGeometry(0.08, 0.065, 0.42, 8),
+        x: 0.1,
+        y: 0.16,
+        z: 0.42,
+        rz: -0.68,
+      }, // waving right arm
+      {
+        geo: new THREE.CylinderGeometry(0.08, 0.065, 0.4, 8),
+        x: -0.06,
+        y: -0.04,
+        z: -0.42,
+        rz: 0.22,
+      }, // left arm
       { geo: new THREE.TorusGeometry(0.28, 0.045, 8, 18), y: -0.36, rx: Math.PI / 2 }, // hover thruster halo
     ]);
     return { vortex, mid, near, hero };
@@ -347,17 +492,42 @@ function buildSigGeometries(sigId: SigKey): { vortex: THREE.BufferGeometry; mid:
       { geo: new THREE.BoxGeometry(0.32, 0.32, 0.92) },
     ]);
     // Sculpted 3D Gamepad Controller (grips, body, D-pad, face buttons, sticks).
-    const controller = () => mergeParts([
-      { geo: new THREE.BoxGeometry(0.18, 0.46, 0.92) },
-      { geo: new THREE.CylinderGeometry(0.13, 0.1, 0.52, 10), y: -0.24, z: 0.46, rx: -0.28 },
-      { geo: new THREE.CylinderGeometry(0.13, 0.1, 0.52, 10), y: -0.24, z: -0.46, rx: 0.28 },
-      { geo: new THREE.BoxGeometry(0.08, 0.18, 0.06), x: 0.1, y: 0.05, z: -0.26 },
-      { geo: new THREE.BoxGeometry(0.08, 0.06, 0.18), x: 0.1, y: 0.05, z: -0.26 },
-      { geo: new THREE.CylinderGeometry(0.05, 0.05, 0.08, 8), x: 0.1, y: 0.12, z: 0.24, rz: Math.PI / 2 },
-      { geo: new THREE.CylinderGeometry(0.05, 0.05, 0.08, 8), x: 0.1, y: -0.02, z: 0.24, rz: Math.PI / 2 },
-      { geo: new THREE.CylinderGeometry(0.06, 0.06, 0.09, 8), x: 0.1, y: -0.1, z: -0.1, rz: Math.PI / 2 },
-      { geo: new THREE.CylinderGeometry(0.06, 0.06, 0.09, 8), x: 0.1, y: -0.1, z: 0.1, rz: Math.PI / 2 },
-    ]);
+    const controller = () =>
+      mergeParts([
+        { geo: new THREE.BoxGeometry(0.18, 0.46, 0.92) },
+        { geo: new THREE.CylinderGeometry(0.13, 0.1, 0.52, 10), y: -0.24, z: 0.46, rx: -0.28 },
+        { geo: new THREE.CylinderGeometry(0.13, 0.1, 0.52, 10), y: -0.24, z: -0.46, rx: 0.28 },
+        { geo: new THREE.BoxGeometry(0.08, 0.18, 0.06), x: 0.1, y: 0.05, z: -0.26 },
+        { geo: new THREE.BoxGeometry(0.08, 0.06, 0.18), x: 0.1, y: 0.05, z: -0.26 },
+        {
+          geo: new THREE.CylinderGeometry(0.05, 0.05, 0.08, 8),
+          x: 0.1,
+          y: 0.12,
+          z: 0.24,
+          rz: Math.PI / 2,
+        },
+        {
+          geo: new THREE.CylinderGeometry(0.05, 0.05, 0.08, 8),
+          x: 0.1,
+          y: -0.02,
+          z: 0.24,
+          rz: Math.PI / 2,
+        },
+        {
+          geo: new THREE.CylinderGeometry(0.06, 0.06, 0.09, 8),
+          x: 0.1,
+          y: -0.1,
+          z: -0.1,
+          rz: Math.PI / 2,
+        },
+        {
+          geo: new THREE.CylinderGeometry(0.06, 0.06, 0.09, 8),
+          x: 0.1,
+          y: -0.1,
+          z: 0.1,
+          rz: Math.PI / 2,
+        },
+      ]);
     const mid = controller();
     // D20 die / retro arcade star token.
     const near = mergeParts([
@@ -382,11 +552,12 @@ function buildSigGeometries(sigId: SigKey): { vortex: THREE.BufferGeometry; mid:
       { geo: new THREE.BoxGeometry(0.22, 0.22, 0.92) },
     ]);
     // Security Padlock.
-    const padlock = () => mergeParts([
-      { geo: new THREE.BoxGeometry(0.28, 0.52, 0.64), y: -0.16 },
-      { geo: new THREE.TorusGeometry(0.21, 0.055, 8, 16, Math.PI), y: 0.1, ry: Math.PI / 2 },
-      { geo: new THREE.CylinderGeometry(0.08, 0.08, 0.34, 8), y: -0.14, rz: Math.PI / 2 },
-    ]);
+    const padlock = () =>
+      mergeParts([
+        { geo: new THREE.BoxGeometry(0.28, 0.52, 0.64), y: -0.16 },
+        { geo: new THREE.TorusGeometry(0.21, 0.055, 8, 16, Math.PI), y: 0.1, ry: Math.PI / 2 },
+        { geo: new THREE.CylinderGeometry(0.08, 0.08, 0.34, 8), y: -0.14, rz: Math.PI / 2 },
+      ]);
     const mid = padlock();
     // Hexagonal Firewall Shield.
     const near = mergeParts([
@@ -408,13 +579,14 @@ function buildSigGeometries(sigId: SigKey): { vortex: THREE.BufferGeometry; mid:
     { geo: new THREE.BoxGeometry(0.14, 0.64, 0.92) },
     { geo: new THREE.BoxGeometry(0.22, 0.12, 0.88), y: 0.26 },
   ]);
-  const browser = () => mergeParts([
-    { geo: new THREE.BoxGeometry(0.12, 0.68, 0.96) }, // window frame
-    { geo: new THREE.BoxGeometry(0.16, 0.12, 0.92), y: 0.26 }, // top toolbar
-    { geo: new THREE.BoxGeometry(0.18, 0.26, 0.56), x: 0.03, y: 0.02, z: -0.12 }, // hero card
-    { geo: new THREE.BoxGeometry(0.18, 0.26, 0.24), x: 0.03, y: 0.02, z: 0.3 }, // sidebar card
-    { geo: new THREE.BoxGeometry(0.18, 0.14, 0.84), x: 0.03, y: -0.22 }, // bottom grid
-  ]);
+  const browser = () =>
+    mergeParts([
+      { geo: new THREE.BoxGeometry(0.12, 0.68, 0.96) }, // window frame
+      { geo: new THREE.BoxGeometry(0.16, 0.12, 0.92), y: 0.26 }, // top toolbar
+      { geo: new THREE.BoxGeometry(0.18, 0.26, 0.56), x: 0.03, y: 0.02, z: -0.12 }, // hero card
+      { geo: new THREE.BoxGeometry(0.18, 0.26, 0.24), x: 0.03, y: 0.02, z: 0.3 }, // sidebar card
+      { geo: new THREE.BoxGeometry(0.18, 0.14, 0.84), x: 0.03, y: -0.22 }, // bottom grid
+    ]);
   const mid = browser();
   // Smartphone App Device Frame.
   const near = mergeParts([
@@ -453,7 +625,9 @@ function createProceduralTextures(sigId: SigKey) {
   sky.g.fillRect(0, 0, 512, 512);
   const rand = seeded(4021);
   for (let i = 0; i < 240; i++) {
-    const x = rand() * 512, y = rand() * 512, r = 20 + rand() * 70;
+    const x = rand() * 512,
+      y = rand() * 512,
+      r = 20 + rand() * 70;
     const cg = sky.g.createRadialGradient(x, y, 0, x, y, r);
     const v = Math.round(140 + rand() * 90);
     cg.addColorStop(0, `rgba(${v},${v},${v + 3},0.09)`);
@@ -472,7 +646,9 @@ function createProceduralTextures(sigId: SigKey) {
   sph.g.fillStyle = "#48474b";
   sph.g.fillRect(0, 0, 1024, 512);
   for (let i = 0; i < 650; i++) {
-    const x = rand() * 1024, y = rand() * 512, r = 4 + rand() * 38;
+    const x = rand() * 1024,
+      y = rand() * 512,
+      r = 4 + rand() * 38;
     const v = Math.round(52 + rand() * 115);
     sph.g.fillStyle = `rgba(${v},${v},${v + 2},0.16)`;
     sph.g.beginPath();
@@ -510,7 +686,10 @@ function createProceduralTextures(sigId: SigKey) {
   hr.g.fillStyle = hg;
   hr.g.fillRect(0, 0, 512, 1024);
   for (let i = 0; i < 120; i++) {
-    const x = rand() * 512, y = 450 + rand() * 350, w = 80 + rand() * 180, h = 6 + rand() * 24;
+    const x = rand() * 512,
+      y = 450 + rand() * 350,
+      w = 80 + rand() * 180,
+      h = 6 + rand() * 24;
     hr.g.fillStyle = `rgba(238,239,242,${0.03 + rand() * 0.07})`;
     hr.g.fillRect(x - w / 2, y, w, h);
   }
@@ -747,12 +926,22 @@ const _basisY = new THREE.Vector3();
 const _basisZ = new THREE.Vector3();
 const _worldUp = new THREE.Vector3(0, 1, 0);
 
-function setBasisInstance(mesh: THREE.InstancedMesh, i: number, pos: THREE.Vector3, dir: THREE.Vector3, scale: number) {
+function setBasisInstance(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  pos: THREE.Vector3,
+  dir: THREE.Vector3,
+  scale: number,
+) {
   _basisX.copy(dir).normalize();
   if (Math.abs(_basisX.y) > 0.99) _basisZ.set(0, 0, 1);
   else _basisZ.crossVectors(_basisX, _worldUp).normalize();
   _basisY.crossVectors(_basisZ, _basisX).normalize();
-  _basisM.makeBasis(_basisX.multiplyScalar(scale), _basisY.multiplyScalar(scale), _basisZ.multiplyScalar(scale));
+  _basisM.makeBasis(
+    _basisX.multiplyScalar(scale),
+    _basisY.multiplyScalar(scale),
+    _basisZ.multiplyScalar(scale),
+  );
   _basisM.setPosition(pos);
   mesh.setMatrixAt(i, _basisM);
 }
@@ -836,11 +1025,28 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const geos = buildSigGeometries(sigId);
   Object.values(geos).forEach((g) => keep(g));
 
-  const camCurves = SECTION_CONFIGS.map((c) => new THREE.CatmullRomCurve3(c.camPath.map((p) => new THREE.Vector3(...p)), false, "centripetal"));
-  const tgtCurves = SECTION_CONFIGS.map((c) => new THREE.CatmullRomCurve3(c.tgtPath.map((p) => new THREE.Vector3(...p)), false, "centripetal"));
+  const camCurves = SECTION_CONFIGS.map(
+    (c) =>
+      new THREE.CatmullRomCurve3(
+        c.camPath.map((p) => new THREE.Vector3(...p)),
+        false,
+        "centripetal",
+      ),
+  );
+  const tgtCurves = SECTION_CONFIGS.map(
+    (c) =>
+      new THREE.CatmullRomCurve3(
+        c.tgtPath.map((p) => new THREE.Vector3(...p)),
+        false,
+        "centripetal",
+      ),
+  );
   const cameras = SECTION_CONFIGS.map(() => new THREE.PerspectiveCamera(40, 1, 0.05, 2200));
 
-  const ACCENT_PALETTE: Record<SigKey, { primary: string; bright: string; vec: [number, number, number] }> = {
+  const ACCENT_PALETTE: Record<
+    SigKey,
+    { primary: string; bright: string; vec: [number, number, number] }
+  > = {
     "sig-ai": { primary: "#3b82f6", bright: "#38bdf8", vec: [0.22, 0.74, 0.97] },
     "sig-web": { primary: "#2563eb", bright: "#60a5fa", vec: [0.38, 0.65, 0.98] },
     "sig-cyber": { primary: "#4f86f7", bright: "#fb7185", vec: [0.98, 0.44, 0.52] },
@@ -879,7 +1085,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       fog: false,
       depthWrite: false,
       uniforms: { uTime: { value: 0 }, uSky: { value: textures.skyTex } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         uniform float uTime; uniform sampler2D uSky; varying vec2 vUv;
         void main() {
@@ -958,7 +1165,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      vertexShader: "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         varying vec3 vDir;
         void main(){
@@ -981,7 +1189,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: { uTime: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         uniform float uTime; varying vec2 vUv;
         void main(){
@@ -1022,7 +1231,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         varying vec2 vUv;
         void main(){
@@ -1033,11 +1243,16 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       `,
     }),
   );
-  const coreGlow = new THREE.Mesh(keep(new THREE.PlaneGeometry(2.3 * 2.834, 2.3 * 2.834)), coreGlowMat);
+  const coreGlow = new THREE.Mesh(
+    keep(new THREE.PlaneGeometry(2.3 * 2.834, 2.3 * 2.834)),
+    coreGlowMat,
+  );
   coreGlow.position.copy(coreGroup.position);
   s2.add(coreGlow);
 
-  const s2Curves = S2_PATHS.map((pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))));
+  const s2Curves = S2_PATHS.map(
+    (pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))),
+  );
   const s2PerShoal = 36;
   const s2Mesh = new THREE.InstancedMesh(geos.mid, makeMat(), s2PerShoal * s2Curves.length);
   s2Mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -1048,15 +1263,39 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const s2Units = Array.from({ length: s2PerShoal * s2Curves.length }, (_, idx) => ({
     shoal: Math.floor(idx / s2PerShoal),
     jitter: (s2Rand() - 0.5) * 0.12,
-    offN: (s2Rand() - 0.5),
+    offN: s2Rand() - 0.5,
     offB: (s2Rand() - 0.5) * 0.7,
     offT: (s2Rand() - 0.5) * 1.2,
     scale: 0.24 + s2Rand() * 0.14,
   }));
 
-  const s2Bokeh = makeParticles({ count: 100, xRange: [-7, 7], yRange: [-11, 1], zRange: [-26, -12], sizeRange: [0.2, 0.6], opacity: 0.42, soft: 0.85, fall: 0.35, wrap: 7, seed: 202 });
-  const s2Dust = makeParticles({ count: 600, xRange: [-10, 10], yRange: [-12, 3], zRange: [-30, -8], sizeRange: [0.015, 0.04], opacity: 0.35, soft: 0.5, fall: 0.5, seed: 203 });
-  keep(s2Bokeh.geo); keep(s2Bokeh.mat); keep(s2Dust.geo); keep(s2Dust.mat);
+  const s2Bokeh = makeParticles({
+    count: 100,
+    xRange: [-7, 7],
+    yRange: [-11, 1],
+    zRange: [-26, -12],
+    sizeRange: [0.2, 0.6],
+    opacity: 0.42,
+    soft: 0.85,
+    fall: 0.35,
+    wrap: 7,
+    seed: 202,
+  });
+  const s2Dust = makeParticles({
+    count: 600,
+    xRange: [-10, 10],
+    yRange: [-12, 3],
+    zRange: [-30, -8],
+    sizeRange: [0.015, 0.04],
+    opacity: 0.35,
+    soft: 0.5,
+    fall: 0.5,
+    seed: 203,
+  });
+  keep(s2Bokeh.geo);
+  keep(s2Bokeh.mat);
+  keep(s2Dust.geo);
+  keep(s2Dust.mat);
   s2.add(s2Bokeh.points, s2Dust.points);
 
   // ==================== SCENE 3: REFLECTIVE HORIZON ====================
@@ -1090,7 +1329,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       side: THREE.BackSide,
       depthWrite: false,
       uniforms: { uDawn: { value: textures.horizonTex }, uSun: { value: 0 } },
-      vertexShader: "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `${domeShaderGLSL} varying vec3 vDir; void main(){ gl_FragColor=vec4(domeCol(normalize(vDir),1.0),1.0); }`,
     }),
   );
@@ -1100,8 +1340,13 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const s3IceMat = keep(
     new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
-      uniforms: { uNoise: { value: textures.skyTex }, uDawn: { value: textures.horizonTex }, uSun: { value: 0 } },
-      vertexShader: "varying vec3 vWorld; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vWorld=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
+      uniforms: {
+        uNoise: { value: textures.skyTex },
+        uDawn: { value: textures.horizonTex },
+        uSun: { value: 0 },
+      },
+      vertexShader:
+        "varying vec3 vWorld; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vWorld=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
       fragmentShader: `
         uniform sampler2D uNoise;
         ${domeShaderGLSL}
@@ -1151,7 +1396,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       uniforms: { uTime: { value: 0 }, uSun: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         uniform float uTime, uSun; varying vec2 vUv;
         void main(){
@@ -1168,16 +1414,45 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const s3Sun = new THREE.Mesh(keep(new THREE.PlaneGeometry(430, 430)), s3SunMat);
   s3.add(s3Sun);
 
-  const s3Curves = S3_PATROLS.map((pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), true));
+  const s3Curves = S3_PATROLS.map(
+    (pts) =>
+      new THREE.CatmullRomCurve3(
+        pts.map((p) => new THREE.Vector3(...p)),
+        true,
+      ),
+  );
   const s3PerFlock = 11;
   const s3Mesh = new THREE.InstancedMesh(geos.mid, makeMat(), s3PerFlock * s3Curves.length);
   s3Mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   s3Mesh.frustumCulled = false;
   s3.add(s3Mesh);
 
-  const s3IcePts = makeParticles({ count: isPhone ? 1200 : 2200, xRange: [-40, 40], yRange: [-30, -0.5], zRange: [-40, 60], sizeRange: [0.02, 0.07], opacity: 0.5, soft: 0.7, seed: 301 });
-  const s3Snow = makeParticles({ count: 1400, xRange: [-60, 60], yRange: [-2, 70], zRange: [-40, 80], sizeRange: [0.05, 0.14], opacity: 0.45, soft: 0.6, fall: 1.2, wrap: 40, seed: 302 });
-  keep(s3IcePts.geo); keep(s3IcePts.mat); keep(s3Snow.geo); keep(s3Snow.mat);
+  const s3IcePts = makeParticles({
+    count: isPhone ? 1200 : 2200,
+    xRange: [-40, 40],
+    yRange: [-30, -0.5],
+    zRange: [-40, 60],
+    sizeRange: [0.02, 0.07],
+    opacity: 0.5,
+    soft: 0.7,
+    seed: 301,
+  });
+  const s3Snow = makeParticles({
+    count: 1400,
+    xRange: [-60, 60],
+    yRange: [-2, 70],
+    zRange: [-40, 80],
+    sizeRange: [0.05, 0.14],
+    opacity: 0.45,
+    soft: 0.6,
+    fall: 1.2,
+    wrap: 40,
+    seed: 302,
+  });
+  keep(s3IcePts.geo);
+  keep(s3IcePts.mat);
+  keep(s3Snow.geo);
+  keep(s3Snow.mat);
   s3.add(s3IcePts.points, s3Snow.points);
 
   // ==================== SCENE 4: HERO CONSTRUCT PASS ====================
@@ -1196,7 +1471,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       side: THREE.BackSide,
       depthWrite: false,
       fog: false,
-      vertexShader: "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         varying vec3 vDir;
         void main(){
@@ -1220,7 +1496,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       depthWrite: false,
       fog: false,
       uniforms: { uTime: { value: 0 }, uSky: { value: textures.skyTex } },
-      vertexShader: "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      vertexShader:
+        "varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
       fragmentShader: `
         uniform float uTime; uniform sampler2D uSky; varying vec3 vDir;
         void main(){
@@ -1242,7 +1519,14 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     t.needsUpdate = true;
     t.repeat.set(0.5, 0.5);
     t.offset.set((q % 2) * 0.5, q < 2 ? 0.5 : 0);
-    const sm = keep(new THREE.SpriteMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const sm = keep(
+      new THREE.SpriteMaterial({
+        map: t,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
     const sp = new THREE.Sprite(sm);
     sp.scale.setScalar(scale);
     s4.add(sp);
@@ -1260,11 +1544,26 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     const y = -6 + Math.sin(ang) * rad * 0.7;
     const sp = makeCrystalSprite(i % 4, 0.2 + s4SprRand() * 0.55);
     sp.position.set(Math.cos(ang) * rad, y, z);
-    s4Sprites.push({ sprite: sp, baseY: y, spin: (s4SprRand() - 0.5) * 0.3, phase: s4SprRand() * Math.PI * 2 });
+    s4Sprites.push({
+      sprite: sp,
+      baseY: y,
+      spin: (s4SprRand() - 0.5) * 0.3,
+      phase: s4SprRand() * Math.PI * 2,
+    });
   }
 
-  const s4Motes = makeParticles({ count: 1400, xRange: [-8, 8], yRange: [-12, 0], zRange: [-6, 62], sizeRange: [0.01, 0.035], opacity: 0.36, soft: 0.65, seed: 402 });
-  keep(s4Motes.geo); keep(s4Motes.mat);
+  const s4Motes = makeParticles({
+    count: 1400,
+    xRange: [-8, 8],
+    yRange: [-12, 0],
+    zRange: [-6, 62],
+    sizeRange: [0.01, 0.035],
+    opacity: 0.36,
+    soft: 0.65,
+    seed: 402,
+  });
+  keep(s4Motes.geo);
+  keep(s4Motes.mat);
   s4.add(s4Motes.points);
 
   const windRand = seeded(403);
@@ -1275,12 +1574,18 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     const y = -11 + windRand() * 10;
     const z = -6 + windRand() * 70;
     const len = 1.5 + windRand() * 3.5;
-    windPos[i * 6] = x; windPos[i * 6 + 1] = y; windPos[i * 6 + 2] = z;
-    windPos[i * 6 + 3] = x; windPos[i * 6 + 4] = y; windPos[i * 6 + 5] = z + len;
+    windPos[i * 6] = x;
+    windPos[i * 6 + 1] = y;
+    windPos[i * 6 + 2] = z;
+    windPos[i * 6 + 3] = x;
+    windPos[i * 6 + 4] = y;
+    windPos[i * 6 + 5] = z + len;
   }
   const windGeo = keep(new THREE.BufferGeometry());
   windGeo.setAttribute("position", new THREE.BufferAttribute(windPos, 3));
-  const windMat = keep(new THREE.LineBasicMaterial({ color: pal.bright, transparent: true, opacity: 0.16 }));
+  const windMat = keep(
+    new THREE.LineBasicMaterial({ color: pal.bright, transparent: true, opacity: 0.16 }),
+  );
   const windLines = new THREE.LineSegments(windGeo, windMat);
   s4.add(windLines);
 
@@ -1288,16 +1593,29 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const s4MidMat = makeMat({ opacity: 0 });
   const s4HeroMat = makeMat({ opacity: 0, emissive: 0x26252c });
 
-  const makeStaticGroup = (geo: THREE.BufferGeometry, mat: THREE.Material, spots: Placement[], mult: number, extraFlip: boolean) => {
+  const makeStaticGroup = (
+    geo: THREE.BufferGeometry,
+    mat: THREE.Material,
+    spots: Placement[],
+    mult: number,
+    extraFlip: boolean,
+  ) => {
     const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     s4.add(mesh);
     const items = spots.map((s, idx) => {
       const q = new THREE.Quaternion(s[3], s[4], s[5], s[6]);
-      if (extraFlip) q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
+      if (extraFlip)
+        q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
       const fwd = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
-      return { pos: new THREE.Vector3(s[0], s[1], s[2]), q, fwd, scale: s[7] * mult, phase: (idx * 1.37) % 6.283 };
+      return {
+        pos: new THREE.Vector3(s[0], s[1], s[2]),
+        q,
+        fwd,
+        scale: s[7] * mult,
+        phase: (idx * 1.37) % 6.283,
+      };
     });
     return { mesh, items };
   };
@@ -1333,10 +1651,22 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     s4Motes.points.visible = false;
     windLines.visible = false;
 
-    const botShellMat = keep(new THREE.MeshStandardMaterial({ color: "#eef4ff", roughness: 0.32, metalness: 0.15, emissive: "#16243d", emissiveIntensity: 0.35 }));
-    const botVisorMat = keep(new THREE.MeshStandardMaterial({ color: "#0b1120", roughness: 0.2, metalness: 0.4 }));
+    const botShellMat = keep(
+      new THREE.MeshStandardMaterial({
+        color: "#eef4ff",
+        roughness: 0.32,
+        metalness: 0.15,
+        emissive: "#16243d",
+        emissiveIntensity: 0.35,
+      }),
+    );
+    const botVisorMat = keep(
+      new THREE.MeshStandardMaterial({ color: "#0b1120", roughness: 0.2, metalness: 0.4 }),
+    );
     const botGlowMat = keep(new THREE.MeshBasicMaterial({ color: "#38bdf8" }));
-    const botHaloMat = keep(new THREE.MeshBasicMaterial({ color: "#60a5fa", transparent: true, opacity: 0.85 }));
+    const botHaloMat = keep(
+      new THREE.MeshBasicMaterial({ color: "#60a5fa", transparent: true, opacity: 0.85 }),
+    );
 
     const botTorsoGeo = keep(new THREE.CylinderGeometry(0.26, 0.16, 0.44, 16));
     const botHeadGeo = keep(new THREE.SphereGeometry(0.28, 18, 14));
@@ -1348,7 +1678,17 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     const botCoreGeo = keep(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16));
     const botRingGeo = keep(new THREE.TorusGeometry(0.24, 0.03, 8, 22));
 
-    const spawnBot = (sceneIdx: number, targetScene: THREE.Scene, x: number, y: number, z: number, scale: number, orbitRadius: number, orbitSpeed: number, phase: number) => {
+    const spawnBot = (
+      sceneIdx: number,
+      targetScene: THREE.Scene,
+      x: number,
+      y: number,
+      z: number,
+      scale: number,
+      orbitRadius: number,
+      orbitSpeed: number,
+      phase: number,
+    ) => {
       const root = new THREE.Group();
       root.position.set(x, y, z);
       root.scale.setScalar(scale);
@@ -1397,7 +1737,20 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       root.add(ring);
 
       targetScene.add(root);
-      aiBots.push({ sceneIdx, root, head, leftArm, rightArm, ring, core, base: new THREE.Vector3(x, y, z), phase, orbitRadius, orbitSpeed, baseScale: scale });
+      aiBots.push({
+        sceneIdx,
+        root,
+        head,
+        leftArm,
+        rightArm,
+        ring,
+        core,
+        base: new THREE.Vector3(x, y, z),
+        phase,
+        orbitRadius,
+        orbitSpeed,
+        baseScale: scale,
+      });
     };
 
     // Scene 1 bots (hovering/waving around vortex funnel)
@@ -1446,13 +1799,21 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   }
 
   // ==================== POST-PROCESSING & FLUIDS ====================
-  const rtOpts: THREE.RenderTargetOptions = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+  const rtOpts: THREE.RenderTargetOptions = {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  };
   const rtA = keep(new THREE.WebGLRenderTarget(1, 1, rtOpts));
   const rtB = keep(new THREE.WebGLRenderTarget(1, 1, rtOpts));
   const rtComp = keep(new THREE.WebGLRenderTarget(1, 1, rtOpts));
 
   // Stable-fluids velocity ping-pong + divergence + pressure
-  const fluidOpts: THREE.RenderTargetOptions = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+  const fluidOpts: THREE.RenderTargetOptions = {
+    type: THREE.HalfFloatType,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+  };
   let velA = keep(new THREE.WebGLRenderTarget(128, 128, fluidOpts));
   let velB = keep(new THREE.WebGLRenderTarget(128, 128, fluidOpts));
   const divRT = keep(new THREE.WebGLRenderTarget(128, 128, fluidOpts));
@@ -1467,8 +1828,15 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
 
   const splatMat = keep(
     new THREE.ShaderMaterial({
-      uniforms: { uTex: { value: null }, uPoint: { value: new THREE.Vector2() }, uForce: { value: new THREE.Vector2() }, uRadius: { value: 0.049 }, uAspect: { value: 1 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      uniforms: {
+        uTex: { value: null },
+        uPoint: { value: new THREE.Vector2() },
+        uForce: { value: new THREE.Vector2() },
+        uRadius: { value: 0.049 },
+        uAspect: { value: 1 },
+      },
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uTex; uniform vec2 uPoint, uForce; uniform float uRadius, uAspect; varying vec2 vUv;
         void main(){
@@ -1483,8 +1851,14 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
 
   const advectMat = keep(
     new THREE.ShaderMaterial({
-      uniforms: { uVel: { value: null }, uTexel: { value: new THREE.Vector2() }, uDt: { value: 0.016 }, uDiss: { value: 0.969 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      uniforms: {
+        uVel: { value: null },
+        uTexel: { value: new THREE.Vector2() },
+        uDt: { value: 0.016 },
+        uDiss: { value: 0.969 },
+      },
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uVel; uniform vec2 uTexel; uniform float uDt, uDiss; varying vec2 vUv;
         void main(){
@@ -1498,7 +1872,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const divMat = keep(
     new THREE.ShaderMaterial({
       uniforms: { uVel: { value: null }, uTexel: { value: new THREE.Vector2() } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uVel; uniform vec2 uTexel; varying vec2 vUv;
         void main(){
@@ -1514,8 +1889,14 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
 
   const prsMat = keep(
     new THREE.ShaderMaterial({
-      uniforms: { uPrs: { value: null }, uDiv: { value: null }, uTexel: { value: new THREE.Vector2() }, uDecay: { value: 0.991 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      uniforms: {
+        uPrs: { value: null },
+        uDiv: { value: null },
+        uTexel: { value: new THREE.Vector2() },
+        uDecay: { value: 0.991 },
+      },
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uPrs, uDiv; uniform vec2 uTexel; uniform float uDecay; varying vec2 vUv;
         void main(){
@@ -1532,8 +1913,13 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
 
   const gradMat = keep(
     new THREE.ShaderMaterial({
-      uniforms: { uPrs: { value: null }, uVel: { value: null }, uTexel: { value: new THREE.Vector2() } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      uniforms: {
+        uPrs: { value: null },
+        uVel: { value: null },
+        uTexel: { value: new THREE.Vector2() },
+      },
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uPrs, uVel; uniform vec2 uTexel; varying vec2 vUv;
         void main(){
@@ -1551,8 +1937,14 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   // Transition 1->2: circle reveal
   const trans12Mat = keep(
     new THREE.ShaderMaterial({
-      uniforms: { uFrom: { value: null }, uTo: { value: null }, uProgress: { value: 0 }, uAspect: { value: 1 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      uniforms: {
+        uFrom: { value: null },
+        uTo: { value: null },
+        uProgress: { value: 0 },
+        uAspect: { value: 1 },
+      },
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uFrom, uTo; uniform float uProgress, uAspect; varying vec2 vUv;
         void main(){
@@ -1575,7 +1967,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const trans23Mat = keep(
     new THREE.ShaderMaterial({
       uniforms: { uFrom: { value: null }, uTo: { value: null }, uProgress: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uFrom, uTo; uniform float uProgress; varying vec2 vUv;
         void main(){
@@ -1596,10 +1989,15 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   const trans34Mat = keep(
     new THREE.ShaderMaterial({
       uniforms: {
-        uFrom: { value: null }, uTo: { value: null }, uProgress: { value: 0 },
-        uOrigin: { value: new THREE.Vector2(0.25, 0.25) }, uAspect: { value: 1 }, uTime: { value: 0 },
+        uFrom: { value: null },
+        uTo: { value: null },
+        uProgress: { value: 0 },
+        uOrigin: { value: new THREE.Vector2(0.25, 0.25) },
+        uAspect: { value: 1 },
+        uTime: { value: 0 },
       },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uFrom, uTo; uniform float uProgress, uAspect, uTime; uniform vec2 uOrigin; varying vec2 vUv;
         void main(){
@@ -1638,8 +2036,14 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
   // Final pass: fluid distortion, chromatic aberration, gamma 1/2.2, vignette, film grain
   const finalMat = keep(
     new THREE.ShaderMaterial({
-      uniforms: { uScene: { value: null }, uVel: { value: null }, uVignette: { value: 0.25 }, uTime: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
+      uniforms: {
+        uScene: { value: null },
+        uVel: { value: null },
+        uVignette: { value: 0.25 },
+        uTime: { value: 0 },
+      },
+      vertexShader:
+        "varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }",
       fragmentShader: `
         uniform sampler2D uScene, uVel; uniform float uVignette, uTime; varying vec2 vUv;
         float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
@@ -1673,7 +2077,8 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     }),
   );
 
-  let fluidW = 128, fluidH = 128;
+  let fluidW = 128,
+    fluidH = 128;
   const resize = (width: number, height: number, dpr: number) => {
     const rw = Math.max(2, Math.floor(width * dpr));
     const rh = Math.max(2, Math.floor(height * dpr));
@@ -1699,7 +2104,11 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     pendingSplats.push({ x, y, dx, dy });
   };
 
-  const runPass = (renderer: THREE.WebGLRenderer, mat: THREE.Material, target: THREE.WebGLRenderTarget | null) => {
+  const runPass = (
+    renderer: THREE.WebGLRenderer,
+    mat: THREE.Material,
+    target: THREE.WebGLRenderTarget | null,
+  ) => {
     quadMesh.material = mat;
     renderer.setRenderTarget(target);
     renderer.render(postScene, postCam);
@@ -1764,7 +2173,19 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     }
 
     if (idx === 0) {
-      updateSectionCamera(cam, cfg, camCurves[0]!, tgtCurves[0]!, scrollPos, aspect, time, smooth0, smooth1, isTouch, introZTranslate);
+      updateSectionCamera(
+        cam,
+        cfg,
+        camCurves[0]!,
+        tgtCurves[0]!,
+        scrollPos,
+        aspect,
+        time,
+        smooth0,
+        smooth1,
+        isTouch,
+        introZTranslate,
+      );
       skyDiscMat.uniforms["uTime"]!.value = time;
       if (!isAi) {
         s1Snow.mat.uniforms["uTime"]!.value = time;
@@ -1792,14 +2213,28 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
 
     if (idx === 1) {
       const zTrans = 2.5 * (1 - clamp(scrollPos / 0.3, 0, 1));
-      updateSectionCamera(cam, cfg, camCurves[1]!, tgtCurves[1]!, scrollPos, aspect, time, smooth0, smooth1, isTouch, zTrans);
+      updateSectionCamera(
+        cam,
+        cfg,
+        camCurves[1]!,
+        tgtCurves[1]!,
+        scrollPos,
+        aspect,
+        time,
+        smooth0,
+        smooth1,
+        isTouch,
+        zTrans,
+      );
       s2Dome.position.copy(cam.position);
       s2ShaftMat.uniforms["uTime"]!.value = time;
       coreGlow.quaternion.copy(cam.quaternion);
 
       const deltaCamPath = camPath - prevS2CamPath;
       prevS2CamPath = camPath;
-      coreSpin += 1e-4 * Math.PI * 2 * Math.min(1 + Math.abs(deltaCamPath) * 3000, 13.043) * (dt / 0.016) + spinVelocity.drag;
+      coreSpin +=
+        1e-4 * Math.PI * 2 * Math.min(1 + Math.abs(deltaCamPath) * 3000, 13.043) * (dt / 0.016) +
+        spinVelocity.drag;
       spinVelocity.drag *= 0.92;
       coreSphere.rotation.y = coreSpin;
 
@@ -1818,7 +2253,10 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
         curve.getTangentAt(p, tmpTan);
         tmpNrm.crossVectors(tmpTan, _worldUp).normalize();
         tmpBin.crossVectors(tmpNrm, tmpTan).normalize();
-        tmpPos.addScaledVector(tmpNrm, u.offN).addScaledVector(tmpBin, u.offB).addScaledVector(tmpTan, u.offT);
+        tmpPos
+          .addScaledVector(tmpNrm, u.offN)
+          .addScaledVector(tmpBin, u.offB)
+          .addScaledVector(tmpTan, u.offT);
         setBasisInstance(s2Mesh, i, tmpPos, tmpTan, u.scale * fade);
       }
       s2Mesh.instanceMatrix.needsUpdate = true;
@@ -1826,7 +2264,18 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     }
 
     if (idx === 2) {
-      updateSectionCamera(cam, cfg, camCurves[2]!, tgtCurves[2]!, scrollPos, aspect, time, smooth0, smooth1, isTouch);
+      updateSectionCamera(
+        cam,
+        cfg,
+        camCurves[2]!,
+        tgtCurves[2]!,
+        scrollPos,
+        aspect,
+        time,
+        smooth0,
+        smooth1,
+        isTouch,
+      );
       s3Dome.position.copy(cam.position);
       const uSun = clamp(camPath / 0.7, 0, 1);
       const sunK = uSun * uSun * (3 - 2 * uSun);
@@ -1865,7 +2314,18 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
     }
 
     // Scene 4: Hero Construct Pass
-    updateSectionCamera(cam, cfg, camCurves[3]!, tgtCurves[3]!, scrollPos, aspect, time, smooth0, smooth1, isTouch);
+    updateSectionCamera(
+      cam,
+      cfg,
+      camCurves[3]!,
+      tgtCurves[3]!,
+      scrollPos,
+      aspect,
+      time,
+      smooth0,
+      smooth1,
+      isTouch,
+    );
     s4Dome.position.copy(cam.position);
     s4Clouds.position.copy(cam.position);
     s4CloudMat.uniforms["uTime"]!.value = time;
@@ -1888,22 +2348,44 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
 
     const hh = (9 * 50) / Math.max(aspect, 1) / 80;
     const hw = hh * aspect;
-    lensCrystal.position.set(-(magOrigin[0] * 2 - 1) * hw, -6 + (magOrigin[1] * 2 - 1) * hh, 55.14 - 9);
+    lensCrystal.position.set(
+      -(magOrigin[0] * 2 - 1) * hw,
+      -6 + (magOrigin[1] * 2 - 1) * hh,
+      55.14 - 9,
+    );
     lensCrystal.material.rotation = isAi ? Math.sin(time * 1.4) * 0.18 : time * 0.15;
     heroCrystal.material.rotation = isAi ? Math.sin(time * 1.1) * 0.15 : -time * 0.12;
     for (const sp of s4Sprites) {
-      sp.sprite.position.y = sp.baseY + Math.sin(time * (isAi ? 1.8 : 0.5) + sp.phase) * (isAi ? 0.32 : 0.12);
+      sp.sprite.position.y =
+        sp.baseY + Math.sin(time * (isAi ? 1.8 : 0.5) + sp.phase) * (isAi ? 0.32 : 0.12);
       sp.sprite.material.rotation = isAi ? Math.sin(time * 1.6 + sp.phase) * 0.25 : time * sp.spin;
     }
 
-    s4NearMat.opacity = rNear; s4NearMat.depthWrite = rNear > 0.98;
-    s4MidMat.opacity = rMid; s4MidMat.depthWrite = rMid > 0.98;
-    s4HeroMat.opacity = rHero; s4HeroMat.depthWrite = rHero > 0.98;
+    s4NearMat.opacity = rNear;
+    s4NearMat.depthWrite = rNear > 0.98;
+    s4MidMat.opacity = rMid;
+    s4MidMat.depthWrite = rMid > 0.98;
+    s4HeroMat.opacity = rHero;
+    s4HeroMat.depthWrite = rHero > 0.98;
 
-    const placeGroup = (grp: { mesh: THREE.InstancedMesh; items: Array<{ pos: THREE.Vector3; q: THREE.Quaternion; fwd: THREE.Vector3; scale: number; phase: number }> }, glide: number) => {
+    const placeGroup = (
+      grp: {
+        mesh: THREE.InstancedMesh;
+        items: Array<{
+          pos: THREE.Vector3;
+          q: THREE.Quaternion;
+          fwd: THREE.Vector3;
+          scale: number;
+          phase: number;
+        }>;
+      },
+      glide: number,
+    ) => {
       for (let i = 0; i < grp.items.length; i++) {
         const it = grp.items[i]!;
-        tmpPos.copy(it.pos).addScaledVector(it.fwd, Math.sin(time * (isAi ? 1.1 : 0.35) + it.phase) * glide);
+        tmpPos
+          .copy(it.pos)
+          .addScaledVector(it.fwd, Math.sin(time * (isAi ? 1.1 : 0.35) + it.phase) * glide);
         tmpPos.y += Math.sin(time * (isAi ? 1.9 : 0.6) + it.phase * 2) * glide * (isAi ? 0.9 : 0.4);
         tmpScl.setScalar(it.scale);
         tmpMat.compose(tmpPos, it.q, tmpScl);
@@ -1980,8 +2462,36 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
       const fromIdx = activeTransIdx;
       const toIdx = activeTransIdx + 1;
       const tp = transitions[activeTransIdx]!;
-      updateScene(fromIdx, height, dpr, aspect, time, dt, scrollPositions[fromIdx]!, magOrigin, smooth0, smooth1, isTouch, introZTranslate, spinVelocity);
-      updateScene(toIdx, height, dpr, aspect, time, dt, scrollPositions[toIdx]!, magOrigin, smooth0, smooth1, isTouch, introZTranslate, spinVelocity);
+      updateScene(
+        fromIdx,
+        height,
+        dpr,
+        aspect,
+        time,
+        dt,
+        scrollPositions[fromIdx]!,
+        magOrigin,
+        smooth0,
+        smooth1,
+        isTouch,
+        introZTranslate,
+        spinVelocity,
+      );
+      updateScene(
+        toIdx,
+        height,
+        dpr,
+        aspect,
+        time,
+        dt,
+        scrollPositions[toIdx]!,
+        magOrigin,
+        smooth0,
+        smooth1,
+        isTouch,
+        introZTranslate,
+        spinVelocity,
+      );
 
       renderer.setRenderTarget(rtA);
       renderer.render(scenes[fromIdx]!, cameras[fromIdx]!);
@@ -2009,13 +2519,28 @@ export function createSigSceneBundle(sigId: SigKey, isPhone: boolean): SceneBund
         runPass(renderer, trans34Mat, rtComp);
       }
       outputTex = rtComp.texture;
-      activeVig = SECTION_CONFIGS[fromIdx]!.vignette * (1 - tp) + SECTION_CONFIGS[toIdx]!.vignette * tp;
+      activeVig =
+        SECTION_CONFIGS[fromIdx]!.vignette * (1 - tp) + SECTION_CONFIGS[toIdx]!.vignette * tp;
     } else {
       let cur = 0;
       if (transitions[2] >= 1) cur = 3;
       else if (transitions[1] >= 1) cur = 2;
       else if (transitions[0] >= 1) cur = 1;
-      updateScene(cur, height, dpr, aspect, time, dt, scrollPositions[cur]!, magOrigin, smooth0, smooth1, isTouch, introZTranslate, spinVelocity);
+      updateScene(
+        cur,
+        height,
+        dpr,
+        aspect,
+        time,
+        dt,
+        scrollPositions[cur]!,
+        magOrigin,
+        smooth0,
+        smooth1,
+        isTouch,
+        introZTranslate,
+        spinVelocity,
+      );
       renderer.setRenderTarget(rtA);
       renderer.render(scenes[cur]!, cameras[cur]!);
       outputTex = rtA.texture;

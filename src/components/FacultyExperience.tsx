@@ -8,11 +8,7 @@ import {
   type PointerEvent,
 } from "react";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import {
-  FACULTY_DATA,
-  sortFacultyByHierarchy,
-  type FacultyMember,
-} from "@/data/faculty";
+import { FACULTY_DATA, sortFacultyByHierarchy, type FacultyMember } from "@/data/faculty";
 
 const AUTO_INTERVAL_MS = 1050;
 
@@ -143,15 +139,8 @@ function FacultyProfileFrame({
   );
 }
 
-export function FacultyExperience({
-  faculty = FACULTY_DATA,
-}: {
-  faculty?: FacultyMember[];
-}) {
-  const orderedFaculty = useMemo(
-    () => sortFacultyByHierarchy(faculty),
-    [faculty],
-  );
+export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: FacultyMember[] }) {
+  const orderedFaculty = useMemo(() => sortFacultyByHierarchy(faculty), [faculty]);
   const count = orderedFaculty.length;
 
   const rootRef = useRef<HTMLDivElement>(null);
@@ -248,9 +237,7 @@ export function FacultyExperience({
 
     const handleScroll = () => {
       const runwayRect = runwayEl.getBoundingClientRect();
-      const viewportH = scroller
-        ? scroller.clientHeight
-        : window.innerHeight || 800;
+      const viewportH = scroller ? scroller.clientHeight : window.innerHeight || 800;
       const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
       const stickyEl = runwayEl.querySelector<HTMLElement>("[data-fac-sticky]");
       const stickyH = stickyEl ? stickyEl.offsetHeight : viewportH;
@@ -308,11 +295,7 @@ export function FacultyExperience({
       const isTablet = w >= 640 && w < 1024;
 
       const maxCardWByHeight = Math.max(150, Math.floor((h * 0.72) / 0.75));
-      const desiredCardW = clamp(
-        w * (isNarrow ? 0.56 : isTablet ? 0.34 : 0.255),
-        172,
-        360,
-      );
+      const desiredCardW = clamp(w * (isNarrow ? 0.56 : isTablet ? 0.34 : 0.255), 172, 360);
       const cardW = Math.min(desiredCardW, maxCardWByHeight);
       const cardH = Math.round(cardW * 0.75);
 
@@ -338,19 +321,13 @@ export function FacultyExperience({
           : Math.sin(ambientTime + i * 0.9) * (3 * (1 - focus * 0.5));
         const y = focus * 8 - (1 - focus) * (absD * 10) + floatY;
 
-        const scale =
-          featuredScale * focus +
-          (1 - focus) * Math.max(0.32, 0.72 - absD * 0.13);
+        const scale = featuredScale * focus + (1 - focus) * Math.max(0.32, 0.72 - absD * 0.13);
 
         const rotY = -Math.tanh(d * 0.85) * 28 * (1 - focus * 0.94);
         const rotX = (1 - focus) * 4.5;
 
-        const edgeFade =
-          absD > 3.0 ? clamp((3.65 - absD) / 0.65, 0, 1) : 1;
-        const depthOpacity = Math.max(
-          0.22,
-          1 - Math.pow(absD / 3.8, 1.5) * 0.76,
-        );
+        const edgeFade = absD > 3.0 ? clamp((3.65 - absD) / 0.65, 0, 1) : 1;
+        const depthOpacity = Math.max(0.22, 1 - Math.pow(absD / 3.8, 1.5) * 0.76);
         const opacity = absD > 3.65 ? 0 : depthOpacity * edgeFade;
 
         const zIndex = Math.round(100 - absD * 20);
@@ -433,14 +410,10 @@ export function FacultyExperience({
   const scrollToEl = useCallback((el: HTMLElement | null) => {
     if (!el) return;
     const scroller = el.closest(".overflow-y-auto") as HTMLElement | null;
-    const behavior: ScrollBehavior = reducedMotionRef.current
-      ? "auto"
-      : "smooth";
+    const behavior: ScrollBehavior = reducedMotionRef.current ? "auto" : "smooth";
     if (scroller && typeof scroller.scrollTo === "function") {
       const offset =
-        el.getBoundingClientRect().top -
-        scroller.getBoundingClientRect().top +
-        scroller.scrollTop;
+        el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       scroller.scrollTo({ top: Math.max(0, offset), behavior });
     } else if (typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ behavior, block: "start" });
@@ -543,10 +516,7 @@ export function FacultyExperience({
           data-fac-sticky
           className="fac-queue-sticky flex w-full flex-col justify-between overflow-hidden px-4 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-7"
         >
-          <div
-            aria-hidden="true"
-            className="fac-stage-glow pointer-events-none"
-          />
+          <div aria-hidden="true" className="fac-stage-glow pointer-events-none" />
 
           <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3">
             <div>
@@ -618,11 +588,7 @@ export function FacultyExperience({
           </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-3 text-center sm:gap-4">
-            <div
-              key={featuredMember.id}
-              aria-live="polite"
-              className="fac-detail-rise space-y-1"
-            >
+            <div key={featuredMember.id} aria-live="polite" className="fac-detail-rise space-y-1">
               <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                 {featuredMember.name}
               </h2>
@@ -660,9 +626,7 @@ export function FacultyExperience({
                       aria-label={`Feature ${member.name}`}
                       onClick={() => bringToFeatured(index)}
                       className={`h-2.5 rounded-full transition-all duration-300 ${
-                        selected
-                          ? "w-7 bg-primary"
-                          : "w-2.5 bg-border hover:bg-muted-foreground"
+                        selected ? "w-7 bg-primary" : "w-2.5 bg-border hover:bg-muted-foreground"
                       }`}
                     />
                   );
@@ -714,11 +678,7 @@ export function FacultyExperience({
       {/* ================================================================= */}
       {/* FULL-SCREEN ALTERNATING FACULTY PROFILES (Ordered by Role)        */}
       {/* ================================================================= */}
-      <section
-        ref={detailsRef}
-        aria-label="Detailed faculty profiles"
-        className="w-full"
-      >
+      <section ref={detailsRef} aria-label="Detailed faculty profiles" className="w-full">
         {orderedFaculty.map((member, index) => (
           <FacultyProfileFrame
             key={member.id}
