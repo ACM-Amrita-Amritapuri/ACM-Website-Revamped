@@ -283,7 +283,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           pose = { th: mix(f.th, t.th, 4), yaw: mix(f.yaw, t.yaw, 2), r: mix(f.r, t.r, 3), y: mix(f.y, t.y, 3), pitch: mix(f.pitch, t.pitch, 3) };
           if (k >= 1) { if (glide.then === "walk") target = pose.th; glide = null; if (small && focusOn && pill.current) Object.assign(pill.current.style, { opacity: "1", left: "50%", top: "55%" }); }
         } else if (mode === "walk") {
-          const th = still() ? target : pose.th + (target - pose.th) * (1 - Math.exp(-dt / 0.36));
+          const th = still() ? target : pose.th + (target - pose.th) * (1 - Math.exp(-dt / 0.8));
           pose = walk(th);
         }
         apply();
@@ -340,7 +340,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
       const onWheel = (ev: WheelEvent) => {
         ev.preventDefault();
         if (mode === "focus") return back();
-        if (!glide) target -= ev.deltaY * (ev.deltaMode === 1 ? 33 : 1) * 0.0016;
+        if (!glide) target -= ev.deltaY * (ev.deltaMode === 1 ? 33 : 1) * 0.00035;
       };
       const onKey = (ev: KeyboardEvent) => {
         if (viewRef.current !== "gallery") { if (ev.key === "Escape") setView("gallery"); return; }
@@ -424,7 +424,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
   const line = (i: number, text: string) => <span className="eg-mask"><span style={{ ["--i" as string]: i }}>{text}</span></span>;
 
   return (
-    <div ref={root} className="eg" data-view={view} data-ready={ready ? "" : undefined} data-scene-ready={ready ? "" : undefined}>
+    <div ref={root} className="eg eg-dark" data-view={view} data-ready={ready ? "" : undefined} data-scene-ready={ready ? "" : undefined}>
       <div ref={stage} className="eg-stage" aria-label="Events gallery — scroll or drag to walk round">
         <div className="eg-veil" />
         <div ref={pill} className="eg-pill eg-mono">Open the event</div>
@@ -435,10 +435,6 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           <button aria-label="Previous event" onClick={() => api.current?.step(-1)}><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
           <button aria-label="Next event" onClick={() => api.current?.step(1)}><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
         </div>
-        <p className="eg-hint eg-mono">
-          {line(0, focused ? "Click the poster to open it" : "Scroll or drag to walk round")}
-          {line(1, focused ? "Esc or click away to step back" : "Click a poster to look closer")}
-        </p>
         <Toggle />
         <div className="eg-caption">
           <p className="eg-kicker eg-mono">{line(2, "You are walking past")}</p>
