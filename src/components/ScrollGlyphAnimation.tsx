@@ -49,9 +49,7 @@ export function ScrollGlyphAnimation({
     };
 
     const scheduleUpdate = () => {
-      if (animationFrame || reducedMotion.matches || !isVisible || !isIntersecting) {
-        return;
-      }
+      if (animationFrame || reducedMotion.matches || !isVisible || !isIntersecting) return;
       animationFrame = window.requestAnimationFrame(updateFrame);
     };
 
