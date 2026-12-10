@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { SigAmbientVideo } from "./SigAmbientVideo";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 
@@ -20,452 +21,118 @@ type GridRect = {
   r: number;
 };
 
-export function VanteRibbon({
-  onNavigate,
-}: {
-  onNavigate: (page: (typeof SIG_GROUPS)[number]["id"]) => void;
-}) {
-  const track = useRef<HTMLDivElement>(null),
-    stage = useRef<HTMLElement>(null),
-    canvas = useRef<HTMLCanvasElement>(null),
-    ready = useRef(false);
-  const onNavigateRef = useRef(onNavigate);
-  onNavigateRef.current = onNavigate;
-  const line1 = useRef<HTMLDivElement>(null),
-    line2 = useRef<HTMLDivElement>(null),
-    cap = useRef<HTMLDivElement>(null),
-    hint = useRef<HTMLDivElement>(null),
-    pager = useRef<HTMLDivElement>(null),
-    glow = useRef<HTMLDivElement>(null),
-    cross = useRef<HTMLDivElement>(null),
-    rule = useRef<HTMLDivElement>(null),
-    labels = useRef<Array<HTMLButtonElement | null>>([]);
-  useEffect(() => {
-    const root = track.current,
-      view = stage.current,
-      gl = canvas.current;
-    if (!root || !view || !gl) return;
-    let dead = false,
-      raf = 0,
-      target = 0.1,
-      p = 0.1,
-      renderer: THREE.WebGLRenderer | undefined;
-    const scene = new THREE.Scene(),
-      camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-    const cards: Array<{
-      i: number;
-      title: string;
-      video: HTMLVideoElement;
-      texture: THREE.VideoTexture;
-      geo: THREE.PlaneGeometry;
-      mat: THREE.ShaderMaterial;
-      mesh: THREE.Mesh;
-      rect: GridRect | null;
-    }> = [];
-    const points: THREE.Vector3[] = [],
-      tangents: THREE.Vector3[] = [];
-    const op = new THREE.Vector3(),
-      ot = new THREE.Vector3(),
-      up = new THREE.Vector3(),
-      vp = new THREE.Vector3(),
-      Y = new THREE.Vector3(0, 1, 0);
-    const S = 1200,
-      PH0 = -1.5,
-      PH1 = Math.PI * 2 + 1.35,
-      CW = 2.1,
-      CH = 1.32,
-      GAP = 0.03,
-      STEP = CW + GAP,
-      NX = 28,
-      NY = 3,
-      GZ = 8;
-    let pathLength = 1,
-      W = 1,
-      H = 1,
-      asp = 1,
-      cols = 2,
-      rows = 2,
-      tanH = 0.3153;
-    const scroller = root.parentElement;
-    let lastPlayAttempt = 0;
-    const playAll = () => {
-      const now = performance.now();
-      if (now - lastPlayAttempt < 800) return;
-      lastPlayAttempt = now;
-      for (const c of cards)
-        if (c.video.paused && c.video.readyState >= 2) void c.video.play().catch(() => {});
-    };
-    const read = () => {
-      if (scroller)
-        target = mix(
-          0.1,
-          1,
-          clamp(scroller.scrollTop / Math.max(1, root.offsetHeight - scroller.clientHeight)),
-        );
-      playAll();
-    };
-    const build = () => {
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i <= 160; i++) {
-        const t = i / 160,
-          ph = mix(PH0, PH1, t),
-          cs = Math.cos(ph),
-          u = 2 * t - 1,
-          depth = cs > 0 ? 7.6 + 16.4 * cs ** 0.9 : 7.6 + 2.2 * cs,
-          edge = 0.84 + 0.5 * span(0.14 - t, 0, 0.14) + 0.8 * span(t, 0.84, 1);
-        pts.push(
-          new THREE.Vector3(
-            edge * Math.sin(ph) * depth * 0.561,
-            0.5 * Math.sign(u) * Math.abs(u) ** 1.4 * depth * 0.63,
-            -depth,
-          ),
-        );
-      }
-      const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-      curve.arcLengthDivisions = 1500;
-      pathLength = curve.getLength();
-      points.length = tangents.length = 0;
-      for (let i = 0; i <= S; i++) {
-        points.push(curve.getPointAt(i / S));
-        tangents.push(curve.getTangentAt(i / S));
-      }
-    };
-    const at = (s: number) => {
-      const f = clamp(s / pathLength) * S,
-        i = Math.min(S - 1, Math.floor(f)),
-        k = f - i,
-        a = points[i],
-        b = points[i + 1],
-        c = tangents[i],
-        d = tangents[i + 1];
-      if (a && b && c && d) {
-        op.lerpVectors(a, b, k);
-        ot.lerpVectors(c, d, k).normalize();
-      }
-    };
-    const grid = (i: number): GridRect => {
-      const vh = 2 * GZ * tanH,
-        vw = vh * asp,
-        gw = vw * 0.5,
-        gap = gw * 0.017,
-        cw = (gw - gap * (cols - 1)) / cols,
-        ch = cw / (CW / CH),
-        gh = ch * rows + gap * 1.6 * (rows - 1),
-        c = i % cols,
-        r = Math.floor(i / cols);
-      return {
-        x: -gw / 2 + cw / 2 + c * (cw + gap),
-        y: gh / 2 - ch / 2 - r * (ch + gap * 1.6),
-        w: cw,
-        h: ch,
-        vw,
-        vh,
-        c,
-        r,
-      };
-    };
-    const resize = () => {
-      if (!renderer) return;
-      W = view.clientWidth;
-      H = view.clientHeight;
-      asp = W / H;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.setSize(W, H, false);
-      camera.aspect = asp;
-      camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : 35;
-      camera.updateProjectionMatrix();
-      tanH = Math.tan((camera.fov * Math.PI) / 360);
-      cols = 2;
-      rows = 2;
-    };
-    const ribbon = (c: (typeof cards)[number], head: number) => {
-      const pos = c.geo.attributes.position,
-        centre = head - c.i * STEP;
-      for (let y = 0; y <= NY; y++)
-        for (let x = 0; x <= NX; x++) {
-          const k = y * (NX + 1) + x;
-          at(centre + (x / NX - 0.5) * CW);
-          up.copy(Y).addScaledVector(ot, -Y.dot(ot)).normalize();
-          vp.copy(op).addScaledVector(up, (0.5 - y / NY) * CH);
-          pos.setXYZ(k, vp.x, vp.y, vp.z);
-        }
-      pos.needsUpdate = true;
-    };
-    const land = (c: (typeof cards)[number], q: number) => {
-      const g = grid(c.i),
-        pos = c.geo.attributes.position,
-        dx = (g.c - (cols - 1) / 2) * 1.2,
-        dy = g.r < rows / 2 ? 1 : -1,
-        ox = dx * g.vw * 0.62 * (1 - q),
-        oy = dy * g.vh * (g.c === 1 ? 0.95 : 0.34) * (1 - q),
-        tilt = (1 - q) * 0.22 * (g.c - 1 || 0.5) * dy,
-        cs = Math.cos(tilt),
-        sn = Math.sin(tilt);
-      for (let y = 0; y <= NY; y++)
-        for (let x = 0; x <= NX; x++) {
-          const k = y * (NX + 1) + x,
-            xx = (x / NX - 0.5) * g.w,
-            yy = (0.5 - y / NY) * g.h;
-          pos.setXYZ(
-            k,
-            g.x + ox + xx * cs - yy * sn,
-            g.y + oy + xx * sn + yy * cs,
-            -GZ - (1 - q) * 0.6 * Math.sin((x / NX) * Math.PI),
-          );
-        }
-      pos.needsUpdate = true;
-      c.rect = g;
-    };
-    const render = () => {
-      ready.current = p >= 0.72;
-      const rise = 1 - out(span(p, 0, 0.12)),
-        run = mix(-50, 76, span(p, 0, 0.58));
-      if (line1.current) line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
-      if (line2.current) line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
-      if (cap.current) {
-        cap.current.style.opacity = String(1 - span(p, 0.52, 0.57));
-        cap.current.style.transform = `translate(-50%,calc(-50% + ${rise * 34}vh))`;
-      }
-      const intro = 1 - span(p, 0, 0.05);
-      [hint.current, pager.current, cross.current, glow.current].forEach((el) => {
-        if (el) el.style.opacity = String(intro);
-      });
-      if (rule.current) rule.current.style.transform = `scaleX(${ease(span(p, 0.72, 0.86))})`;
-      const pr = span(p, 0.14, 0.63),
-        head = mix(0, pathLength + cards.length * STEP, pr);
-      for (const c of cards) {
-        const s = head - c.i * STEP,
-          end = pathLength - CW;
-        if (s < end) {
-          c.mesh.visible = s > CW;
-          c.rect = null;
-          if (c.mesh.visible) ribbon(c, head);
-        } else if (c.i < cols * rows) {
-          const st = mix(0.14, 0.63, (end + c.i * STEP) / (pathLength + cards.length * STEP)),
-            q = out(span(p, st, st + 0.13));
-          c.mesh.visible = q > 0.001;
-          if (c.mesh.visible) land(c, q);
-        } else {
-          c.mesh.visible = false;
-          c.rect = null;
-        }
-      }
-      camera.updateMatrixWorld();
-      cards.forEach((c) => {
-        const el = labels.current[c.i],
-          g = c.rect;
-        if (!el) return;
-        el.setAttribute("aria-disabled", String(!ready.current));
-        el.tabIndex = ready.current ? 0 : -1;
-        el.style.pointerEvents = ready.current && g ? "auto" : "none";
-        if (g && p > 0.6) {
-          const a = new THREE.Vector3(g.x - g.w / 2, g.y + g.h / 2, -GZ).project(camera),
-            b = new THREE.Vector3(g.x + g.w / 2, g.y - g.h / 2, -GZ).project(camera);
-          const left = (a.x * 0.5 + 0.5) * W,
-            top = (-a.y * 0.5 + 0.5) * H,
-            right = (b.x * 0.5 + 0.5) * W,
-            bottom = (-b.y * 0.5 + 0.5) * H;
-          el.style.left = `${left}px`;
-          el.style.top = `${top}px`;
-          el.style.width = `${right - left}px`;
-          el.style.height = `${bottom - top}px`;
-          el.style.opacity = String(ease(span(p, 0.6, 0.68)));
-        } else {
-          el.style.opacity = "0";
-        }
-      });
-      renderer?.render(scene, camera);
-    };
-    const ray = new THREE.Raycaster(),
-      ndc = new THREE.Vector2();
-    const clickCard = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest(".vante-card-label")) return;
-      const bounds = view.getBoundingClientRect();
-      if (ready.current) {
-        const nx = (e.clientX - bounds.left) / bounds.width - 0.5,
-          ny = 0.5 - (e.clientY - bounds.top) / bounds.height;
-        for (const c of cards) {
-          const g = c.rect,
-            sig = SIG_GROUPS[c.i];
-          if (
-            g &&
-            sig &&
-            Math.abs(nx * g.vw - g.x) < g.w / 2 &&
-            Math.abs(ny * g.vh - g.y) < g.h / 2
-          ) {
-            onNavigateRef.current(sig.id);
-            return;
-          }
-        }
-      }
-      ndc.set(
-        ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
-        -((e.clientY - bounds.top) / bounds.height) * 2 + 1,
-      );
-      ray.setFromCamera(ndc, camera);
-      const hit = ray.intersectObjects(
-        cards.filter((c) => c.mesh.visible).map((c) => c.mesh),
-        false,
-      )[0]?.object;
-      const card = cards.find((c) => c.mesh === hit);
-      const sig = card ? SIG_GROUPS[card.i] : undefined;
-      if (sig) onNavigateRef.current(sig.id);
-    };
-    const loop = () => {
-      if (dead) return;
-      for (const c of cards) {
-        if (c.video.readyState >= 2 && c.mat.uniforms["ready"]?.value === 0) {
-          const va = c.video.videoWidth / c.video.videoHeight,
-            ca = CW / CH;
-          if (va > 0) {
-            c.mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-            c.mat.uniforms["ready"]!.value = 1;
-          }
-        }
-      }
-      p += (target - p) * 0.1;
-      if (Math.abs(target - p) < 0.00005) p = target;
-      render();
-      raf = requestAnimationFrame(loop);
-    };
-    const init = async () => {
-      try {
-        renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
-        renderer.setClearColor(0, 0);
-        renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-        const vs =
-          "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
-        const fs = `uniform sampler2D map;uniform vec2 cover;uniform float ready;varying vec2 vUv;void main(){vec2 q=(abs(vUv-.5)-.5)*vec2(1.59,1.)+.018;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.018;float px=fwidth(d),a=1.-smoothstep(-px,px,d);if(a<.01)discard;vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;vec3 col=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);float edge=smoothstep(-.012-px,-.012,d);gl_FragColor=vec4(mix(col,vec3(1.),edge*.1),a);}`;
-        for (let i = 0; i < WORK.length; i++) {
-          const item = WORK[i];
-          if (!item) continue;
-          const { title, src } = item;
-          const video = document.createElement("video");
-          video.muted = true;
-          video.defaultMuted = true;
-          video.loop = true;
-          video.playsInline = true;
-          video.autoplay = true;
-          video.preload = "auto";
-          video.setAttribute("muted", "");
-          video.setAttribute("playsinline", "");
-          video.src = src;
-          const texture = new THREE.VideoTexture(video);
-          texture.colorSpace = THREE.SRGBColorSpace;
-          texture.minFilter = THREE.LinearFilter;
-          texture.magFilter = THREE.LinearFilter;
-          texture.generateMipmaps = false;
-          const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
-          const mat = new THREE.ShaderMaterial({
-            vertexShader: vs,
-            fragmentShader: fs,
-            transparent: true,
-            side: THREE.DoubleSide,
-            uniforms: {
-              map: { value: texture },
-              cover: { value: new THREE.Vector2(1, 1) },
-              ready: { value: 0 },
-            },
-          });
-          const onVideoReady = () => {
-            if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
-            const va = video.videoWidth / video.videoHeight,
-              ca = CW / CH;
-            mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-            if (mat.uniforms["ready"]) mat.uniforms["ready"].value = 1;
-            void video.play().catch(() => {});
-          };
-          video.addEventListener("loadeddata", onVideoReady);
-          video.addEventListener("canplay", onVideoReady);
-          video.addEventListener("playing", onVideoReady);
-          video.load();
-          void video.play().catch(() => {});
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.frustumCulled = false;
-          scene.add(mesh);
-          cards.push({ i, title, video, texture, geo, mat, mesh, rect: null });
-        }
-        resize();
-        build();
-        view.addEventListener("click", clickCard);
-        view.addEventListener("pointerdown", playAll, { passive: true });
-        scroller?.addEventListener("scroll", read, { passive: true });
-        window.addEventListener("resize", resize);
-        read();
-        loop();
-      } catch (err) {
-        console.error("Vante video ribbon initialization failed", err);
-      }
-    };
-    void init();
-    return () => {
-      dead = true;
-      cancelAnimationFrame(raf);
-      view.removeEventListener("click", clickCard);
-      view.removeEventListener("pointerdown", playAll);
-      scroller?.removeEventListener("scroll", read);
-      window.removeEventListener("resize", resize);
-      cards.forEach((c) => {
-        c.video.pause();
-        c.video.removeAttribute("src");
-        c.video.load();
-        c.geo.dispose();
-        c.mat.dispose();
-        c.texture.dispose();
-      });
-      renderer?.dispose();
-    };
-  }, []);
-  return (
-    <div className="vante-track" ref={track}>
-      <main className="vante-stage" ref={stage}>
-        <h1 className="vante-heading" aria-label="Our SIGs">
-          <div className="vante-hl" ref={line1}>
-            <span>OUR</span>
-          </div>
-          <div className="vante-hl" ref={line2}>
-            <span>SIGS</span>
-          </div>
-        </h1>
-        <div className="vante-cap" ref={cap}>
-          Exploring ideas through daily design practice.
-        </div>
-        <div className="vante-glow" ref={glow} />
-        <div className="vante-cross" ref={cross}>
-          <i>+</i>
-        </div>
-        <div className="vante-rule" ref={rule} />
-        <canvas className="vante-canvas" ref={canvas} />
-        <div className="vante-hint" ref={hint}>
-          EXPLORE OUR SIGs &nbsp;→
-        </div>
-        <div className="vante-card-labels" aria-label="SIG navigation">
-          {WORK.map((sig, i) => (
-            <button
-              type="button"
-              className="vante-card-label"
-              key={sig.title}
-              ref={(el) => {
-                labels.current[i] = el;
-              }}
-              aria-label={`Open ${sig.title} page`}
-              aria-disabled={!ready.current}
-              tabIndex={ready.current ? 0 : -1}
-              onClick={() => {
-                if (ready.current) onNavigateRef.current(sig.id);
-              }}
-              onKeyDown={(e) => {
-                if (ready.current && (e.key === "Enter" || e.key === " ")) {
-                  e.preventDefault();
-                  onNavigateRef.current(sig.id);
-                }
-              }}
-            >
-              {/* Keep the card clickable without a visible title overlay. */}
-            </button>
-          ))}
-        </div>
-      </main>
-    </div>
-  );
+export function VanteRibbon({ onNavigate }: { onNavigate: (page: typeof SIG_GROUPS[number]["id"]) => void }){
+ const track=useRef<HTMLDivElement>(null),stage=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),ready=useRef(false);
+ const ambientVideo=useRef<HTMLVideoElement>(null);
+ const onNavigateRef=useRef(onNavigate);onNavigateRef.current=onNavigate;
+ const line1=useRef<HTMLDivElement>(null),line2=useRef<HTMLDivElement>(null),cap=useRef<HTMLDivElement>(null),hint=useRef<HTMLDivElement>(null),pager=useRef<HTMLDivElement>(null),glow=useRef<HTMLDivElement>(null),cross=useRef<HTMLDivElement>(null),labels=useRef<Array<HTMLButtonElement|null>>([]);
+ useEffect(()=>{
+  const root=track.current,view=stage.current,gl=canvas.current;if(!root||!view||!gl)return;
+  let dead=false,raf=0,target=.1,p=.1,renderer:THREE.WebGLRenderer|undefined;
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);
+  const cards:Array<{i:number;title:string;video:HTMLVideoElement;texture:THREE.VideoTexture;geo:THREE.PlaneGeometry;mat:THREE.ShaderMaterial;mesh:THREE.Mesh;rect:GridRect|null}>=[];
+  const points:THREE.Vector3[]=[],tangents:THREE.Vector3[]=[];
+  const op=new THREE.Vector3(),ot=new THREE.Vector3(),up=new THREE.Vector3(),vp=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
+  const S=1200,PH0=-1.5,PH1=Math.PI*2+1.35,CW=2.1,CH=1.32,GAP=.03,STEP=CW+GAP,NX=28,NY=3,GZ=8;
+  let pathLength=1,W=1,H=1,asp=1,cols=2,rows=2,tanH=.3153;
+  const scroller=root.parentElement;
+  let lastPlayAttempt=0;
+  const playAll=()=>{const now=performance.now();if(now-lastPlayAttempt<800)return;lastPlayAttempt=now;for(const c of cards)if(c.video.paused&&c.video.readyState>=2)void c.video.play().catch(()=>{});};
+  const read=()=>{if(scroller)target=mix(.1,1,clamp(scroller.scrollTop/Math.max(1,root.offsetHeight-scroller.clientHeight)));playAll();};
+  const build=()=>{
+   const pts:THREE.Vector3[]=[];
+   for(let i=0;i<=160;i++){const t=i/160,ph=mix(PH0,PH1,t),cs=Math.cos(ph),u=2*t-1,depth=cs>0?7.6+16.4*cs**.9:7.6+2.2*cs,edge=.84+.5*span(.14-t,0,.14)+.8*span(t,.84,1);pts.push(new THREE.Vector3(edge*Math.sin(ph)*depth*.561,.5*Math.sign(u)*Math.abs(u)**1.4*depth*.63,-depth));}
+   const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal");curve.arcLengthDivisions=1500;pathLength=curve.getLength();points.length=tangents.length=0;
+   for(let i=0;i<=S;i++){points.push(curve.getPointAt(i/S));tangents.push(curve.getTangentAt(i/S));}
+  };
+  const at=(s:number)=>{const f=clamp(s/pathLength)*S,i=Math.min(S-1,Math.floor(f)),k=f-i,a=points[i],b=points[i+1],c=tangents[i],d=tangents[i+1];if(a&&b&&c&&d){op.lerpVectors(a,b,k);ot.lerpVectors(c,d,k).normalize();}};
+  const grid=(i:number):GridRect=>{const vh=2*GZ*tanH,vw=vh*asp,gw=vw*.5,gap=gw*.017,cw=(gw-gap*(cols-1))/cols,ch=cw/(CW/CH),gh=ch*rows+gap*1.6*(rows-1),c=i%cols,r=Math.floor(i/cols);return{x:-gw/2+cw/2+c*(cw+gap),y:gh/2-ch/2-r*(ch+gap*1.6),w:cw,h:ch,vw,vh,c,r};};
+  const resize=()=>{if(!renderer)return;W=view.clientWidth;H=view.clientHeight;asp=W/H;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H,false);camera.aspect=asp;camera.fov=asp<16/9?Math.atan(.561/asp)*360/Math.PI:35;camera.updateProjectionMatrix();tanH=Math.tan(camera.fov*Math.PI/360);cols=2;rows=2;};
+  const ribbon=(c:typeof cards[number],head:number)=>{const pos=c.geo.attributes.position,centre=head-c.i*STEP;for(let y=0;y<=NY;y++)for(let x=0;x<=NX;x++){const k=y*(NX+1)+x;at(centre+(x/NX-.5)*CW);up.copy(Y).addScaledVector(ot,-Y.dot(ot)).normalize();vp.copy(op).addScaledVector(up,(.5-y/NY)*CH);pos.setXYZ(k,vp.x,vp.y,vp.z);}pos.needsUpdate=true;};
+  const land=(c:typeof cards[number],q:number)=>{const g=grid(c.i),pos=c.geo.attributes.position,dx=(g.c-(cols-1)/2)*1.2,dy=g.r<rows/2?1:-1,ox=dx*g.vw*.62*(1-q),oy=dy*g.vh*(g.c===1?.95:.34)*(1-q),tilt=(1-q)*.22*(g.c-1||.5)*dy,cs=Math.cos(tilt),sn=Math.sin(tilt);for(let y=0;y<=NY;y++)for(let x=0;x<=NX;x++){const k=y*(NX+1)+x,xx=(x/NX-.5)*g.w,yy=(.5-y/NY)*g.h;pos.setXYZ(k,g.x+ox+xx*cs-yy*sn,g.y+oy+xx*sn+yy*cs,-GZ-(1-q)*.6*Math.sin(x/NX*Math.PI));}pos.needsUpdate=true;c.rect=g;};
+  const render=()=>{
+   ready.current=p>=.72;
+   const background=ambientVideo.current;
+   if(background&&Number.isFinite(background.duration)&&background.duration>0){
+    const progress=clamp((p-.1)/.9),targetTime=progress*Math.max(0,background.duration-.04);
+    if(Math.abs(background.currentTime-targetTime)>.06)background.currentTime=targetTime;
+   }
+   const rise=1-out(span(p,0,.12)),run=mix(-50,76,span(p,0,.58));
+   if(line1.current)line1.current.style.transform=`translate3d(${run}vw,${rise*34}vh,0)`;
+   if(line2.current)line2.current.style.transform=`translate3d(${-run}vw,${rise*34}vh,0)`;
+   if(cap.current){cap.current.style.opacity=String(1-span(p,.52,.57));cap.current.style.transform=`translate(-50%,calc(-50% + ${rise*34}vh))`;}
+   const intro=1-span(p,0,.05);[hint.current,pager.current,cross.current,glow.current].forEach(el=>{if(el)el.style.opacity=String(intro);});
+   const pr=span(p,.14,.63),head=mix(0,pathLength+cards.length*STEP,pr);
+   for(const c of cards){const s=head-c.i*STEP,end=pathLength-CW;if(s<end){c.mesh.visible=s>CW;c.rect=null;if(c.mesh.visible)ribbon(c,head);}else if(c.i<cols*rows){const st=mix(.14,.63,(end+c.i*STEP)/(pathLength+cards.length*STEP)),q=out(span(p,st,st+.13));c.mesh.visible=q>.001;if(c.mesh.visible)land(c,q);}else{c.mesh.visible=false;c.rect=null;}}
+   camera.updateMatrixWorld();cards.forEach(c=>{const el=labels.current[c.i],g=c.rect;if(!el)return;el.setAttribute("aria-disabled",String(!ready.current));el.tabIndex=ready.current?0:-1;el.style.pointerEvents=ready.current&&g?"auto":"none";if(g&&p>.60){const a=new THREE.Vector3(g.x-g.w/2,g.y+g.h/2,-GZ).project(camera),b=new THREE.Vector3(g.x+g.w/2,g.y-g.h/2,-GZ).project(camera);const left=(a.x*.5+.5)*W,top=(-a.y*.5+.5)*H,right=(b.x*.5+.5)*W,bottom=(-b.y*.5+.5)*H;el.style.left=`${left}px`;el.style.top=`${top}px`;el.style.width=`${right-left}px`;el.style.height=`${bottom-top}px`;el.style.opacity=String(ease(span(p,.60,.68)));}else{el.style.opacity="0";}});
+   renderer?.render(scene,camera);
+  };
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+  const clickCard=(e:MouseEvent)=>{
+   if((e.target as HTMLElement).closest(".vante-card-label"))return;
+   const bounds=view.getBoundingClientRect();
+   if(ready.current){
+    const nx=(e.clientX-bounds.left)/bounds.width-.5,ny=.5-(e.clientY-bounds.top)/bounds.height;
+    for(const c of cards){const g=c.rect,sig=SIG_GROUPS[c.i];if(g&&sig&&Math.abs(nx*g.vw-g.x)<g.w/2&&Math.abs(ny*g.vh-g.y)<g.h/2){onNavigateRef.current(sig.id);return;}}
+   }
+   ndc.set(((e.clientX-bounds.left)/bounds.width)*2-1,-((e.clientY-bounds.top)/bounds.height)*2+1);
+   ray.setFromCamera(ndc,camera);
+   const hit=ray.intersectObjects(cards.filter(c=>c.mesh.visible).map(c=>c.mesh),false)[0]?.object;
+   const card=cards.find(c=>c.mesh===hit);
+   const sig=card?SIG_GROUPS[card.i]:undefined;
+   if(sig)onNavigateRef.current(sig.id);
+  };
+  const loop=()=>{
+   if(dead)return;
+   for(const c of cards){
+    if(c.video.readyState>=2&&c.mat.uniforms["ready"]?.value===0){
+     const va=c.video.videoWidth/c.video.videoHeight,ca=CW/CH;
+     if(va>0){c.mat.uniforms["cover"]?.value.set(va>ca?ca/va:1,va>ca?1:va/ca);c.mat.uniforms["ready"]!.value=1;}
+    }
+   }
+   p+=(target-p)*.10;if(Math.abs(target-p)<.00005)p=target;render();raf=requestAnimationFrame(loop);
+  };
+  const init=async()=>{
+   try{
+    renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true});renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+    const vs="varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
+    const fs=`uniform sampler2D map;uniform vec2 cover;uniform float ready;varying vec2 vUv;void main(){vec2 q=(abs(vUv-.5)-.5)*vec2(1.59,1.)+.018;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.018;float px=fwidth(d),a=1.-smoothstep(-px,px,d);if(a<.01)discard;vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;vec3 col=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);float edge=smoothstep(-.012-px,-.012,d);gl_FragColor=vec4(mix(col,vec3(1.),edge*.1),a);}`;
+    for(let i=0;i<WORK.length;i++){
+     const item=WORK[i];if(!item)continue;
+     const {title,src}=item;
+     const video=document.createElement("video");
+     video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;video.autoplay=true;video.preload="auto";
+     video.setAttribute("muted","");video.setAttribute("playsinline","");
+     video.src=src;
+     const texture=new THREE.VideoTexture(video);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;
+     const geo=new THREE.PlaneGeometry(1,1,NX,NY);
+     const mat=new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,transparent:true,side:THREE.DoubleSide,uniforms:{map:{value:texture},cover:{value:new THREE.Vector2(1,1)},ready:{value:0}}});
+     const onVideoReady=()=>{
+      if(video.readyState<2||!video.videoWidth||!video.videoHeight)return;
+      const va=video.videoWidth/video.videoHeight,ca=CW/CH;
+      mat.uniforms["cover"]?.value.set(va>ca?ca/va:1,va>ca?1:va/ca);
+      if(mat.uniforms["ready"])mat.uniforms["ready"].value=1;
+      void video.play().catch(()=>{});
+     };
+     video.addEventListener("loadeddata",onVideoReady);
+     video.addEventListener("canplay",onVideoReady);
+     video.addEventListener("playing",onVideoReady);
+     video.load();
+     void video.play().catch(()=>{});
+     const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;scene.add(mesh);
+     cards.push({i,title,video,texture,geo,mat,mesh,rect:null});
+    }
+    resize();build();view.addEventListener("click",clickCard);view.addEventListener("pointerdown",playAll,{passive:true});scroller?.addEventListener("scroll",read,{passive:true});window.addEventListener("resize",resize);read();loop();
+   }catch(err){console.error("Vante video ribbon initialization failed",err);}
+  };
+  void init();
+  return()=>{dead=true;cancelAnimationFrame(raf);view.removeEventListener("click",clickCard);view.removeEventListener("pointerdown",playAll);scroller?.removeEventListener("scroll",read);window.removeEventListener("resize",resize);cards.forEach(c=>{c.video.pause();c.video.removeAttribute("src");c.video.load();c.geo.dispose();c.mat.dispose();c.texture.dispose();});renderer?.dispose();};
+ },[]);
+ return <div className="vante-track" ref={track}><main className="vante-stage" ref={stage}>
+  <SigAmbientVideo scrollControlled videoRef={ambientVideo} />
+  <h1 className="vante-heading" aria-label="Our SIGs"><div className="vante-hl" ref={line1}><span>OUR</span></div><div className="vante-hl" ref={line2}><span>SIGS</span></div></h1>
+  <div className="vante-cap" ref={cap}>Exploring ideas through daily design practice.</div><div className="vante-glow" ref={glow}/><div className="vante-cross" ref={cross}><i>+</i></div><canvas className="vante-canvas" ref={canvas}/>
+  <div className="vante-hint" ref={hint}>EXPLORE OUR SIGs &nbsp;→</div>
+  <div className="vante-card-labels" aria-label="SIG navigation">{WORK.map((sig,i)=><button type="button" className="vante-card-label" key={sig.title} ref={el=>{labels.current[i]=el;}} aria-label={`Open ${sig.title} page`} aria-disabled={!ready.current} tabIndex={ready.current?0:-1} onClick={()=>{if(ready.current)onNavigateRef.current(sig.id);}} onKeyDown={e=>{if(ready.current&&(e.key==="Enter"||e.key===" ")){e.preventDefault();onNavigateRef.current(sig.id);}}}>{/* Keep the card clickable without a visible title overlay. */}</button>)}</div>
+ </main></div>;
 }

@@ -9,7 +9,37 @@ describe("SIG ribbon collection", () => {
       "sig-glitch",
       "sig-ai",
     ]);
+    expect(SIG_GROUPS.map((sig) => sig.id)).toEqual([
+      "sig-cyber",
+      "sig-web",
+      "sig-glitch",
+      "sig-ai",
+    ]);
     expect(new Set(SIG_GROUPS.map((sig) => sig.image)).size).toBe(4);
     expect(SIG_GROUPS.every((sig) => sig.image.startsWith("/__l5e/assets-v1/"))).toBe(true);
+  });
+
+  it("lists the supplied Cyber portraits in the requested order", () => {
+    const requestedNames = [
+      "Tenisha",
+      "Rushik",
+      "Nandana",
+      "Jeevita",
+      "Aashiq",
+      "Adwaith",
+      "Karthika",
+      "Navneeth",
+      "Shriya",
+      "Nithilan",
+    ];
+    const cyberMembers =
+      SIG_GROUPS.find((sig) => sig.id === "sig-cyber")?.members.filter((member) =>
+        requestedNames.includes(member.name),
+      ) ?? [];
+
+    expect(cyberMembers.map((member) => member.name)).toEqual(requestedNames);
+    expect(cyberMembers.every((member) => member.tier === "Core" && Boolean(member.photo))).toBe(
+      true,
+    );
   });
 });
