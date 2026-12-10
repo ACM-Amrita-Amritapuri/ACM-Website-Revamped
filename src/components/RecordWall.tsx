@@ -1,16 +1,40 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Github, Instagram, Linkedin } from "lucide-react";
-import room from "@/assets/record-wall-room.webp.asset.json";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Github, Instagram, Linkedin } from "lucide-react";
 
-export type WallPerson = { name: string; role: string; area?: string; photo: string; instagram?: string; linkedin?: string; github?: string };
+export type WallPerson = {
+  name: string;
+  role: string;
+  area?: string;
+  photo: string;
+  instagram?: string;
+  linkedin?: string;
+  github?: string;
+};
 export type WallSocials = { instagram: string; linkedin: string; github: string };
 
-// Everything is laid out on the room photo's 1600 x 893 canvas, then scaled as one piece.
-const CW = 1600, CH = 893;
+// Layout canvas proportions scaled dynamically to fill the Core Team tab viewport.
+const CW = 1600,
+  CH = 893;
 const WALL = { x0: 288, x1: 1312, top: 62, bottom: 640 };
 const LEDGE = { x0: 400, x1: 1200, foot: 669 };
-const SLEEVE = 260, DISC = 236, STEP = 155;
-const SPINE_COLORS = ["#f2d312", "#d8ccb0", "#2c8c84", "#e7c2c3", "#ee4f4d", "#18181a", "#d65f2a", "#222a6c", "#d61f5b", "#b6995c", "#c5141d", "#3d6b8e", "#8a9a5b", "#6a3d9a", "#0d0d0f"];
+const STEP = 155;
+const SPINE_COLORS = [
+  "#f2d312",
+  "#d8ccb0",
+  "#2c8c84",
+  "#e7c2c3",
+  "#ee4f4d",
+  "#18181a",
+  "#d65f2a",
+  "#222a6c",
+  "#d61f5b",
+  "#b6995c",
+  "#c5141d",
+  "#3d6b8e",
+  "#8a9a5b",
+  "#6a3d9a",
+  "#0d0d0f",
+];
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const spineColor = (i: number) => SPINE_COLORS[i % SPINE_COLORS.length]!;
@@ -20,207 +44,476 @@ const isDark = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 150;
 };
-const ms = (d: number) => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : d);
 
 export function RecordWall({ people, socials }: { people: WallPerson[]; socials: WallSocials }) {
   const n = people.length;
   const root = useRef<HTMLDivElement>(null);
-  const sleeveRef = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const exitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const prevIdxRef = useRef(0);
+
   const [box, setBox] = useState({ w: 1152, h: 648 });
-  const [focus, setFocus] = useState(0);
-  const [out, setOut] = useState<number | null>(null);
-  const [open, setOpen] = useState(false);
-  const [closing, setClosing] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [exitingIdx, setExitingIdx] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(true);
   const [hover, setHover] = useState<number | null>(null);
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => { if (e) setBox({ w: e.contentRect.width, h: e.contentRect.height }); });
+    const ro = new ResizeObserver(([e]) => {
+      if (e) setBox({ w: e.contentRect.width, h: e.contentRect.height });
+    });
     ro.observe(el);
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 15000);
-    return () => { ro.disconnect(); clearInterval(t); clearTimeout(timer.current); };
+    return () => {
+      ro.disconnect();
+      clearInterval(t);
+      clearTimeout(exitTimer.current);
+    };
   }, []);
 
-  // Scale: always cover the tab, and zoom in on the wall when there is room to.
+  // Trigger clean exit layer animation when switching members
+  useEffect(() => {
+    if (prevIdxRef.current !== activeIdx) {
+      const prev = prevIdxRef.current;
+      prevIdxRef.current = activeIdx;
+      setExitingIdx(prev);
+      clearTimeout(exitTimer.current);
+      exitTimer.current = setTimeout(() => setExitingIdx(null), 1250);
+    }
+  }, [activeIdx]);
+
+  // Scale canvas proportionally so full composition + shelf fit cleanly without unnecessary scrolling
   const s = Math.max(box.w / CW, box.h / CH, Math.min(box.h / 690, box.w / 1045));
   const ox = clamp(box.w / 2 - 800 * s, box.w - CW * s, 0);
   const oy = clamp(box.h / 2 - 388 * s, box.h - CH * s, 0);
-  const vx0 = -ox / s, vx1 = (box.w - ox) / s;
-  const wx0 = Math.max(WALL.x0, vx0 + 8), wx1 = Math.min(WALL.x1, vx1 - 8);
-  const wallW = wx1 - wx0, cx = wallW / 2, narrow = wallW < 700;
-  const lx0 = Math.max(LEDGE.x0, vx0 + 8), lx1 = Math.min(LEDGE.x1, vx1 - 8);
-  const pitch = Math.min(31.5, (lx1 - lx0) / n), sw = pitch - 1.5;
+  const vx0 = -ox / s,
+    vx1 = (box.w - ox) / s;
+  const wx0 = Math.max(WALL.x0, vx0 + 8),
+    wx1 = Math.min(WALL.x1, vx1 - 8);
+  const wallW = wx1 - wx0,
+    cx = wallW / 2,
+    narrow = wallW < 700;
+  const lx0 = Math.max(LEDGE.x0, vx0 + 8),
+    lx1 = Math.min(LEDGE.x1, vx1 - 8);
+  const pitch = Math.min(31.5, (lx1 - lx0) / Math.max(1, n)),
+    sw = pitch - 1.5;
   const rowX = clamp(wx0 + cx - (pitch * n) / 2, lx0, Math.max(lx0, lx1 - pitch * n));
-  const sleeveLeft = wx0 + cx - SLEEVE / 2 - (narrow ? 60 : 30);
-  const sleeveTop = WALL.top + (narrow ? 104 : 143);
 
-  const frames = (i: number): Keyframe[] => {
-    const h = spineHeight(i);
-    const dx = rowX + i * pitch - sleeveLeft, dy = LEDGE.foot - h - sleeveTop;
-    return [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sw / SLEEVE}, ${h / SLEEVE})`, filter: "brightness(0.7)" },
-      { transform: `translate(${dx * 0.55 + SLEEVE * 0.17}px, ${dy * 0.22}px) scale(0.25, 0.86)`, filter: "brightness(0.9)", offset: 0.5 },
-      { transform: "none", filter: "none" },
-    ];
+  const selectMember = (i: number) => {
+    const j = clamp(i, 0, Math.max(0, n - 1));
+    setActiveIdx(j);
+    setPlaying(true);
   };
-  const framesRef = useRef(frames);
-  framesRef.current = frames;
 
-  useLayoutEffect(() => {
-    if (out === null) return;
-    const el = sleeveRef.current;
-    if (!el) return;
-    setOpen(false);
-    setPlaying(false);
-    const a = el.animate(framesRef.current(out), { duration: ms(820), easing: "cubic-bezier(.3,.7,.2,1)" });
-    const t = setTimeout(() => setOpen(true), ms(820));
-    return () => { clearTimeout(t); a.cancel(); };
-  }, [out]);
-
-  const pull = (i: number) => {
-    if (closing) return;
-    const j = clamp(i, 0, n - 1);
-    setFocus(j);
-    setOut(j);
+  const step = (d: number) => {
+    const next = (activeIdx + d + n) % Math.max(1, n);
+    selectMember(next);
   };
-  const putBack = () => {
-    if (out === null || closing) return;
-    const i = out;
-    setOpen(false);
-    setPlaying(false);
-    setClosing(true);
-    timer.current = setTimeout(() => {
-      const done = () => { setOut(null); setClosing(false); };
-      const el = sleeveRef.current;
-      if (!el) return done();
-      el.animate([...framesRef.current(i)].reverse(), { duration: ms(520), easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" }).onfinish = done;
-    }, ms(220));
-  };
-  const step = (d: number) => (out !== null ? pull(out + d) : setFocus((f) => clamp(f + d, 0, n - 1)));
 
-  const person = out !== null ? people[out] : undefined;
-  const shown = people[focus];
-  const links = person ? [
-    { label: "Instagram", href: person.instagram ?? socials.instagram, Icon: Instagram },
-    { label: "LinkedIn", href: person.linkedin ?? socials.linkedin, Icon: Linkedin },
-    { label: "GitHub", href: person.github ?? socials.github, Icon: Github },
-  ] : [];
+  const activePerson = people[activeIdx];
+  const exitingPerson = exitingIdx !== null ? people[exitingIdx] : undefined;
+  const fullName = activePerson?.name ?? "";
+  const [typedCount, setTypedCount] = useState(0);
+
+  // Typing reveal for the member's name synced with the left banner slide
+  useEffect(() => {
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !fullName) {
+      setTypedCount(fullName.length);
+      return;
+    }
+    setTypedCount(0);
+    let count = 0;
+    const id = window.setInterval(() => {
+      count += 1;
+      setTypedCount(count);
+      if (count >= fullName.length) window.clearInterval(id);
+    }, 180);
+    return () => window.clearInterval(id);
+  }, [activeIdx, fullName]);
+
+  const activeColor = spineColor(activeIdx);
+  const darkBanner = isDark(activeColor);
+  const bannerFg = darkBanner ? "#f8fafc" : "#0b0d14";
+  const bannerSubFg = darkBanner ? "rgba(248, 250, 252, 0.78)" : "rgba(11, 13, 20, 0.74)";
+
+  const exitColor = exitingIdx !== null ? spineColor(exitingIdx) : activeColor;
+  const exitFg = isDark(exitColor) ? "#f8fafc" : "#0b0d14";
+  const exitSubFg = isDark(exitColor) ? "rgba(248, 250, 252, 0.78)" : "rgba(11, 13, 20, 0.74)";
+
+  const links = activePerson
+    ? [
+        { label: "Instagram", href: activePerson.instagram ?? socials.instagram, Icon: Instagram },
+        { label: "LinkedIn", href: activePerson.linkedin ?? socials.linkedin, Icon: Linkedin },
+        { label: "GitHub", href: activePerson.github ?? socials.github, Icon: Github },
+      ]
+    : [];
+
+  // Album cover & vinyl geometry centered cleanly on wall stage
+  const coverSize = narrow ? 164 : 240;
+  const vinylSize = Math.round(coverSize * 0.92);
+  const coverLeft = narrow ? Math.round(wallW * 0.45) : Math.round(wallW * 0.435);
+  const coverTop = narrow ? 74 : 62;
+  const vinylShift = Math.round(coverSize * 0.54);
+  const bannerLeft = 0;
+  const bannerWidth = coverLeft + (narrow ? 44 : 88);
+  const bannerTextMaxW = Math.max(160, coverLeft - (narrow ? 28 : 48));
 
   return (
-    <div ref={root} tabIndex={0} aria-label="Core team record wall" className="rw relative h-full min-h-[440px] overflow-hidden outline-none"
+    <div
+      ref={root}
+      tabIndex={0}
+      aria-label="Core team record shelf"
+      className="rw relative h-full min-h-[440px] overflow-hidden outline-none"
       onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
-        else if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
-        else if (e.key === "Escape") putBack();
-      }}>
-      <div className="absolute left-0 top-0 origin-top-left" style={{ width: CW, height: CH, transform: `translate(${ox}px, ${oy}px) scale(${s})` }}>
-        <img src={room.url} alt="" draggable={false} className="absolute inset-0 h-full w-full" />
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          step(1);
+        }
+      }}
+    >
+      <div
+        className="rw-stage-canvas absolute left-0 top-0 origin-top-left"
+        style={{ width: CW, height: CH, transform: `translate(${ox}px, ${oy}px) scale(${s})` }}
+      >
+        {/* Deep dark backdrop without outer glow */}
+        <div
+          className="rw-backdrop pointer-events-none absolute inset-0"
+          style={{ background: "#07090f" }}
+        />
 
-        {/* Interface projected on the wall */}
-        <div className="absolute" style={{ left: wx0, top: WALL.top, width: wallW, height: WALL.bottom - WALL.top }}>
-          <div className="absolute left-7 top-[22px]">
-            <div className="text-[17px] font-medium leading-tight">Core Team</div>
-            <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
-          </div>
-          {!narrow && now && (
-            <div className="absolute right-7 top-[22px] text-right">
-              <div className="text-[17px] font-medium leading-tight">{now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</div>
-              <div className="rw-soft text-[11px]">{now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</div>
+        {/* Main stage projected above the shelf */}
+        <div
+          className="absolute"
+          style={{ left: wx0, top: WALL.top, width: wallW, height: WALL.bottom - WALL.top }}
+        >
+          {/* Top Header Chrome */}
+          <div className="relative z-20 flex items-start justify-between px-7 pt-[20px]">
+            <div>
+              <div className="text-[17px] font-medium leading-tight text-white/95">Core Team</div>
+              <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
             </div>
-          )}
-          <div className="rw-toggle rw-mono absolute left-1/2 top-[26px] flex -translate-x-1/2">
-            <button data-on={out === null} onClick={putBack}>Wall</button>
-            <button data-on={out !== null} onClick={() => pull(focus)}>Shelf</button>
+
+            {!narrow && now && (
+              <div className="text-right">
+                <div className="text-[17px] font-medium leading-tight text-white/95">
+                  {now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                </div>
+                <div className="rw-soft text-[11px]">
+                  {now.toLocaleDateString("en-GB", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Cover row */}
-          <div className="rw-fade absolute inset-x-0 top-[158px] h-[250px] cursor-grab touch-pan-y overflow-hidden active:cursor-grabbing"
-            style={{ opacity: out === null ? 1 : 0, transform: out === null ? "none" : "translateY(18px)", pointerEvents: out === null ? "auto" : "none" }}
-            onPointerDown={(e) => { drag.current = { x: e.clientX, from: focus, moved: false }; }}
+          <div
+            className="relative z-10 mt-2 h-[406px] w-full cursor-grab touch-pan-y active:cursor-grabbing"
+            onPointerDown={(e) => {
+              if ((e.target as HTMLElement).closest("button, a")) return;
+              drag.current = { x: e.clientX, from: activeIdx, moved: false };
+            }}
             onPointerMove={(e) => {
               const d = drag.current;
               if (!d) return;
               const dx = e.clientX - d.x;
               if (Math.abs(dx) > 6) d.moved = true;
-              setFocus(clamp(d.from - Math.round(dx / (STEP * s)), 0, n - 1));
+              const next = clamp(d.from - Math.round(dx / (STEP * s)), 0, Math.max(0, n - 1));
+              if (next !== activeIdx) setActiveIdx(next);
             }}
-            onPointerUp={() => { const d = drag.current; drag.current = null; if (d?.moved) drag.current = { ...d, x: NaN }; }}
-            onPointerLeave={() => { drag.current = null; }}>
-            {people.map((p, j) => {
-              const on = j === focus;
-              const x = cx - 60 + (j - focus) * STEP + (j > focus ? 22 : j < focus ? -22 : 0);
-              return (
-                <button key={p.name} aria-label={on ? `Pull ${p.name}'s record` : p.name} className="rw-cover absolute left-0 top-5 h-[150px] w-[150px] overflow-hidden rounded"
-                  style={{ transform: `translateX(${x}px) scale(${on ? 1.3 : 1})`, zIndex: on ? 2 : 1 }}
-                  onClick={() => {
-                    const d = drag.current;
-                    drag.current = null;
-                    if (d?.moved) return;
-                    if (on) pull(j); else setFocus(j);
-                  }}>
-                  <img src={p.photo} alt="" draggable={false} className="h-full w-full object-cover" />
-                </button>
-              );
-            })}
-            {shown && (
-              <div key={focus} className="rw-caption absolute left-0 top-[235px] w-full text-center text-[12px] leading-snug">
-                <div className="font-semibold">{shown.name}</div>
-                <div>{shown.role}</div>
-                {shown.area && <div className="rw-soft">{shown.area}</div>}
+            onPointerUp={() => {
+              drag.current = null;
+            }}
+            onPointerLeave={() => {
+              drag.current = null;
+            }}
+          >
+            {/* ELEMENT C (RIGHT): Large Translucent Grayscale Masked Portrait Watermark shifted right */}
+            {exitingPerson && (
+              <div
+                key={`portrait-out-${exitingIdx}`}
+                aria-hidden="true"
+                className="rw-portrait-wrap rw-portrait-out pointer-events-none absolute top-[-36px] h-[440px]"
+                style={{ right: narrow ? -24 : -74, width: narrow ? "54%" : "47%" }}
+              >
+                <img
+                  src={exitingPerson.photo}
+                  alt=""
+                  draggable={false}
+                  className="rw-portrait-img h-full w-full object-cover object-[50%_15%]"
+                />
               </div>
             )}
-          </div>
+            {activePerson && (
+              <div
+                key={`portrait-in-${activeIdx}`}
+                aria-hidden="true"
+                className="rw-portrait-wrap rw-portrait-in pointer-events-none absolute top-[-36px] h-[440px]"
+                style={{ right: narrow ? -24 : -74, width: narrow ? "54%" : "47%" }}
+              >
+                <img
+                  src={activePerson.photo}
+                  alt=""
+                  draggable={false}
+                  className="rw-portrait-img h-full w-full object-cover object-[50%_15%]"
+                />
+              </div>
+            )}
 
-          <div className="rw-fade rw-mono rw-soft absolute inset-x-0 top-[430px] text-center" style={{ opacity: out === null ? 1 : 0 }}>Pull a record from the shelf</div>
+            {/* ELEMENT A (LEFT): Extended Thin Sharp 90-Degree Rectangular Coloured Name Banner */}
+            {exitingPerson && (
+              <div
+                key={`banner-out-${exitingIdx}`}
+                aria-hidden="true"
+                className="rw-banner rw-banner-out pointer-events-none absolute z-[2]"
+                style={{
+                  left: bannerLeft,
+                  top: coverTop + Math.round(coverSize * 0.3),
+                  width: bannerWidth,
+                  padding: narrow ? "12px 24px 12px 20px" : "15px 36px 15px 32px",
+                  background: exitColor,
+                  color: exitFg,
+                  border: isDark(exitColor) ? "1px solid rgba(255,255,255,0.16)" : undefined,
+                }}
+              >
+                <div style={{ maxWidth: bannerTextMaxW }}>
+                  <div
+                    className="font-extrabold uppercase tracking-tight"
+                    style={{
+                      fontSize: narrow ? 20 : 32,
+                      lineHeight: 0.96,
+                      letterSpacing: "-0.03em",
+                    }}
+                  >
+                    {exitingPerson.name}
+                  </div>
+                  <div className="rw-mono mt-1.5" style={{ color: exitSubFg }}>
+                    {exitingPerson.role}
+                  </div>
+                </div>
+              </div>
+            )}
 
-          {/* Name block and social links, shown once a record is out */}
-          <div className="rw-fade absolute bottom-[122px] left-7" style={{ maxWidth: narrow ? "58%" : 308, opacity: open ? 1 : 0, transform: open ? "none" : "translateY(14px)" }}>
-            <div className="rw-mono">{person?.role}</div>
-            <div className="mt-1.5 font-extrabold uppercase" style={{ fontSize: narrow ? 27 : 40, lineHeight: 0.92, letterSpacing: "-0.04em", overflowWrap: "anywhere" }}>{person?.name}</div>
-            <div className="rw-mono rw-soft mt-2">{[person?.area, "ACM Amritapuri"].filter(Boolean).join(" · ")}</div>
-          </div>
-          <div className="rw-card rw-fade absolute bottom-[122px] right-7 flex items-center gap-2.5 p-3" style={{ opacity: open ? 1 : 0, transform: open ? "none" : "translateY(14px)", pointerEvents: open ? "auto" : "none" }}>
-            {links.map(({ label, href, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={`${person?.name} on ${label}`} title={label} className="rw-social"><Icon className="h-[19px] w-[19px]" strokeWidth={1.7} /></a>
-            ))}
+            {activePerson && (
+              <div
+                key={`banner-in-${activeIdx}`}
+                className="rw-banner rw-banner-in absolute z-[2]"
+                style={{
+                  left: bannerLeft,
+                  top: coverTop + Math.round(coverSize * 0.3),
+                  width: bannerWidth,
+                  padding: narrow ? "12px 24px 12px 20px" : "15px 36px 15px 32px",
+                  background: activeColor,
+                  color: bannerFg,
+                  border: isDark(activeColor) ? "1px solid rgba(255,255,255,0.16)" : undefined,
+                }}
+              >
+                <div style={{ maxWidth: bannerTextMaxW }}>
+                  <h2
+                    className="font-extrabold uppercase tracking-tight"
+                    style={{
+                      fontSize: narrow ? 20 : 32,
+                      lineHeight: 0.96,
+                      letterSpacing: "-0.03em",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    <span>{fullName.slice(0, typedCount)}</span>
+                    {typedCount < fullName.length && (
+                      <span
+                        className="rw-caret ml-0.5 inline-block h-[0.82em] w-[2px] align-baseline"
+                        style={{ background: bannerFg }}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </h2>
+                  <div className="rw-mono mt-1.5" style={{ color: bannerSubFg }}>
+                    {activePerson.role}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Controls + Member Social Links positioned cleanly beneath the banner */}
+            {activePerson && (
+              <div
+                className="absolute z-20 flex flex-wrap items-center gap-2"
+                style={{
+                  left: narrow ? 20 : 32,
+                  top: coverTop + coverSize + (narrow ? 22 : 34),
+                }}
+              >
+                <button
+                  type="button"
+                  aria-label="Previous member"
+                  onClick={() => step(-1)}
+                  className="rw-social !h-9 !w-9"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next member"
+                  onClick={() => step(1)}
+                  className="rw-social !h-9 !w-9"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <div className="mx-1 h-4 w-px bg-white/15" aria-hidden="true" />
+                {links.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`${activePerson.name} on ${label}`}
+                    title={label}
+                    className="rw-social !h-9 !w-9"
+                    style={{
+                      borderColor: `color-mix(in srgb, ${activeColor} 40%, rgba(255,255,255,0.22))`,
+                    }}
+                  >
+                    <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {/* ELEMENT B (CENTRE): Square Full-Colour Album Cover overlapping banner + Vinyl + Tonearm */}
+            {/* Peeking Vinyl Record Disc with Yellow Centre Label */}
+            <button
+              type="button"
+              aria-label={playing ? "Pause vinyl spin" : "Spin vinyl record"}
+              onClick={() => setPlaying((p) => !p)}
+              className="rw-disc-wrap absolute z-[3] rounded-full"
+              style={{
+                left: coverLeft + Math.round((coverSize - vinylSize) / 2),
+                top: coverTop + Math.round((coverSize - vinylSize) / 2),
+                width: vinylSize,
+                height: vinylSize,
+                transform: `translateX(${vinylShift}px)`,
+              }}
+            >
+              <span
+                className="rw-disc"
+                style={{ animationPlayState: playing ? "running" : "paused" }}
+              >
+                <span className="rw-label" style={{ background: activeColor }} />
+              </span>
+            </button>
+
+            {/* Exiting album cover */}
+            {exitingPerson && (
+              <div
+                key={`album-out-${exitingIdx}`}
+                aria-hidden="true"
+                className="rw-album-cover rw-album-out pointer-events-none absolute z-[4] overflow-hidden"
+                style={{
+                  left: coverLeft,
+                  top: coverTop,
+                  width: coverSize,
+                  height: coverSize,
+                  border: "1px solid rgba(255,255,255,0.18)",
+                  boxShadow: "0 18px 34px -16px rgba(0,0,0,0.72)",
+                }}
+              >
+                <img
+                  src={exitingPerson.photo}
+                  alt=""
+                  draggable={false}
+                  className="h-full w-full object-cover object-[50%_18%]"
+                />
+              </div>
+            )}
+
+            {/* Active Square Full-Colour Album Cover sliding from the right */}
+            {activePerson && (
+              <button
+                key={`album-in-${activeIdx}`}
+                type="button"
+                aria-label={
+                  playing
+                    ? `Pause ${activePerson.name}'s record`
+                    : `Play ${activePerson.name}'s record`
+                }
+                onClick={() => setPlaying((p) => !p)}
+                className="rw-album-cover rw-album-in absolute z-[4] overflow-hidden"
+                style={{
+                  left: coverLeft,
+                  top: coverTop,
+                  width: coverSize,
+                  height: coverSize,
+                  border: "1px solid rgba(255,255,255,0.22)",
+                  boxShadow: "0 18px 34px -16px rgba(0,0,0,0.74)",
+                }}
+              >
+                <img
+                  src={activePerson.photo}
+                  alt={activePerson.name}
+                  draggable={false}
+                  className="h-full w-full object-cover object-[50%_18%]"
+                />
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Vinyl, tonearm and sleeve */}
-        {out !== null && person && (
-          <>
-            <button aria-label={playing ? "Stop the record" : "Spin the record"} onClick={() => setPlaying((p) => !p)} className="rw-disc-wrap absolute rounded-full"
-              style={{ left: sleeveLeft + 12, top: sleeveTop + 12, width: DISC, height: DISC, opacity: open ? 1 : 0, transform: `translateX(${open ? 128 : 0}px)`, pointerEvents: open ? "auto" : "none" }}>
-              <span className="rw-disc" style={{ animationPlayState: playing ? "running" : "paused" }}>
-                <span className="rw-label" style={{ background: spineColor(out) }} />
-              </span>
-            </button>
-            <div className="rw-arm absolute" style={{ left: sleeveLeft + 402, top: sleeveTop + 18, opacity: open ? 1 : 0, transform: `rotate(${playing ? 27 : -8}deg)` }}><i /><b /><em /></div>
-            <button key={out} ref={sleeveRef} aria-label="Put the record back" onClick={putBack} className="rw-sleeve absolute origin-top-left overflow-hidden rounded-[3px]"
-              style={{ left: sleeveLeft, top: sleeveTop, width: SLEEVE, height: SLEEVE }}>
-              <img src={person.photo} alt={person.name} draggable={false} className="h-full w-full object-cover" />
-            </button>
-          </>
-        )}
-
-        {/* Shelf */}
-        <div className="rw-shadow absolute" style={{ left: rowX - 6, top: LEDGE.foot - 3, width: pitch * n + 12 }} />
+        {/* Bookshelf at bottom — existing design, colours & member ordering preserved */}
+        <div
+          className="rw-shadow absolute"
+          style={{ left: rowX - 6, top: LEDGE.foot - 3, width: pitch * n + 12 }}
+        />
         {people.map((p, i) => {
-          const c = spineColor(i), h = spineHeight(i), pulled = out === i;
-          const lift = pulled ? 34 : hover === i ? 12 : 0;
+          const c = spineColor(i),
+            h = spineHeight(i),
+            isSelected = activeIdx === i;
+          const lift = isSelected ? 34 : hover === i ? 12 : 0;
           return (
-            <button key={p.name} aria-label={`${p.name}, ${p.role}`} className="rw-spine absolute"
-              onClick={() => pull(i)} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
-              style={{ left: rowX + i * pitch, top: LEDGE.foot - h, width: sw, height: h, background: c, color: isDark(c) ? "var(--rw-cream)" : "var(--rw-ink)", transform: `translateY(${-lift}px) rotate(${spineTilt(i)}deg)`, filter: pulled ? "brightness(0.82)" : "none", zIndex: hover === i ? 3 : 1 }}>
-              <span className="rw-spine-text"><b>{p.name}</b><span>{p.role}</span></span>
+            <button
+              key={p.name}
+              type="button"
+              aria-label={`${p.name}, ${p.role}`}
+              aria-pressed={isSelected}
+              className="rw-spine absolute"
+              onClick={() => selectMember(i)}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(null)}
+              style={{
+                left: rowX + i * pitch,
+                top: LEDGE.foot - h,
+                width: sw,
+                height: h,
+                background: c,
+                color: isDark(c) ? "var(--rw-cream)" : "var(--rw-ink)",
+                transform: `translateY(${-lift}px) rotate(${spineTilt(i)}deg)`,
+                outline: isSelected ? "1.5px solid rgba(255,255,255,0.75)" : undefined,
+                zIndex: isSelected ? 4 : hover === i ? 3 : 1,
+              }}
+            >
+              <span className="rw-spine-text">
+                <b>{p.name}</b>
+                <span>{p.role}</span>
+              </span>
               <span className="rw-ring" />
-              {hover === i && !pulled && <span className="rw-tip"><b>{p.name}</b> <span>{p.role}</span></span>}
+              {hover === i && !isSelected && (
+                <span className="rw-tip">
+                  <b>{p.name}</b> <span>{p.role}</span>
+                </span>
+              )}
             </button>
           );
         })}

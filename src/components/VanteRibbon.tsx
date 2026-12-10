@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { SigAmbientVideo } from "./SigAmbientVideo";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 
@@ -14,8 +15,9 @@ type GridRect={x:number;y:number;w:number;h:number;vw:number;vh:number;c:number;
 
 export function VanteRibbon({ onNavigate }: { onNavigate: (page: typeof SIG_GROUPS[number]["id"]) => void }){
  const track=useRef<HTMLDivElement>(null),stage=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),ready=useRef(false);
+ const ambientVideo=useRef<HTMLVideoElement>(null);
  const onNavigateRef=useRef(onNavigate);onNavigateRef.current=onNavigate;
- const line1=useRef<HTMLDivElement>(null),line2=useRef<HTMLDivElement>(null),cap=useRef<HTMLDivElement>(null),hint=useRef<HTMLDivElement>(null),pager=useRef<HTMLDivElement>(null),glow=useRef<HTMLDivElement>(null),cross=useRef<HTMLDivElement>(null),rule=useRef<HTMLDivElement>(null),labels=useRef<Array<HTMLButtonElement|null>>([]);
+ const line1=useRef<HTMLDivElement>(null),line2=useRef<HTMLDivElement>(null),cap=useRef<HTMLDivElement>(null),hint=useRef<HTMLDivElement>(null),pager=useRef<HTMLDivElement>(null),glow=useRef<HTMLDivElement>(null),cross=useRef<HTMLDivElement>(null),labels=useRef<Array<HTMLButtonElement|null>>([]);
  useEffect(()=>{
   const root=track.current,view=stage.current,gl=canvas.current;if(!root||!view||!gl)return;
   let dead=false,raf=0,target=.1,p=.1,renderer:THREE.WebGLRenderer|undefined;
@@ -42,12 +44,16 @@ export function VanteRibbon({ onNavigate }: { onNavigate: (page: typeof SIG_GROU
   const land=(c:typeof cards[number],q:number)=>{const g=grid(c.i),pos=c.geo.attributes.position,dx=(g.c-(cols-1)/2)*1.2,dy=g.r<rows/2?1:-1,ox=dx*g.vw*.62*(1-q),oy=dy*g.vh*(g.c===1?.95:.34)*(1-q),tilt=(1-q)*.22*(g.c-1||.5)*dy,cs=Math.cos(tilt),sn=Math.sin(tilt);for(let y=0;y<=NY;y++)for(let x=0;x<=NX;x++){const k=y*(NX+1)+x,xx=(x/NX-.5)*g.w,yy=(.5-y/NY)*g.h;pos.setXYZ(k,g.x+ox+xx*cs-yy*sn,g.y+oy+xx*sn+yy*cs,-GZ-(1-q)*.6*Math.sin(x/NX*Math.PI));}pos.needsUpdate=true;c.rect=g;};
   const render=()=>{
    ready.current=p>=.72;
+   const background=ambientVideo.current;
+   if(background&&Number.isFinite(background.duration)&&background.duration>0){
+    const progress=clamp((p-.1)/.9),targetTime=progress*Math.max(0,background.duration-.04);
+    if(Math.abs(background.currentTime-targetTime)>.06)background.currentTime=targetTime;
+   }
    const rise=1-out(span(p,0,.12)),run=mix(-50,76,span(p,0,.58));
    if(line1.current)line1.current.style.transform=`translate3d(${run}vw,${rise*34}vh,0)`;
    if(line2.current)line2.current.style.transform=`translate3d(${-run}vw,${rise*34}vh,0)`;
    if(cap.current){cap.current.style.opacity=String(1-span(p,.52,.57));cap.current.style.transform=`translate(-50%,calc(-50% + ${rise*34}vh))`;}
    const intro=1-span(p,0,.05);[hint.current,pager.current,cross.current,glow.current].forEach(el=>{if(el)el.style.opacity=String(intro);});
-   if(rule.current)rule.current.style.transform=`scaleX(${ease(span(p,.72,.86))})`;
    const pr=span(p,.14,.63),head=mix(0,pathLength+cards.length*STEP,pr);
    for(const c of cards){const s=head-c.i*STEP,end=pathLength-CW;if(s<end){c.mesh.visible=s>CW;c.rect=null;if(c.mesh.visible)ribbon(c,head);}else if(c.i<cols*rows){const st=mix(.14,.63,(end+c.i*STEP)/(pathLength+cards.length*STEP)),q=out(span(p,st,st+.13));c.mesh.visible=q>.001;if(c.mesh.visible)land(c,q);}else{c.mesh.visible=false;c.rect=null;}}
    camera.updateMatrixWorld();cards.forEach(c=>{const el=labels.current[c.i],g=c.rect;if(!el)return;el.setAttribute("aria-disabled",String(!ready.current));el.tabIndex=ready.current?0:-1;el.style.pointerEvents=ready.current&&g?"auto":"none";if(g&&p>.60){const a=new THREE.Vector3(g.x-g.w/2,g.y+g.h/2,-GZ).project(camera),b=new THREE.Vector3(g.x+g.w/2,g.y-g.h/2,-GZ).project(camera);const left=(a.x*.5+.5)*W,top=(-a.y*.5+.5)*H,right=(b.x*.5+.5)*W,bottom=(-b.y*.5+.5)*H;el.style.left=`${left}px`;el.style.top=`${top}px`;el.style.width=`${right-left}px`;el.style.height=`${bottom-top}px`;el.style.opacity=String(ease(span(p,.60,.68)));}else{el.style.opacity="0";}});
@@ -115,8 +121,9 @@ export function VanteRibbon({ onNavigate }: { onNavigate: (page: typeof SIG_GROU
   return()=>{dead=true;cancelAnimationFrame(raf);view.removeEventListener("click",clickCard);view.removeEventListener("pointerdown",playAll);scroller?.removeEventListener("scroll",read);window.removeEventListener("resize",resize);cards.forEach(c=>{c.video.pause();c.video.removeAttribute("src");c.video.load();c.geo.dispose();c.mat.dispose();c.texture.dispose();});renderer?.dispose();};
  },[]);
  return <div className="vante-track" ref={track}><main className="vante-stage" ref={stage}>
+  <SigAmbientVideo scrollControlled videoRef={ambientVideo} />
   <h1 className="vante-heading" aria-label="Our SIGs"><div className="vante-hl" ref={line1}><span>OUR</span></div><div className="vante-hl" ref={line2}><span>SIGS</span></div></h1>
-  <div className="vante-cap" ref={cap}>Exploring ideas through daily design practice.</div><div className="vante-glow" ref={glow}/><div className="vante-cross" ref={cross}><i>+</i></div><div className="vante-rule" ref={rule}/><canvas className="vante-canvas" ref={canvas}/>
+  <div className="vante-cap" ref={cap}>Exploring ideas through daily design practice.</div><div className="vante-glow" ref={glow}/><div className="vante-cross" ref={cross}><i>+</i></div><canvas className="vante-canvas" ref={canvas}/>
   <div className="vante-hint" ref={hint}>EXPLORE OUR SIGs &nbsp;→</div>
   <div className="vante-card-labels" aria-label="SIG navigation">{WORK.map((sig,i)=><button type="button" className="vante-card-label" key={sig.title} ref={el=>{labels.current[i]=el;}} aria-label={`Open ${sig.title} page`} aria-disabled={!ready.current} tabIndex={ready.current?0:-1} onClick={()=>{if(ready.current)onNavigateRef.current(sig.id);}} onKeyDown={e=>{if(ready.current&&(e.key==="Enter"||e.key===" ")){e.preventDefault();onNavigateRef.current(sig.id);}}}>{/* Keep the card clickable without a visible title overlay. */}</button>)}</div>
  </main></div>;
