@@ -30,16 +30,9 @@ export function sortFacultyByHierarchy(members: FacultyMember[]): FacultyMember[
 
 /**
  * Existing ACM Amritapuri faculty records ordered by professional role hierarchy:
- * Chairperson -> Faculty Sponsor -> Executive Committee Members.
+ * Faculty Sponsor -> Executive Committee Members.
  */
 export const FACULTY_DATA: FacultyMember[] = sortFacultyByHierarchy([
-  {
-    id: "jyothisha-nair",
-    name: "Dr. Jyothisha Nair",
-    designation: "Chairperson",
-    department: "ACM Amritapuri",
-    photo: "/team/jyothishanair.webp",
-  },
   {
     id: "p-k-binu",
     name: "Mr. P.K Binu",
@@ -81,12 +74,5 @@ export const FACULTY_DATA: FacultyMember[] = sortFacultyByHierarchy([
     designation: "Executive Committee Member",
     department: "ACM Amritapuri",
     photo: "/team/shalu_sir.webp",
-  },
-  {
-    id: "priya-m",
-    name: "Priya M",
-    designation: "Executive Committee Member",
-    department: "ACM Amritapuri",
-    photo: "/team/priyamam.webp",
   },
 ]);

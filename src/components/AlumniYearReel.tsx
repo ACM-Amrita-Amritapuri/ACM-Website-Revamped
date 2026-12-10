@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CosmicAtmosphereBackground } from "@/components/CosmicAtmosphereBackground";
 
 export type AlumniYearCardData = {
   year: string;
   count: number;
   photos: string[];
+  photoPositions?: Array<string | undefined>;
+  photoScales?: Array<number | undefined>;
   eraLabel?: string;
 };
 
@@ -75,6 +78,7 @@ export function AlumniYearReel({
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const collageRefs = useRef<(HTMLDivElement | null)[]>([]);
   const rafRef = useRef<number>(0);
+  const cosmicProgressRef = useRef<number>(0.18);
 
   const scrollOffsetRef = useRef<number>(0);
   const speedRef = useRef<number>(BASE_SPEED_PX_PER_SEC);
@@ -277,6 +281,7 @@ export function AlumniYearReel({
     rowOffset: number,
     isPrimary: boolean,
     year: string,
+    cohort: AlumniYearCardData,
   ) => (
     <div
       className="grid flex-1 gap-1.5"
@@ -284,11 +289,13 @@ export function AlumniYearReel({
     >
       {rowPhotos.map((src, idx) => {
         const tilt = TILE_TILTS[(rowOffset + idx) % TILE_TILTS.length] ?? 0;
+        const photoIndex = rowOffset + idx;
+        const photoScale = cohort.photoScales?.[photoIndex];
         return (
           <div
             key={`${year}-tile-${rowOffset + idx}`}
             style={{ transform: `rotate(${tilt}deg)` }}
-            className="relative h-full w-full overflow-hidden rounded-[6px] border border-white/30 bg-zinc-900 shadow-[0_3px_10px_rgba(0,0,0,0.45)]"
+            className="relative h-full w-full overflow-hidden rounded-[6px] border border-white/95 bg-slate-100 shadow-[0_3px_10px_rgba(15,23,42,0.18)]"
           >
             <img
               src={src}
@@ -296,7 +303,11 @@ export function AlumniYearReel({
               loading={isPrimary ? "eager" : "lazy"}
               decoding="async"
               draggable={false}
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover"
+              style={{
+                objectPosition: cohort.photoPositions?.[photoIndex] ?? "50% 20%",
+                transform: photoScale ? `scale(${photoScale})` : undefined,
+              }}
             />
           </div>
         );
@@ -308,42 +319,42 @@ export function AlumniYearReel({
     const [topRow, bottomRow] = splitMosaicRows(cohort.photos);
 
     return (
-      <div className="relative h-full w-full overflow-hidden rounded-[11px] bg-zinc-900">
+      <div className="relative h-full w-full overflow-hidden rounded-[11px] bg-slate-100">
         {/* Multi-member cohort print collage */}
         <div
           ref={(el) => {
             collageRefs.current[slotIdx] = el;
           }}
           style={{ willChange: "transform" }}
-          className="absolute inset-0 flex flex-col gap-1.5 p-2 brightness-[0.94] contrast-[1.03] transition-[filter] duration-300 group-hover:brightness-105 group-hover:saturate-110"
+          className="absolute inset-0 flex flex-col gap-1.5 p-2 brightness-100 contrast-[1.03] transition-[filter] duration-300 group-hover:brightness-105 group-hover:saturate-110"
         >
-          {renderMosaicRow(topRow, 0, isPrimary, cohort.year)}
+          {renderMosaicRow(topRow, 0, isPrimary, cohort.year, cohort)}
           {bottomRow.length > 0 &&
-            renderMosaicRow(bottomRow, topRow.length, isPrimary, cohort.year)}
+            renderMosaicRow(bottomRow, topRow.length, isPrimary, cohort.year, cohort)}
         </div>
 
-        {/* Protective lower scrim so year label stays crisp without obscuring the group mosaic */}
+        {/* Focused lower scrim so year label stays crisp without darkening upper portraits */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/28 to-transparent transition-opacity duration-300 group-hover:opacity-80"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/82 via-slate-950/24 to-transparent transition-opacity duration-300 group-hover:opacity-90"
         />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 85% 60% at 14% 100%, rgba(0, 0, 0, 0.72) 0%, transparent 72%)",
+              "radial-gradient(ellipse 75% 50% at 14% 100%, rgba(2, 6, 23, 0.78) 0%, transparent 68%)",
           }}
         />
 
         <div className="relative z-10 flex h-full w-full flex-col justify-end p-4 sm:p-5">
           <div>
-            <div className="text-3xl font-bold tracking-tight text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)] sm:text-4xl lg:text-[40px]">
+            <div className="acm-subheading text-[40px] leading-none tracking-normal text-white drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)] sm:text-[46px] lg:text-[50px]">
               {cohort.year}
             </div>
-            <div className="mt-1.5 flex items-center gap-2.5">
+            <div className="mt-2 flex items-center gap-2.5">
               <span className="h-[2px] w-7 rounded-full bg-primary transition-all duration-300 group-hover:w-12" />
-              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-white/90 transition-colors duration-300 group-hover:text-sky-300">
+              <span className="font-sans text-xs font-semibold tracking-[0.16em] uppercase text-white/95 transition-colors duration-300 group-hover:text-sky-300 sm:text-sm">
                 Explore cohort
               </span>
             </div>
@@ -356,31 +367,28 @@ export function AlumniYearReel({
   return (
     <section
       aria-label="ACM Alumni Cohorts"
-      className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-background via-background to-secondary/50 text-foreground select-none"
+      className="acm-alumni-cosmic-stage abril-fatface-regular acm-alumni-typography relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-background via-background to-secondary/50 text-foreground select-none"
     >
-      {/* Subtle ACM website ambient accent glow matching Home & Gallery light/dark tokens */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-8 h-[420px] w-[620px] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
-        <div className="absolute left-1/2 top-1/2 h-[340px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/8 blur-3xl" />
-      </div>
+      {/* Cosmic obsidian-navy & starfield atmosphere matching the Home showcase */}
+      <CosmicAtmosphereBackground progressRef={cosmicProgressRef} reducedMotion={reducedMotion} />
 
       {/* Compact editorial header matching ACM site typography */}
-      <header className="relative z-20 mx-auto w-full max-w-5xl px-6 pt-30 pb-2 text-center sm:pt-16 sm:pb-3">
-        <h1 className="text-gradient mt-2 pb-1 text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[52px]">
+      <header className="relative z-20 mx-auto w-full max-w-5xl px-6 pt-10 pb-2 text-center sm:pt-12 sm:pb-3">
+        <h1 className="text-gradient mt-2 pb-1 text-[40px] leading-[1.08] tracking-normal sm:text-[58px] lg:text-[62px]">
           Once ACM. Always ACM.
         </h1>
-        <p className="mx-auto mt-2.5 max-w-xl text-sm text-muted-foreground sm:text-base">
+        <p className="mx-auto mt-3 max-w-2xl text-base leading-[1.6] text-muted-foreground sm:text-lg">
           The builders and leaders who shaped each chapter era and carried that energy into what
           came next.
         </p>
       </header>
 
       {/* Short alumni community introduction between header and years reel */}
-      <div className="relative z-20 mx-auto w-full max-w-2xl px-6 pt-1 pb-2 text-center sm:pt-2 sm:pb-3">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-primary sm:text-sm">
+      <div className="relative z-20 mx-auto w-full max-w-3xl px-6 pt-1 pb-2 text-center sm:pt-2 sm:pb-3">
+        <h2 className="text-[22px] leading-[1.25] tracking-[0.04em] text-primary sm:text-[26px]">
           A Living Legacy of Builders &amp; Mentors
         </h2>
-        <p className="mx-auto mt-1.5 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-[1.65] text-muted-foreground sm:text-base">
           Across research labs and engineering teams, our alumni carry forward the curiosity forged
           within the chapter. Their experience, mentorship, and enduring bond continue to guide and
           inspire every new generation of ACM members.
@@ -391,7 +399,7 @@ export function AlumniYearReel({
       <div className="relative z-10 flex w-full flex-1 items-center justify-center py-2 sm:py-4">
         <div
           ref={stageRef}
-          className="relative flex min-h-[250px] w-full flex-1 items-center justify-center overflow-hidden border-y border-border/60"
+          className="relative flex min-h-[250px] w-full flex-1 items-center justify-center overflow-hidden border-y border-border/35"
           style={{
             perspective: "1450px",
             perspectiveOrigin: "50% 50%",
@@ -400,11 +408,11 @@ export function AlumniYearReel({
           {/* Soft theme-matched edge vignettes */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-40 w-8 bg-gradient-to-r from-background via-background/75 to-transparent sm:w-20"
+            className="acm-alumni-reel-edge-left pointer-events-none absolute inset-y-0 left-0 z-40 w-8 sm:w-20"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-40 w-8 bg-gradient-to-l from-background via-background/75 to-transparent sm:w-20"
+            className="acm-alumni-reel-edge-right pointer-events-none absolute inset-y-0 right-0 z-40 w-8 sm:w-20"
           />
 
           <div

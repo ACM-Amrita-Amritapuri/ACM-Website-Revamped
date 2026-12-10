@@ -7,7 +7,8 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { CosmicAtmosphereBackground } from "@/components/CosmicAtmosphereBackground";
 import { FACULTY_DATA, sortFacultyByHierarchy, type FacultyMember } from "@/data/faculty";
 
 const AUTO_INTERVAL_MS = 1050;
@@ -105,20 +106,20 @@ function FacultyProfileFrame({
 
         {/* Prominent Faculty Details (5 cols on desktop/tablet) */}
         <div
-          className={`fac-profile-reveal flex flex-col justify-center space-y-5 ${
+          className={`fac-profile-reveal flex min-w-0 flex-col justify-center space-y-5 ${
             isImageLeft
               ? "md:col-span-5 md:col-start-8 md:row-start-1"
               : "md:col-span-5 md:col-start-1 md:row-start-1"
           }`}
         >
           <div className="space-y-3">
-            <h3 className="text-3xl font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h3 className="break-words text-[40px] leading-[1.06] tracking-normal text-foreground sm:text-[58px] lg:text-[70px]">
               {member.name}
             </h3>
-            <p className="text-xl font-semibold text-primary sm:text-2xl lg:text-3xl">
+            <p className="acm-subheading text-[26px] leading-[1.2] text-primary sm:text-[30px] lg:text-[34px]">
               {member.designation}
             </p>
-            <p className="text-base font-medium text-muted-foreground sm:text-lg">
+            <p className="text-base font-medium leading-[1.6] text-muted-foreground sm:text-lg">
               {member.department} · Executive Committee
             </p>
           </div>
@@ -127,9 +128,9 @@ function FacultyProfileFrame({
             <button
               type="button"
               onClick={() => onFeatureInQueue(index)}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary hover:bg-card hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-card hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <ArrowUp className="h-4 w-4" />
+              <ArrowUp className="h-4 w-4 shrink-0" />
               <span>Feature in 3D Queue</span>
             </button>
           </div>
@@ -152,7 +153,7 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
   const [stageSize, setStageSize] = useState({ w: 1200, h: 390 });
   const [activeIndex, setActiveIndex] = useState(0);
-  const [autoPlay, setAutoPlay] = useState(() => !prefersReducedMotion());
+  const autoPlay = true;
   const [inView, setInView] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
 
@@ -163,6 +164,7 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
   const renderedPosRef = useRef(0);
   const activeIndexRef = useRef(0);
   const lastScrollTsRef = useRef(0);
+  const cosmicProgressRef = useRef(0.14);
   const stageSizeRef = useRef(stageSize);
   stageSizeRef.current = stageSize;
 
@@ -175,6 +177,43 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
   } | null>(null);
 
   const reducedMotionRef = useRef(prefersReducedMotion());
+  const [reducedMotion, setReducedMotion] = useState(() => prefersReducedMotion());
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      reducedMotionRef.current = mq.matches;
+      setReducedMotion(mq.matches);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Track overall page scroll smoothly for subtle cosmic starfield parallax across queue + profiles
+  useEffect(() => {
+    const rootEl = rootRef.current;
+    if (!rootEl) return;
+    const scroller = rootEl.closest(".overflow-y-auto") as HTMLElement | null;
+
+    const syncPageScroll = () => {
+      const rootRect = rootEl.getBoundingClientRect();
+      const vpTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const vpH = scroller ? scroller.clientHeight : window.innerHeight || 800;
+      const travel = Math.max(1, rootEl.offsetHeight - vpH);
+      cosmicProgressRef.current = clamp((vpTop - rootRect.top) / travel, 0, 1);
+    };
+
+    syncPageScroll();
+    const target: HTMLElement | Window = scroller ?? window;
+    target.addEventListener("scroll", syncPageScroll, { passive: true });
+    window.addEventListener("resize", syncPageScroll, { passive: true });
+    return () => {
+      target.removeEventListener("scroll", syncPageScroll);
+      window.removeEventListener("resize", syncPageScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const stageEl = stageRef.current;
@@ -489,19 +528,35 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
   if (count === 0 || !featuredMember) {
     return (
-      <section className="mx-auto max-w-4xl px-6 py-24 text-center">
-        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-          Mentors who make it possible.
-        </h1>
-        <p className="mt-4 text-muted-foreground">
-          The executive committee guiding ACM Amritapuri.
-        </p>
+      <section className="fac-page abril-fatface-regular acm-faculty-typography relative mx-auto max-w-4xl overflow-hidden px-6 py-24 text-center">
+        <CosmicAtmosphereBackground progressRef={cosmicProgressRef} reducedMotion={reducedMotion} />
+        <div className="relative z-10">
+          <h1 className="mt-3 text-[46px] leading-[1.08] tracking-normal sm:text-[58px]">
+            Mentors who make it possible.
+          </h1>
+          <p className="mt-4 text-base leading-[1.6] text-muted-foreground sm:text-lg">
+            The executive committee guiding ACM Amritapuri.
+          </p>
+        </div>
       </section>
     );
   }
 
   return (
-    <div ref={rootRef} className="fac-page w-full overflow-x-clip">
+    <div
+      ref={rootRef}
+      className="fac-page abril-fatface-regular acm-faculty-typography relative w-full overflow-x-clip"
+    >
+      {/* Pinned cosmic obsidian-navy & gently drifting sprinkles backdrop across queue + profiles */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
+          <CosmicAtmosphereBackground
+            progressRef={cosmicProgressRef}
+            reducedMotion={reducedMotion}
+          />
+        </div>
+      </div>
+
       {/* ================================================================= */}
       {/* FULL-PAGE 3D PERSPECTIVE QUEUE SHOWCASE (~1s continuous cadence)  */}
       {/* ================================================================= */}
@@ -510,7 +565,7 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
         aria-label="Faculty 3D perspective showcase"
         onKeyDown={handleKeyDown}
         tabIndex={0}
-        className="fac-queue-runway relative w-full focus:outline-none"
+        className="fac-queue-runway relative z-10 w-full focus:outline-none"
       >
         <div
           data-fac-sticky
@@ -520,10 +575,10 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
           <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-gradient mt-0.5 text-2xl font-bold tracking-tight sm:text-4xl">
+              <h1 className="text-gradient mt-0.5 text-[34px] leading-[1.08] tracking-normal sm:text-[46px]">
                 Mentors who make it possible.
               </h1>
-              <p className="mt-0.5 text-xs text-muted-foreground sm:text-base">
+              <p className="mt-1.5 text-sm leading-[1.55] text-muted-foreground sm:text-base">
                 The executive committee guiding ACM Amritapuri.
               </p>
             </div>
@@ -589,13 +644,13 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-3 text-center sm:gap-4">
             <div key={featuredMember.id} aria-live="polite" className="fac-detail-rise space-y-1">
-              <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+              <h2 className="text-[34px] leading-[1.08] tracking-normal text-foreground sm:text-[58px] lg:text-[70px]">
                 {featuredMember.name}
               </h2>
-              <p className="text-base font-semibold text-primary sm:text-2xl">
+              <p className="acm-subheading text-[22px] leading-[1.2] text-primary sm:text-[28px]">
                 {featuredMember.designation}
               </p>
-              <p className="text-xs font-medium text-muted-foreground sm:text-base">
+              <p className="text-sm font-medium leading-[1.5] text-muted-foreground sm:text-base">
                 {featuredMember.department}
               </p>
             </div>
@@ -644,31 +699,11 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
               <button
                 type="button"
-                onClick={() => setAutoPlay((v) => !v)}
-                aria-pressed={autoPlay}
-                aria-label={autoPlay ? "Pause queue" : "Play queue"}
-                className="ml-0.5 inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 text-xs font-medium text-foreground shadow-soft backdrop-blur transition-colors hover:border-primary hover:bg-secondary sm:ml-1 sm:h-10 sm:px-3.5"
-              >
-                {autoPlay ? (
-                  <>
-                    <Pause className="h-3.5 w-3.5 text-primary" />
-                    <span>Pause</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="h-3.5 w-3.5 text-primary" />
-                    <span>Play</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
                 onClick={() => scrollToEl(detailsRef.current)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-secondary/90 px-3.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:text-primary sm:h-10"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-secondary/90 px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:text-primary sm:h-11 sm:px-5"
               >
                 <span>Faculty Profiles</span>
-                <ArrowDown className="h-3.5 w-3.5" />
+                <ArrowDown className="h-4 w-4 shrink-0" />
               </button>
             </div>
           </div>
@@ -678,7 +713,11 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
       {/* ================================================================= */}
       {/* FULL-SCREEN ALTERNATING FACULTY PROFILES (Ordered by Role)        */}
       {/* ================================================================= */}
-      <section ref={detailsRef} aria-label="Detailed faculty profiles" className="w-full">
+      <section
+        ref={detailsRef}
+        aria-label="Detailed faculty profiles"
+        className="relative z-10 w-full"
+      >
         {orderedFaculty.map((member, index) => (
           <FacultyProfileFrame
             key={member.id}

@@ -419,9 +419,9 @@ function AppShellView({
   const [minimized, setMinimized] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return false;
+    if (typeof window === "undefined") return true;
     const saved = window.localStorage.getItem("acm-theme");
-    return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return saved ? saved === "dark" : true;
   });
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -441,6 +441,15 @@ function AppShellView({
   const [introStage, setIntroStage] = useState<IntroStage>(() =>
     activePage === "home" && !hasCompletedIntroInPageLifecycle ? "search" : "done",
   );
+  const [startParticleMorph, setStartParticleMorph] = useState(false);
+  const [carriedLogoSnapshot, setCarriedLogoSnapshot] = useState<HTMLCanvasElement | null>(null);
+
+  // Preload homepage Abril Fatface display font during intro so animations begin without font shifts
+  useEffect(() => {
+    if (typeof document === "undefined" || !("fonts" in document)) return;
+    void document.fonts.load('400 48px "Abril Fatface"');
+    void document.fonts.load('400 16px "Abril Fatface"');
+  }, []);
 
   // If the user enters directly on a non-home route, mark intro handled so tab navigation to Home won't hijack them.
   useEffect(() => {
@@ -454,8 +463,13 @@ function AppShellView({
     setIntroStage("logo");
   }, []);
 
+  const handleLogoCapture = useCallback((snapshot: HTMLCanvasElement) => {
+    setCarriedLogoSnapshot(snapshot);
+  }, []);
+
   const handleLogoComplete = useCallback(() => {
     hasCompletedIntroInPageLifecycle = true;
+    setStartParticleMorph(true);
     setIntroStage("done");
   }, []);
 
@@ -476,7 +490,9 @@ function AppShellView({
   return (
     <main className="min-h-screen w-full p-0">
       {introStage === "search" && <SearchAnimation onComplete={handleSearchComplete} />}
-      {introStage === "logo" && <AcmIntroLoader onComplete={handleLogoComplete} />}
+      {introStage === "logo" && (
+        <AcmIntroLoader onComplete={handleLogoComplete} onLogoCapture={handleLogoCapture} />
+      )}
       {minimized && (
         <button
           type="button"
@@ -633,7 +649,13 @@ function AppShellView({
           key={`${current.id}-${activePage}-${controller.reloadKey}`}
           className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
         >
-          <Page page={activePage} L={L} open={controller.openPage} />
+          <Page
+            page={activePage}
+            L={L}
+            open={controller.openPage}
+            startParticleMorph={startParticleMorph}
+            carriedLogoSnapshot={carriedLogoSnapshot}
+          />
         </div>
       </div>
     </main>
@@ -658,11 +680,6 @@ const STATS = [
   ["100+", "Projects shipped"],
   ["26", "Events hosted"],
   ["08", "Research papers"],
-] as const;
-const HIGHLIGHTS = [
-  ["National stage", "Adversary CTF winners at c0c0n", "SIG Cyber · 2023"],
-  ["Competitive coding", "ICPC Asia-West regional finalists", "Team ACM Amritapuri"],
-  ["Innovation", "Two teams awarded at Smart India Hackathon", "Student Projects · 2022"],
 ] as const;
 const GOALS = [
   [
@@ -850,26 +867,43 @@ const ALUMNI: Record<string, Person[]> = {
     P("Vasu", "Chair / Cyber Lead", "vasu"),
     P("Johan Rajesh", "Vice Chair / App & Web Head", "johan"),
     P("Abinav Manoj", "Vice Chair", "abhinav2"),
-    P("Ananthakrishnan S", "Webmaster / Treasurer", "ananthan"),
+    {
+      ...P("Ananthakrishnan S", "Webmaster / Treasurer", "ananthan"),
+      photoPosition: "50% 46%",
+      photoScale: 0.9,
+    },
     P("Keerthana", "Secretary", "keerthana"),
     P("Advyth", "AI Lead", "advyth1"),
     P("Vaishnav", "App Development Lead", "vasihnav2"),
     P("Ghanasyam", "Web Development Lead", "shyam"),
     P("Abhinav G Nair", "Glitch Lead", "abhinavglitch"),
     P("Aditi S", "Media Lead", "aditi"),
+    {
+      ...P("ACM Alumnus", "2025–26 Batch", "/team/alumni-2025-26.jpg"),
+      photoPosition: "50% 12%",
+      photoScale: 1.04,
+    },
   ],
   "2024-25": [
     P("Akhil Menon M", "Alumni Advisor", "akhil"),
-    P("Hari G Narayan", "Alumni Advisor", "hari-blow"),
+    {
+      ...P("Hari G Narayan", "Alumni Advisor", "hari-blow"),
+      photoPosition: "50% 48%",
+      photoScale: 0.9,
+    },
     P("Gowri P Shenoy", "Alumni Advisor", "gps-2"),
-    P("Ajan S", "Alumni Advisor", "ajan"),
+    { ...P("Ajan S", "Alumni Advisor", "ajan"), photoPosition: "50% 45%", photoScale: 0.92 },
     P("Lokesh Yarramallu", "Alumni Advisor", "lokesh"),
     P("Surya Kiran", "Alumni Advisor", "surya"),
     P("Navneeth N", "Alumni Advisor", "navneeth"),
   ],
   "2023-24": [
     P("Adithya S Nair", "Chair", "adithya"),
-    P("Akarsh S Nair", "Vice Chair", "akarsh2"),
+    {
+      ...P("Akarsh S Nair", "Vice Chair", "akarsh2"),
+      photoPosition: "50% 48%",
+      photoScale: 0.92,
+    },
     P("Aadithyan Raju", "Secretary", "aadithyanraju"),
     P("Dhruv R Krishnan", "SIG AI Lead", "dhruvrk"),
     P("A P Krishna", "SIG AI Co-Lead", "krishna"),
@@ -880,11 +914,23 @@ const ALUMNI: Record<string, Person[]> = {
     P("Ashwin Sabu", "Design Co-Lead", "ashwinsabu"),
   ],
   "2022-23": [
-    P("R Neeraja Anand", "AI Lead", "neeraja"),
-    P("Aby Stalin", "Creative Head", "aby"),
+    {
+      ...P("R Neeraja Anand", "AI Lead", "neeraja"),
+      photoPosition: "50% 52%",
+      photoScale: 0.88,
+    },
+    { ...P("Aby Stalin", "Creative Head", "aby"), photoPosition: "50% 48%", photoScale: 0.92 },
     P("Sudhin S", "Competitive Programming Lead", "sudhin"),
-    P("Akhil S Kumar", "Web Lead", "akhil-s-kumar"),
-    P("Vipin Venu", "Cybersecurity Lead", "vipin"),
+    {
+      ...P("Akhil S Kumar", "Web Lead", "akhil-s-kumar"),
+      photoPosition: "50% 50%",
+      photoScale: 0.88,
+    },
+    {
+      ...P("Vipin Venu", "Cybersecurity Lead", "vipin"),
+      photoPosition: "50% 48%",
+      photoScale: 0.9,
+    },
   ],
 };
 
@@ -892,23 +938,23 @@ function Page({
   page,
   L,
   open,
+  startParticleMorph = false,
+  carriedLogoSnapshot = null,
 }: {
   page: PageId;
   L: (p: { to: PageId; children: ReactNode }) => ReactNode;
   open: (p: PageId) => void;
+  startParticleMorph?: boolean;
+  carriedLogoSnapshot?: HTMLCanvasElement | null;
 }) {
   switch (page) {
     case "home":
       return (
         <HomeExperience
-          tunnelPhotos={[
-            ...CORE.map((p) => img(p.photo)),
-            ...FACULTY_DATA.map((f) => f.photo),
-            ...(ALUMNI["2025-26"] ?? []).map((p) => img(p.photo)),
-          ]}
+          startParticleMorph={startParticleMorph}
+          carriedLogoSnapshot={carriedLogoSnapshot}
           stats={STATS}
           goals={GOALS}
-          highlights={HIGHLIGHTS}
           onNavigate={open}
         />
       );
@@ -953,6 +999,8 @@ const ALUMNI_COHORTS: AlumniYearCardData[] = Object.keys(ALUMNI).map((y, idx) =>
     year: y,
     count: people.length,
     photos: people.map((p) => img(p.photo)),
+    photoPositions: people.map((p) => p.photoPosition),
+    photoScales: people.map((p) => p.photoScale),
     eraLabel: ALUMNI_ERA_LABELS[y] ?? `0${idx + 1}`,
   };
 });

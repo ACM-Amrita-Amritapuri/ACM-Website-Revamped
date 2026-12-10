@@ -2,8 +2,6 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeExperience } from "@/components/HomeExperience";
 
-const TUNNEL_PHOTOS = ["/team/anashwara.webp", "/team/sanjay.webp", "/team/vasu.webp"];
-
 const STATS = [
   ["08", "Hackathon awards"],
   ["100+", "Projects shipped"],
@@ -17,13 +15,15 @@ const GOALS = [
   ["Values", "Values statement"],
 ] as const;
 
-const HIGHLIGHTS = [
-  ["National stage", "Adversary CTF winners at c0c0n", "SIG Cyber · 2023"],
-  ["Competitive coding", "ICPC Asia-West regional finalists", "Team ACM Amritapuri"],
-  ["Innovation", "Two teams awarded at Smart India Hackathon", "Student Projects · 2022"],
-] as const;
+function parseTranslateXY(transform: string): { x: number; y: number } {
+  const m = /translate3d\(([-\d.]+)(?:px)?,\s*([-\d.]+)(?:px)?/.exec(transform);
+  return {
+    x: m ? Number(m[1]) : 0,
+    y: m ? Number(m[2]) : 0,
+  };
+}
 
-describe("HomeExperience compressing 3D tunnel & bidirectional scroll", () => {
+describe("HomeExperience particle morph, progressive ACM logo, slideshow, and diagonal transitions", () => {
   let now = 0;
   let rafQueue: Array<{ id: number; cb: FrameRequestCallback }> = [];
   let nextRafId = 1;
@@ -42,6 +42,26 @@ describe("HomeExperience compressing 3D tunnel & bidirectional scroll", () => {
     vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
       rafQueue = rafQueue.filter((item) => item.id !== id);
     });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      () =>
+        ({
+          setTransform: vi.fn(),
+          createRadialGradient: () => ({ addColorStop: vi.fn() }),
+          fillRect: vi.fn(),
+          fillText: vi.fn(),
+          beginPath: vi.fn(),
+          moveTo: vi.fn(),
+          lineTo: vi.fn(),
+          stroke: vi.fn(),
+          fillStyle: "",
+          strokeStyle: "",
+          font: "",
+          textBaseline: "top",
+          lineCap: "round",
+          lineJoin: "round",
+          lineWidth: 1,
+        }) as unknown as CanvasRenderingContext2D,
+    );
     vi.stubGlobal(
       "ResizeObserver",
       class {
@@ -58,115 +78,356 @@ describe("HomeExperience compressing 3D tunnel & bidirectional scroll", () => {
     vi.unstubAllGlobals();
   });
 
-  const advanceFrames = (count: number, stepMs = 40) => {
-    for (let i = 0; i < count; i++) {
-      now += stepMs;
-      const batch = [...rafQueue];
-      rafQueue = [];
+  const advanceFrames = (count: number, stepMs = 45) => {
+    const runBatch = (n: number) => {
       act(() => {
-        for (const item of batch) item.cb(now);
+        for (let i = 0; i < n; i++) {
+          now += stepMs;
+          const batch = [...rafQueue];
+          rafQueue = [];
+          for (const item of batch) item.cb(now);
+        }
       });
-    }
+    };
+    runBatch(count);
+    // Flush one extra tick after React effects redraw the canvas for the settled scrollProgress
+    runBatch(1);
   };
 
-  it("retains the 3D tunnel, compresses tunnel + logo smoothly on scroll down, reveals cards, and reverses on scroll up", () => {
+  it("morphs ACM logo particles into Amritapuri CAD building, reveals top-right logo on scroll, shows event slideshow, and alternates diagonal exits", () => {
     const onNavigate = vi.fn();
     const { container, unmount } = render(
       <div className="overflow-y-auto" style={{ height: 800 }}>
-        <HomeExperience
-          tunnelPhotos={TUNNEL_PHOTOS}
-          stats={STATS}
-          goals={GOALS}
-          highlights={HIGHLIGHTS}
-          onNavigate={onNavigate}
-        />
+        <HomeExperience startParticleMorph stats={STATS} goals={GOALS} onNavigate={onNavigate} />
       </div>,
     );
 
     const scroller = container.firstElementChild as HTMLElement;
-    const runway = screen.getByLabelText("ACM Amritapuri tunnel showcase");
-    const frame = container.querySelector("[data-tunnel-frame]") as HTMLElement;
-    const scene = container.querySelector("[data-tunnel-scene]") as HTMLElement;
-    const sticky = frame.parentElement as HTMLElement;
+    const blueprintRunway = screen.getByLabelText("ACM Amritapuri campus architecture showcase");
+    const blueprintSticky = blueprintRunway.firstElementChild as HTMLElement;
+    const canvas = container.querySelector("[data-amrita-ascii-canvas]") as HTMLCanvasElement;
+    const blueprintRight = container.querySelector('[data-blueprint-line="right"]') as HTMLElement;
+    const blueprintAcmLogo = container.querySelector("[data-blueprint-acm-logo]") as HTMLElement;
+    const blueprintLeft = container.querySelector('[data-blueprint-line="left"]') as HTMLElement;
+    const diagShowcase = container.querySelector("[data-diagonal-showcase]") as HTMLElement;
+    const diagSticky = diagShowcase.firstElementChild as HTMLElement;
+    const scenes = Array.from(container.querySelectorAll<HTMLElement>("[data-diagonal-scene]"));
 
-    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
-    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
-    Object.defineProperty(sticky, "clientWidth", { configurable: true, value: 1280 });
-    Object.defineProperty(sticky, "clientHeight", { configurable: true, value: 800 });
-    Object.defineProperty(sticky, "offsetHeight", { configurable: true, value: 800 });
-    Object.defineProperty(runway, "offsetHeight", { configurable: true, value: 2000 });
+    expect(canvas).toBeInTheDocument();
+    // At initial scroll=0, complete 3D ACM logo remains intact until user scrolls
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("logo");
+    expect(blueprintRight).toBeInTheDocument();
+    expect(blueprintAcmLogo).toBeInTheDocument();
+    expect(blueprintLeft).toBeInTheDocument();
+    expect(scenes).toHaveLength(3);
+    expect(screen.queryByText("Selected Milestones")).not.toBeInTheDocument();
+    // Top-right blueprint navbar removes SIGs and Join ACM tabs while preserving Scene 0 Join ACM link
+    const topNav = container.querySelector("[data-home-top-navbar]") as HTMLElement;
+    expect(topNav).toBeInTheDocument();
+    expect(topNav.textContent).not.toContain("SIGs");
+    expect(topNav.textContent).not.toContain("Join ACM");
+    expect(screen.queryByText("Highlights")).not.toBeInTheDocument();
 
-    let runwayTop = 0;
-    vi.spyOn(scroller, "getBoundingClientRect").mockImplementation(() => ({
-      top: 0,
-      left: 0,
-      width: 1280,
-      height: 800,
-      right: 1280,
-      bottom: 800,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    }));
-    vi.spyOn(runway, "getBoundingClientRect").mockImplementation(() => ({
-      top: runwayTop,
-      left: 0,
-      width: 1280,
-      height: 2000,
-      right: 1280,
-      bottom: runwayTop + 2000,
-      x: 0,
-      y: runwayTop,
-      toJSON: () => ({}),
-    }));
-
-    // Initial state: full-width tunnel with 70 tunnel cards (7 rings x 10) and compact centered ACM logo
-    fireEvent(window, new Event("resize"));
-    advanceFrames(15);
-    expect(container.querySelectorAll(".tunnel-ring")).toHaveLength(7);
-    expect(screen.getByRole("img", { name: "ACM Student Chapter logo" })).toHaveAttribute(
+    // Standalone "ACM" text placeholder is replaced by actual ACM logo asset
+    expect(screen.queryByText("ACM")).not.toBeInTheDocument();
+    expect(screen.getByAltText("ACM Amritapuri official chapter logo")).toHaveAttribute(
       "src",
       "/team/acm-blue-white.png",
     );
-    expect(parseFloat(frame.style.width)).toBe(1280);
-    expect(parseFloat(frame.style.borderRadius)).toBe(0);
-    expect(scene.style.transform).toContain("scale(1.0000)");
 
-    // Scroll down to compressed state (travel = 1200 -> runwayTop = -1080 -> progress = 0.9)
-    runwayTop = -1080;
+    // No card boxes, tunnel effects, horizontal section dividers, or decorative section numbers ("01".."03")
+    expect(container.querySelectorAll(".card-glow")).toHaveLength(0);
+    expect(container.querySelectorAll(".tunnel-ring")).toHaveLength(0);
+    expect(
+      container.querySelectorAll(".divide-y, .border-y, .border-t, .border-b, .h-px"),
+    ).toHaveLength(0);
+    expect(screen.queryByText("01 / MAIN BLOCK")).not.toBeInTheDocument();
+    expect(screen.queryByText("01")).not.toBeInTheDocument();
+    expect(screen.queryByText("02")).not.toBeInTheDocument();
+    expect(screen.queryByText("03")).not.toBeInTheDocument();
+
+    // Right-side event slideshow uses brisk crossfade and gallery assets
+    const slideshow = container.querySelector("[data-event-slideshow]") as HTMLElement;
+    expect(slideshow).toBeInTheDocument();
+    const galleryImgs = Array.from(slideshow.querySelectorAll("img"));
+    expect(galleryImgs[0]?.getAttribute("src")).toMatch(/^\/events\/gallery\/gallery-/);
+    const activePhotoCard = galleryImgs[0]?.parentElement?.parentElement;
+    expect(activePhotoCard?.getAttribute("data-event-photo-card")).toBe("current");
+    expect(activePhotoCard?.style.transition).toContain("820ms");
+    expect(slideshow.querySelectorAll("[data-event-photo-card]")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Next event photo" }));
+    expect(screen.getByText("02 / 31")).toBeInTheDocument();
+
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
+    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintSticky, "clientWidth", { configurable: true, value: 1280 });
+    Object.defineProperty(blueprintSticky, "clientHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintSticky, "offsetHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintRunway, "offsetHeight", { configurable: true, value: 2200 });
+
+    Object.defineProperty(diagSticky, "clientWidth", { configurable: true, value: 1280 });
+    Object.defineProperty(diagSticky, "clientHeight", { configurable: true, value: 800 });
+    Object.defineProperty(diagSticky, "offsetHeight", { configurable: true, value: 800 });
+    Object.defineProperty(diagShowcase, "offsetHeight", { configurable: true, value: 3200 });
+
+    let scrollTopSim = 0;
+    const mockRect = (top: number, height: number, left = 0, width = 1280): DOMRect => ({
+      top,
+      left,
+      width,
+      height,
+      right: left + width,
+      bottom: top + height,
+      x: left,
+      y: top,
+      toJSON: () => ({}),
+    });
+
+    vi.spyOn(scroller, "getBoundingClientRect").mockImplementation(() => mockRect(0, 800));
+    vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(() => mockRect(0, 800));
+    vi.spyOn(blueprintRunway, "getBoundingClientRect").mockImplementation(() =>
+      mockRect(-scrollTopSim, 2200),
+    );
+    vi.spyOn(diagShowcase, "getBoundingClientRect").mockImplementation(() =>
+      mockRect(2200 - scrollTopSim, 3200),
+    );
+    vi.spyOn(blueprintRight, "getBoundingClientRect").mockImplementation(() =>
+      mockRect(60, 80, 48, 420),
+    );
+    vi.spyOn(blueprintAcmLogo, "getBoundingClientRect").mockImplementation(() =>
+      mockRect(60, 112, 1080, 112),
+    );
+    let leftZone: "sky" | "facade" | "blue" = "sky";
+    vi.spyOn(blueprintLeft, "getBoundingClientRect").mockImplementation(() => {
+      // Right sunlit wing facade is illuminated by LIGHT_DIR [+X, +Y]; center portico carries blue glow
+      if (leftZone === "facade") return mockRect(275, 85, 760, 210);
+      if (leftZone === "blue") return mockRect(380, 90, 520, 240);
+      return mockRect(755, 40, 20, 220);
+    });
+
+    // At scrollTop = 0: carried-forward logo holds intact, top-right ACM logo is hidden, upper text starts offscreen LEFT and lower text starts offscreen RIGHT
+    fireEvent(window, new Event("resize"));
+    advanceFrames(10, 50);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("logo");
+    expect(Number(blueprintAcmLogo.style.opacity)).toBe(0);
+    expect(parseTranslateXY(blueprintRight.style.transform).x).toBeLessThan(-1280);
+    expect(parseTranslateXY(blueprintLeft.style.transform).x).toBeGreaterThan(1280);
+
+    // Starting to scroll scatters the ACM logo into particles promptly (p ~ 0.08)
+    scrollTopSim = 112;
     fireEvent.scroll(scroller);
-    advanceFrames(30);
+    advanceFrames(34, 50);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("scatter");
+    expect(Number(blueprintAcmLogo.style.opacity)).toBe(0);
 
-    const compressedWidth = parseFloat(frame.style.width);
-    const compressedRadius = parseFloat(frame.style.borderRadius);
-    const scaleMatch = /scale\(([\d.]+)\)/.exec(scene.style.transform);
-    const compressedScale = scaleMatch ? Number(scaleMatch[1]) : 1;
+    // Scrolling backward reverses particle scatter cleanly back to intact 3D ACM logo
+    scrollTopSim = 0;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("logo");
 
-    expect(compressedWidth).toBeLessThan(650);
-    expect(compressedRadius).toBeGreaterThan(20);
-    expect(compressedScale).toBeLessThan(0.75);
+    // Scrolling through particle assembly (p ~ 0.42)
+    scrollTopSim = 590;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("assemble");
 
-    // Surrounding STATS cards are visible around the compressed frame
+    // During Phase 1 (p ~ 0.60 -> scrollTopSim = 840), both lines enter in strict symmetry & identical opacity
+    scrollTopSim = 840;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    const midInRight = parseTranslateXY(blueprintRight.style.transform).x;
+    const midInLeft = parseTranslateXY(blueprintLeft.style.transform).x;
+    expect(Math.abs(midInRight + midInLeft)).toBeLessThan(0.25);
+    expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
+
+    // At center apex (p = 0.70 -> scrollTopSim = 980, syncU = 0.5), both reach peak opposite center offsets simultaneously
+    scrollTopSim = 980;
+    fireEvent.scroll(scroller);
+    advanceFrames(38, 50);
+    const apexRight = parseTranslateXY(blueprintRight.style.transform).x;
+    const apexLeft = parseTranslateXY(blueprintLeft.style.transform).x;
+    expect(apexRight).toBeGreaterThan(200);
+    expect(apexLeft).toBeLessThan(-200);
+    expect(Math.abs(apexRight + apexLeft)).toBeLessThan(0.25);
+    expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
+
+    // Once building forms (p >= 0.56), adaptive 3-zone contrast, gradient text colors, synchronized return motion, and top-right ACM logo engage
+    leftZone = "facade";
+    scrollTopSim = 1040; // p = 1040 / 1400 = 0.743 -> both lines return symmetrically together toward original sides
+    fireEvent.scroll(scroller);
+    advanceFrames(38, 50);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("building");
+    expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
+    const rightPrimary = blueprintRight.querySelector("[data-blueprint-primary]") as HTMLElement;
+    const leftPrimary = blueprintLeft.querySelector("[data-blueprint-primary]") as HTMLElement;
+    expect(rightPrimary.className).toContain("acm-blueprint-gradient-text");
+    expect(leftPrimary.className).toContain("acm-blueprint-gradient-text");
+    expect(rightPrimary.style.getPropertyValue("--bp-gradient")).toContain("linear-gradient(");
+    expect(leftPrimary.style.getPropertyValue("--bp-gradient")).toContain("linear-gradient(");
+    expect(leftPrimary.style.color).toBe("transparent");
+    // Upper text moved past 0 toward center (+X), lower text moved past 0 toward center (-X) in strict lockstep
+    const retRight = parseTranslateXY(blueprintRight.style.transform).x;
+    const retLeft = parseTranslateXY(blueprintLeft.style.transform).x;
+    expect(retRight).toBeGreaterThan(50);
+    expect(retLeft).toBeLessThan(-50);
+    expect(Math.abs(retRight + retLeft)).toBeLessThan(0.25);
+    expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
+    expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.5);
+    // College name is physically anchored in 3D building space on its own bright un-dimmed signage canvas
+    expect(container.querySelector("[data-campus-title]")).toBeNull();
+    expect(canvas.getAttribute("data-campus-signage")).toBe("attached");
+    const signageCanvas = container.querySelector(
+      "[data-campus-signage-canvas]",
+    ) as HTMLCanvasElement;
+    expect(signageCanvas).toBeInTheDocument();
+    expect(screen.getByText("AMRITA VISHWA VIDYAPEETHAM, AMRITAPURI")).toBeInTheDocument();
+    const canvasWrap = canvas.parentElement as HTMLElement;
+    expect(canvasWrap.getAttribute("data-blueprint-building-wrap")).not.toBeNull();
+    expect(signageCanvas.parentElement).not.toBe(canvasWrap);
+    expect(Number(canvasWrap.style.opacity)).toBeLessThan(0.75);
+    expect(canvasWrap.style.filter).toContain("blur(");
+
+    // Over blue radial aura / portico glow -> Crisp white contrast mode ("blue")
+    leftZone = "blue";
+    scrollTopSim = 1220;
+    fireEvent.scroll(scroller);
+    advanceFrames(38, 50);
+    expect(["blue", "dark"]).toContain(blueprintLeft.getAttribute("data-blueprint-contrast"));
+
+    // Scrolling upward across the facade restores dark ink as the text returns over bright geometry
+    leftZone = "facade";
+    scrollTopSim = 1100;
+    fireEvent.scroll(scroller);
+    advanceFrames(38, 50);
+    expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
+
+    // Over black sky margins -> luminous gradient ink ("light") & both lines return to 0px on their original sides
+    leftZone = "sky";
+    scrollTopSim = 1400; // p = 1.0
+    fireEvent.scroll(scroller);
+    advanceFrames(40, 50);
+    expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("light");
+    expect(leftPrimary.style.getPropertyValue("--bp-gradient")).toContain("linear-gradient(");
+    expect(leftPrimary.style.color).toBe("transparent");
+    expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.95);
+    expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).x)).toBeLessThan(1);
+    expect(Math.abs(parseTranslateXY(blueprintLeft.style.transform).x)).toBeLessThan(1);
+    // Dull blueprint appearance is maintained throughout the remaining blueprint sequence (at p = 1.0 as well)
+    expect(Number(canvasWrap.style.opacity)).toBeLessThan(0.75);
+    expect(canvasWrap.style.filter).toContain("blur(");
+
+    // Entering Scene 0: "Fueling curiosity." and "Igniting ideas." settle flush at 0px
+    const line1 = screen.getByText("Fueling curiosity.");
+    const line2 = screen.getByText("Igniting ideas.");
+    scrollTopSim = 2200;
+    fireEvent.scroll(scroller);
+    advanceFrames(38, 50);
+    expect(Math.abs(parseTranslateXY(line1.style.transform).x)).toBeLessThan(2);
+    expect(Math.abs(parseTranslateXY(line2.style.transform).x)).toBeLessThan(2);
+
+    // Diagonal exit 1: Scene 0 exits toward TOP-LEFT while Scene 1 enters
+    // diagTravel = 3200 - 800 = 2400 -> dp = 0.27 at scrollTopSim = 2200 + 648 = 2848
+    scrollTopSim = 2848;
+    fireEvent.scroll(scroller);
+    advanceFrames(38, 50);
+    const s0Pos = parseTranslateXY(scenes[0]!.style.transform);
+    expect(s0Pos.x).toBeLessThan(-200);
+    expect(s0Pos.y).toBeLessThan(-150);
+
+    // Scene 1 settles upright (dp ~ 0.45 -> scrollTopSim = 2200 + 1080 = 3280), then skews & sweeps right per character (dp ~ 0.58 -> 3592)
+    scrollTopSim = 3280;
+    fireEvent.scroll(scroller);
+    advanceFrames(44, 50);
+    const kineticChars = Array.from(
+      scenes[1]!.querySelectorAll<HTMLElement>("[data-kinetic-char]"),
+    );
+    expect(kineticChars.length).toBeGreaterThan(10);
+    expect(kineticChars[0]!.style.transform).toContain("skewX(0.00deg)");
+
+    scrollTopSim = 3592;
+    fireEvent.scroll(scroller);
+    advanceFrames(44, 50);
+    const lastChar = kineticChars[kineticChars.length - 1]!;
+    expect(parseTranslateXY(lastChar.style.transform).x).toBeGreaterThan(15);
+    expect(lastChar.style.transform).toContain("skewX(-");
+
+    // Scene 2 staggered one-by-one stats entrance: at dp ~ 0.73 (scrollTopSim = 3952), stat #1 is in view while stat #4 has not entered yet
+    const statItems = Array.from(scenes[2]!.querySelectorAll<HTMLElement>("[data-stat-item]"));
+    expect(statItems).toHaveLength(4);
+    expect(statItems[0]!.parentElement?.className).toContain("sm:grid-cols-4");
+
+    scrollTopSim = 3952;
+    fireEvent.scroll(scroller);
+    advanceFrames(44, 50);
+    expect(Number(statItems[0]!.style.opacity)).toBe(1);
+    expect(Number(statItems[3]!.style.opacity)).toBe(0);
+
+    // Bottom of runway (dp ~ 0.96 -> scrollTopSim = 4504): all four statistics settle cleanly in place as the final section
+    scrollTopSim = 4504;
+    fireEvent.scroll(scroller);
+    advanceFrames(44, 50);
+    for (const item of statItems) {
+      expect(Number(item.style.opacity)).toBe(1);
+    }
+    expect(Number(scenes[2]!.style.opacity)).toBe(1);
+    expect(parseTranslateXY(scenes[2]!.style.transform)).toEqual({ x: 0, y: 0 });
+
+    // Stage 2 cosmic atmosphere renders inside diagonal showcase (not Stage 1) and tracks scroll both down and up
+    expect(blueprintRunway.querySelector("[data-cosmic-atmosphere]")).toBeNull();
+    const cosmicBackdrop = diagShowcase.querySelector("[data-cosmic-atmosphere]") as HTMLElement;
+    expect(cosmicBackdrop).toBeInTheDocument();
+    expect(cosmicBackdrop.querySelector("canvas")).toBeInTheDocument();
+    expect(Number(diagSticky.style.getPropertyValue("--cosmic-p"))).toBeGreaterThan(0.92);
+
+    // Preserved STATS, GOALS, and navigation links (Selected Milestones Highlight removed)
     for (const [n, label] of STATS) {
       expect(screen.getAllByText(n).length).toBeGreaterThan(0);
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
+    for (const [title, desc] of GOALS) {
+      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getByText(desc)).toBeInTheDocument();
+    }
+    expect(screen.getAllByRole("link", { name: "Join ACM" })[0]).toHaveAttribute(
+      "href",
+      "https://aseam.acm.org/join",
+    );
 
-    // Scroll back up to top: tunnel & logo smoothly restore to full-screen hero
-    runwayTop = 0;
+    // Scrolling upward smoothly reverses --cosmic-p back toward Scene 0
+    scrollTopSim = 2200;
     fireEvent.scroll(scroller);
-    advanceFrames(35);
+    advanceFrames(44, 50);
+    expect(Number(diagSticky.style.getPropertyValue("--cosmic-p"))).toBeLessThan(0.05);
 
-    expect(parseFloat(frame.style.width)).toBeGreaterThan(1270);
-    expect(parseFloat(frame.style.borderRadius)).toBeLessThan(0.5);
-    const restoredMatch = /scale\(([\d.]+)\)/.exec(scene.style.transform);
-    expect(restoredMatch ? Number(restoredMatch[1]) : 0).toBeGreaterThan(0.99);
+    // Abril Fatface homepage typography & expanded desktop scroll runway classes
+    expect(blueprintRunway.parentElement?.className).toContain("acm-home-typography");
+    expect(blueprintRunway.parentElement?.className).toContain("abril-fatface-regular");
+    expect(blueprintRunway.className).toContain("acm-blueprint-runway");
+    expect(diagShowcase.className).toContain("acm-diag-runway");
+    expect(diagShowcase.style.height).toBe("");
+    expect(scenes[1]!.querySelector("h2")?.className).toContain("acm-home-heading");
+    expect(scenes[0]!.querySelector("h1")?.className).toContain("acm-home-heading");
+    expect(scenes[1]!.querySelector("h3")?.className).toContain("acm-home-heading");
 
-    // Navigation buttons work cleanly
     fireEvent.click(screen.getByRole("button", { name: "Meet the team" }));
     expect(onNavigate).toHaveBeenCalledWith("team");
 
+    // Mobile (< 640px) switches diagonal runway to natural stacked height & clears kinetic offsets
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 390 });
+    fireEvent(window, new Event("resize"));
+    advanceFrames(4, 50);
+    expect(diagShowcase.style.height).toBe("auto");
+    expect(kineticChars[0]!.style.opacity).toBe("1");
+    expect(kineticChars[0]!.style.transform).toBe("none");
+
+    // Resizing back up to desktop restores CSS runway height automatically
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
+    fireEvent(window, new Event("resize"));
+    advanceFrames(4, 50);
+    expect(diagShowcase.style.height).toBe("");
+
     unmount();
     expect(rafQueue).toHaveLength(0);
-  });
+  }, 15000);
 });

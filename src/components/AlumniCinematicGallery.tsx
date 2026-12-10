@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
+import { CosmicAtmosphereBackground } from "@/components/CosmicAtmosphereBackground";
 
 export type AlumniGalleryPerson = {
   name: string;
   role: string;
   area?: string;
   photo: string;
+  photoPosition?: string;
+  photoScale?: number;
 };
 
 type GalleryPhase = "revealing" | "complete";
+type GalleryStage = "revealing" | "ring" | "showcase";
 
 type ResponsiveMetrics = {
   centerW: number;
@@ -16,13 +20,17 @@ type ResponsiveMetrics = {
   ringW: number;
   ringH: number;
   radius: number;
+  stripW: number;
+  stripH: number;
 };
 
 const REVEAL_ENTER_MS = 400;
 const REVEAL_HOLD_MS = 600;
 const REVEAL_STEP_MS = REVEAL_ENTER_MS + REVEAL_HOLD_MS; // 1000ms (1 second) per alumnus
 const SPRING_SETTLE_SEC = 1.1;
-const RING_DEG_PER_SEC = 360 / 40; // Gentle ambient drift: 360deg per ~40s
+const RING_SETTLE_WAIT_MS = 1400; // Allow circular stack to settle completely before transition
+const SHOWCASE_SETTLE_MS = 1150; // Smooth transition from settled ring -> final showcase
+const RING_DEG_PER_SEC = 360 / 40; // Gentle ambient rotation while circular stack forms/settles
 const DRAG_THRESHOLD_PX = 6;
 const INERTIA_DECAY = 4.2;
 const TOUCH_MOUSE_GUARD_MS = 700;
@@ -40,6 +48,10 @@ function preloadPhoto(src: string | undefined) {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const easeInOutCubic = (t: number) => {
+  const x = clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
 
 /** Normalizes an angular delta in degrees to (-180, 180]. */
 function normalizeAngleDelta(deg: number): number {
@@ -68,7 +80,7 @@ function getInitials(name: string): string {
   return `${parts[0]![0] ?? ""}${parts[parts.length - 1]![0] ?? ""}`.toUpperCase();
 }
 
-/** Responsive dimensions for Center Spotlight and Background Ring across desktop, tablet, and mobile. */
+/** Responsive dimensions for Spotlight, Circular Stack, and Final Horizontal Showcase Strip. */
 function getMetrics(w: number, h: number): ResponsiveMetrics {
   const minSide = Math.min(w, h);
   if (w >= 1024) {
@@ -82,6 +94,8 @@ function getMetrics(w: number, h: number): ResponsiveMetrics {
       ringW,
       ringH,
       radius: Math.min(targetR, maxVertR),
+      stripW: 162,
+      stripH: 222,
     };
   }
   if (w >= 640) {
@@ -95,6 +109,8 @@ function getMetrics(w: number, h: number): ResponsiveMetrics {
       ringW,
       ringH,
       radius: Math.min(targetR, maxVertR),
+      stripW: 132,
+      stripH: 180,
     };
   }
   // Mobile (<640px)
@@ -109,6 +125,8 @@ function getMetrics(w: number, h: number): ResponsiveMetrics {
     ringW,
     ringH,
     radius: Math.min(targetR, maxHorizR, maxVertR),
+    stripW: 96,
+    stripH: 132,
   };
 }
 
@@ -121,27 +139,32 @@ export function AlumniCinematicGallery({
   people: AlumniGalleryPerson[];
   onBack: () => void;
 }) {
+  const clipId = useId().replace(/:/g, "");
   const stageRef = useRef<HTMLDivElement>(null);
   const ringLayerRef = useRef<HTMLDivElement>(null);
+  const cohortTitleRef = useRef<HTMLDivElement>(null);
+  const kineticTitleWrapRef = useRef<HTMLDivElement>(null);
+  const marqueeTrackRef = useRef<SVGGElement>(null);
   const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const rafRef = useRef<number>(0);
 
-  // Stable references so parent re-renders never restart the reveal sequence
   const peopleRef = useRef(people);
   peopleRef.current = people;
   const cohortKey = useMemo(() => `${year}:${people.map((p) => p.name).join("|")}`, [year, people]);
 
-  // Per-card timestamp (performance.now()) when card k entered/returned to the ring
   const ringJoinTimeRef = useRef<Record<number, number>>({});
   const hoveredRef = useRef<number | null>(null);
   const spotlightRef = useRef<number | null>(null);
   const phaseRef = useRef<GalleryPhase>("revealing");
+  const galleryStageRef = useRef<GalleryStage>("revealing");
   const revealIndexRef = useRef<number>(0);
   const ringAngleRef = useRef<number>(0);
+  const marqueePxRef = useRef<number>(0);
   const lastFrameTimeRef = useRef<number | null>(null);
+  const cosmicProgressRef = useRef<number>(0.24);
 
-  // Pointer/touch drag & inertia state (stored in refs for zero per-frame React re-renders)
+  // Pointer/touch/wheel interaction state
   const activePointerIdRef = useRef<number | null>(null);
   const isDraggingRef = useRef<boolean>(false);
   const dragCapturedRef = useRef<boolean>(false);
@@ -155,10 +178,16 @@ export function AlumniCinematicGallery({
   const lastTouchTimeRef = useRef<number>(-Infinity);
 
   const [stageSize, setStageSize] = useState({ w: 1024, h: 760 });
+  const stageSizeRef = useRef(stageSize);
+  stageSizeRef.current = stageSize;
+
   const [phase, setPhase] = useState<GalleryPhase>("revealing");
+  const [galleryStage, setGalleryStage] = useState<GalleryStage>("revealing");
   const [revealIndex, setRevealIndex] = useState<number>(0);
   const [ringCount, setRingCount] = useState<number>(0);
   const [spotlightIndex, setSpotlightIndex] = useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [frontRingIndex, setFrontRingIndex] = useState<number>(0);
   const [failedMap, setFailedMap] = useState<Record<number, boolean>>({});
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -179,14 +208,12 @@ export function AlumniCinematicGallery({
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Preload cohort photographs asynchronously so transitions remain stutter-free
   useEffect(() => {
     for (const p of peopleRef.current) {
       preloadPhoto(p.photo);
     }
   }, [cohortKey]);
 
-  // Track responsive stage dimensions without firing redundant state updates on minor jitter
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -207,14 +234,15 @@ export function AlumniCinematicGallery({
     return () => ro.disconnect();
   }, []);
 
-  // Reset state strictly when the selected cohort changes (never on parent re-renders)
   useEffect(() => {
     ringJoinTimeRef.current = {};
     hoveredRef.current = null;
     spotlightRef.current = null;
     phaseRef.current = "revealing";
+    galleryStageRef.current = "revealing";
     revealIndexRef.current = 0;
     ringAngleRef.current = 0;
+    marqueePxRef.current = 0;
     lastFrameTimeRef.current = null;
     activePointerIdRef.current = null;
     isDraggingRef.current = false;
@@ -223,12 +251,14 @@ export function AlumniCinematicGallery({
     suppressNextClickRef.current = false;
     setFailedMap({});
     setSpotlightIndex(null);
+    setHoveredIndex(null);
+    setFrontRingIndex(0);
     setRingCount(0);
     setRevealIndex(0);
     setPhase("revealing");
+    setGalleryStage("revealing");
   }, [cohortKey]);
 
-  // Escape closes spotlight selection first if active, otherwise returns to year tabs
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -246,7 +276,6 @@ export function AlumniCinematicGallery({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onBack]);
 
-  // Ensure window blur / off-element release / contextmenu never leaves drag state stuck
   useEffect(() => {
     const resetDragState = () => {
       activePointerIdRef.current = null;
@@ -272,7 +301,8 @@ export function AlumniCinematicGallery({
     };
   }, []);
 
-  // Main reveal sequence, spring-to-ring animation, pointer inertia, and continuous rotation loop
+  // Main animation loop:
+  // 1) Reveal 1-by-1 -> 2) Circular stack -> 3) Pinned video kinetic photo-masked cohort + horizontal strip
   useEffect(() => {
     let cancelled = false;
     cancelAnimationFrame(rafRef.current);
@@ -280,17 +310,26 @@ export function AlumniCinematicGallery({
     const list = peopleRef.current;
     if (list.length === 0) {
       phaseRef.current = "complete";
+      galleryStageRef.current = "showcase";
       setPhase("complete");
+      setGalleryStage("showcase");
       return;
     }
 
     const startTime = performance.now();
     lastFrameTimeRef.current = startTime;
     ringAngleRef.current = 0;
+    marqueePxRef.current = 0;
     const totalRevealMs = list.length * REVEAL_STEP_MS;
     let lastRevealIdx = 0;
     let lastRingCount = 0;
     let lastPhase: GalleryPhase = "revealing";
+    let lastStage: GalleryStage = "revealing";
+    let lastFrontIdx = 0;
+
+    // SVG text mask strip tile dimensions (continuous horizontal photo marquee inside large cohort text)
+    const tileW = 240;
+    const totalTrackW = Math.max(tileW, list.length * tileW);
 
     const tick = (now: number) => {
       if (cancelled) return;
@@ -301,7 +340,9 @@ export function AlumniCinematicGallery({
       lastFrameTimeRef.current = now;
 
       const curMetrics = metricsRef.current;
+      const curSize = stageSizeRef.current;
       const flyScaleStart = curMetrics.centerW / curMetrics.ringW;
+      const stripScale = curMetrics.stripW / curMetrics.ringW;
 
       if (elapsed < totalRevealMs) {
         const idx = Math.min(totalPeople - 1, Math.floor(elapsed / REVEAL_STEP_MS));
@@ -336,12 +377,26 @@ export function AlumniCinematicGallery({
         }
       }
 
+      const tPost = Math.max(0, elapsed - totalRevealMs);
+      let nextStage: GalleryStage = "revealing";
+      if (lastPhase === "complete") {
+        nextStage = reducedMotion || tPost >= RING_SETTLE_WAIT_MS ? "showcase" : "ring";
+      }
+      if (nextStage !== lastStage) {
+        lastStage = nextStage;
+        galleryStageRef.current = nextStage;
+        setGalleryStage(nextStage);
+      }
+
+      const showcaseBlend =
+        reducedMotion && lastPhase === "complete"
+          ? 1
+          : lastPhase === "complete" && tPost > RING_SETTLE_WAIT_MS
+            ? easeInOutCubic((tPost - RING_SETTLE_WAIT_MS) / SHOWCASE_SETTLE_MS)
+            : 0;
+
       const countInRing = lastPhase === "complete" ? totalPeople : lastRevealIdx;
 
-      // Continuous rotation:
-      // - While dragging: pointermove updates ringAngleRef directly with zero fighting.
-      // - After release: inertia decays smoothly back into continuous ambient rotation.
-      // - Moving the cursor or hovering never freezes or interrupts rotation.
       if (!reducedMotion && countInRing > 0 && !isDraggingRef.current) {
         if (Math.abs(angularVelocityRef.current) > 0.25) {
           ringAngleRef.current = (ringAngleRef.current + angularVelocityRef.current * dtSec) % 360;
@@ -350,12 +405,48 @@ export function AlumniCinematicGallery({
             angularVelocityRef.current = 0;
           }
         } else {
-          ringAngleRef.current = (ringAngleRef.current + RING_DEG_PER_SEC * dtSec) % 360;
+          const autoRate = lerp(RING_DEG_PER_SEC, RING_DEG_PER_SEC * 1.4, showcaseBlend);
+          ringAngleRef.current = (ringAngleRef.current + autoRate * dtSec) % 360;
         }
       }
 
+      // Continuous horizontal marquee flow inside the kinetic photo-clipped typography (`ashmation` reference)
+      if (!reducedMotion && showcaseBlend > 0.01) {
+        const speedPx = lerp(65, 135, showcaseBlend) + Math.abs(angularVelocityRef.current) * 1.2;
+        marqueePxRef.current = (marqueePxRef.current + speedPx * dtSec) % totalTrackW;
+      }
+      if (marqueeTrackRef.current) {
+        marqueeTrackRef.current.setAttribute(
+          "transform",
+          `translate(${(-marqueePxRef.current).toFixed(1)}, 0)`,
+        );
+      }
+      if (kineticTitleWrapRef.current) {
+        kineticTitleWrapRef.current.style.opacity = showcaseBlend.toFixed(3);
+        const yOff = lerp(24, -Math.min(115, curSize.h * 0.16), showcaseBlend);
+        kineticTitleWrapRef.current.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0) scale(${lerp(0.92, 1, showcaseBlend).toFixed(4)})`;
+      }
+      if (cohortTitleRef.current) {
+        // Crossfade plain center year label cleanly out as photo-clipped kinetic title emerges
+        cohortTitleRef.current.style.opacity = (1 - showcaseBlend).toFixed(3);
+      }
+
+      // Compute clean full-width horizontal ribbon geometry for foreground alumni cards (30px stage margins)
+      const edgePad = curSize.w >= 640 ? 30 : 16;
+      const usableW = Math.max(300, curSize.w - edgePad * 2);
+      const cardStep = Math.max(
+        curMetrics.stripW + (curSize.w >= 640 ? 22 : 12),
+        usableW / Math.max(3, Math.min(totalPeople, 6)),
+      );
+      const totalRibbonW = Math.max(cardStep, totalPeople * cardStep);
+      const halfRibbonW = totalRibbonW * 0.5;
+      const ribbonY =
+        curSize.h >= 680 ? Math.min(148, curSize.h * 0.2) : Math.min(110, curSize.h * 0.18);
+
       const isAnyHovered =
         lastPhase === "complete" && !isDraggingRef.current && hoveredRef.current !== null;
+      let bestFrontIdx = lastFrontIdx;
+      let bestFrontScore = Infinity;
 
       for (let k = 0; k < countInRing; k++) {
         const slotEl = slotRefs.current[k];
@@ -367,42 +458,75 @@ export function AlumniCinematicGallery({
           cardEl.style.pointerEvents = "none";
           continue;
         }
-        cardEl.style.pointerEvents = lastPhase === "complete" ? "auto" : "none";
 
+        // Upright circular stack coordinates
         const angleDeg = (k / totalPeople) * 360 - 90 + ringAngleRef.current;
         const rad = (angleDeg * Math.PI) / 180;
-        const targetX = Math.cos(rad) * curMetrics.radius;
-        const targetY = Math.sin(rad) * curMetrics.radius - 14;
+        const ringTargetX = Math.cos(rad) * curMetrics.radius;
+        const ringTargetY = Math.sin(rad) * curMetrics.radius - 14;
 
         const joinedAt = ringJoinTimeRef.current[k] ?? now;
         const flySec = (now - joinedAt) / 1000;
         const s = reducedMotion ? 1 : springStep(Math.max(0, flySec));
-
-        // Subtle vertical float & depth offset once card settles into the circular formation
         const floatY = reducedMotion ? 0 : Math.sin(now * 0.0014 + k * 0.85) * 3.5 * s;
-        const depthZ = Math.sin(rad) * 18 * s;
 
-        const x = targetX * s;
-        const y = targetY * s + floatY;
+        const ringX = ringTargetX * s;
+        const ringY = ringTargetY * s + floatY;
+        const ringZ = Math.sin(rad) * 18 * s;
+
+        // Clean horizontal looping showcase ribbon synchronized with ringAngleRef
+        const linearRaw = (((k / totalPeople + ringAngleRef.current / 360) % 1) + 1) % 1;
+        const ribbonX = linearRaw * totalRibbonW - halfRibbonW;
+        const wrapMargin = halfRibbonW - cardStep * 0.5;
+        const edgeFade =
+          Math.abs(ribbonX) > usableW * 0.5 + cardStep * 0.2
+            ? Math.max(
+                0,
+                1 - (Math.abs(ribbonX) - usableW * 0.5 - cardStep * 0.2) / (cardStep * 0.65),
+              )
+            : 1;
+        const wrappingInvisible = Math.abs(ribbonX) > wrapMargin ? edgeFade : 1;
+
+        const frontScore =
+          showcaseBlend > 0.35 ? Math.abs(ribbonX) : Math.abs(normalizeAngleDelta(angleDeg + 90));
+        if (frontScore < bestFrontScore) {
+          bestFrontScore = frontScore;
+          bestFrontIdx = k;
+        }
+
+        const x = lerp(ringX, ribbonX, showcaseBlend);
+        const y = lerp(ringY, ribbonY, showcaseBlend);
+        const z = lerp(ringZ, 0, showcaseBlend);
+        const baseScale = lerp(lerp(flyScaleStart, 1, s), stripScale, showcaseBlend);
+        const baseOpacity = lerp(1, clamp(wrappingInvisible, 0, 1), showcaseBlend);
+
         const isHovered =
           lastPhase === "complete" && !isDraggingRef.current && hoveredRef.current === k;
+        const scale = isHovered ? Math.max(baseScale * 1.08, 1.12) : baseScale;
 
-        const baseScale = lerp(flyScaleStart, 1, s);
-        const scale = isHovered ? 1.12 : baseScale;
+        cardEl.style.pointerEvents =
+          lastPhase === "complete" && baseOpacity > 0.35 ? "auto" : "none";
 
-        slotEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${depthZ.toFixed(2)}px)`;
+        slotEl.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px)`;
         slotEl.style.zIndex = isHovered
-          ? "60"
-          : s < 0.98
-            ? "22"
-            : String(Math.round(20 + Math.sin(rad) * 8));
+          ? "70"
+          : showcaseBlend > 0.45
+            ? String(Math.max(10, Math.round(45 - Math.abs(ribbonX) * 0.04)))
+            : s < 0.98
+              ? "22"
+              : String(Math.round(20 + Math.sin(rad) * 8));
 
-        // Keep every card strictly upright (0deg) at every rotation angle
         cardEl.style.transform = `rotate(0deg) scale(${scale.toFixed(4)})`;
-        cardEl.style.opacity = isAnyHovered && !isHovered ? "0.7" : "1";
+        const finalOpacity = isAnyHovered && !isHovered ? baseOpacity * 0.7 : baseOpacity;
+        cardEl.style.opacity = String(Number(finalOpacity.toFixed(3)));
         cardEl.style.boxShadow = isHovered
-          ? "0 22px 44px -10px rgba(0, 0, 0, 0.36)"
-          : "0 10px 24px -8px rgba(0, 0, 0, 0.22)";
+          ? "0 24px 48px -10px rgba(0, 0, 0, 0.52)"
+          : "0 14px 30px -10px rgba(0, 0, 0, 0.36)";
+      }
+
+      if (lastPhase === "complete" && countInRing > 0 && bestFrontIdx !== lastFrontIdx) {
+        lastFrontIdx = bestFrontIdx;
+        setFrontRingIndex(bestFrontIdx);
       }
 
       rafRef.current = requestAnimationFrame(tick);
@@ -420,10 +544,20 @@ export function AlumniCinematicGallery({
   const currentSpotlightIdx = isComplete ? spotlightIndex : revealIndex;
   const currentSpotlightPerson =
     currentSpotlightIdx !== null ? people[currentSpotlightIdx] : undefined;
+  const activeBackdropIdx = clamp(
+    phase === "revealing"
+      ? revealIndex
+      : spotlightIndex !== null
+        ? spotlightIndex
+        : hoveredIndex !== null
+          ? hoveredIndex
+          : frontRingIndex,
+    0,
+    Math.max(0, people.length - 1),
+  );
 
   const isRecentTouch = () => performance.now() - lastTouchTimeRef.current < TOUCH_MOUSE_GUARD_MS;
 
-  /** Computes pointer angle (deg) around the ring center for natural circular dragging. */
   const getPointerAngleFromCenter = (
     clientX: number,
     clientY: number,
@@ -447,13 +581,12 @@ export function AlumniCinematicGallery({
     if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
 
     const pid = e.pointerId ?? 0;
-    // Ignore secondary multi-touch fingers while an active drag pointer is held
     if (activePointerIdRef.current !== null) return;
 
     if (e.pointerType !== "mouse") {
       lastTouchTimeRef.current = performance.now();
-      // Never let a touch start leave synthetic hover set
       hoveredRef.current = null;
+      setHoveredIndex(null);
     }
 
     activePointerIdRef.current = pid;
@@ -488,6 +621,7 @@ export function AlumniCinematicGallery({
       isDraggingRef.current = true;
       suppressNextClickRef.current = true;
       hoveredRef.current = null;
+      setHoveredIndex(null);
       if (!dragCapturedRef.current) {
         try {
           e.currentTarget.setPointerCapture(pid);
@@ -503,12 +637,11 @@ export function AlumniCinematicGallery({
     const { angle, dist } = getPointerAngleFromCenter(e.clientX, e.clientY);
 
     let dAngle: number;
-    if (dist > 28) {
-      dAngle = normalizeAngleDelta(angle - dragLastAngleRef.current);
+    if (galleryStageRef.current === "showcase" || dist <= 28) {
+      const r = Math.max(110, metricsRef.current.radius);
+      dAngle = (dx / r) * (180 / Math.PI) * 0.9;
     } else {
-      // Near the center point, convert horizontal drag smoothly to rotation degrees
-      const r = Math.max(80, metricsRef.current.radius);
-      dAngle = (dx / r) * (180 / Math.PI);
+      dAngle = normalizeAngleDelta(angle - dragLastAngleRef.current);
     }
 
     if (Number.isFinite(dAngle)) {
@@ -541,7 +674,7 @@ export function AlumniCinematicGallery({
           e.currentTarget.releasePointerCapture(pid);
         }
       } catch {
-        // Ignore release errors if pointer is already gone
+        // Ignore release errors
       }
     }
 
@@ -563,6 +696,15 @@ export function AlumniCinematicGallery({
     }
   };
 
+  const handleStageWheel = (e: React.WheelEvent<HTMLElement>) => {
+    if (!isComplete || reducedMotion) return;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!Number.isFinite(delta) || delta === 0) return;
+    const stepDeg = clamp(-delta * 0.085, -24, 24);
+    ringAngleRef.current = (ringAngleRef.current + stepDeg) % 360;
+    angularVelocityRef.current = clamp(stepDeg * 4.5, -260, 260);
+  };
+
   const selectCardForSpotlight = (k: number) => {
     if (!isComplete || suppressNextClickRef.current) return;
     const prev = spotlightRef.current;
@@ -570,6 +712,7 @@ export function AlumniCinematicGallery({
       ringJoinTimeRef.current[prev] = performance.now();
     }
     hoveredRef.current = null;
+    setHoveredIndex(null);
     spotlightRef.current = k;
     setSpotlightIndex(k);
   };
@@ -582,10 +725,16 @@ export function AlumniCinematicGallery({
     setSpotlightIndex(null);
   };
 
+  // Duplicate year tiles twice seamlessly for continuous infinite horizontal text marquee clipping
+  const doubledPeople = useMemo(() => [...people, ...people], [people]);
+  const marqueeTileW = 240;
+
   return (
     <section
       ref={stageRef}
       aria-label={`${year} Alumni 3D Gallery`}
+      data-gallery-stage={galleryStage}
+      onWheel={handleStageWheel}
       onClick={(e) => {
         if (
           isComplete &&
@@ -597,26 +746,64 @@ export function AlumniCinematicGallery({
           dismissSpotlightToRing();
         }
       }}
-      className="relative flex h-full min-h-[540px] w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-background via-background to-secondary/60 text-foreground select-none"
+      className="acm-alumni-cosmic-stage abril-fatface-regular acm-alumni-typography relative flex h-full min-h-[540px] w-full flex-col justify-between overflow-hidden bg-background text-foreground select-none"
     >
-      {/* Subtle ACM Ambient Accent Glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/2 top-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-3xl" />
+      <CosmicAtmosphereBackground progressRef={cosmicProgressRef} reducedMotion={reducedMotion} />
+
+      {/* Enlarged, Clear Full-Screen Monochrome Portrait Backdrop framed cleanly (~30px desktop edges) */}
+      <div
+        aria-hidden="true"
+        data-alumni-ambient-backdrop={String(activeBackdropIdx)}
+        data-backdrop-photo={people[activeBackdropIdx]?.photo ?? ""}
+        className="pointer-events-none absolute inset-4 z-[1] overflow-hidden rounded-2xl bg-[#070b14]/80 sm:inset-[30px]"
+      >
+        {people.map((person, idx) => {
+          const isCurrent = idx === activeBackdropIdx && !failedMap[idx];
+          const wasSeen = isComplete || idx <= revealIndex;
+          if (!wasSeen || failedMap[idx]) return null;
+          return (
+            <img
+              key={`${year}-backdrop-${person.name}`}
+              src={person.photo}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_20%]"
+              style={{
+                opacity: isCurrent ? 0.5 : 0,
+                transform: isCurrent ? "scale(1.03)" : "scale(1.08)",
+                filter: "blur(2.5px) grayscale(0.88) contrast(1.08) brightness(0.84)",
+                transition: reducedMotion
+                  ? "none"
+                  : "opacity 650ms ease-in-out, transform 1050ms ease-out",
+                willChange: "opacity, transform",
+              }}
+            />
+          );
+        })}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 76% 72% at 50% 42%, rgba(7, 11, 20, 0.14) 0%, rgba(7, 11, 20, 0.52) 68%, rgba(7, 11, 20, 0.88) 100%)",
+          }}
+        />
       </div>
 
       {/* Top HUD: Back Arrow + Cohort Counter */}
-      <header className="relative z-40 flex items-center justify-between gap-4 px-4 py-4 sm:px-8 sm:py-6">
+      <header className="relative z-40 flex items-center justify-between gap-4 px-5 py-5 sm:px-11 sm:py-10">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back to Alumni years"
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-4 py-2 text-xs font-medium text-foreground shadow-soft backdrop-blur-md transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm"
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-4 py-2 text-xs font-semibold text-foreground shadow-soft backdrop-blur-md transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4 text-primary" />
+          <ArrowLeft className="h-4 w-4 shrink-0 text-primary" />
           <span>Back to Years</span>
         </button>
 
-        <div className="flex items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 py-1.5 font-mono text-[11px] tracking-wider text-muted-foreground shadow-soft backdrop-blur-md">
+        <div className="flex items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 py-1.5 font-mono text-xs tracking-wider text-muted-foreground shadow-soft backdrop-blur-md">
           <span className="font-semibold text-primary">{year}</span>
           <span>·</span>
           <span>
@@ -627,7 +814,68 @@ export function AlumniCinematicGallery({
         </div>
       </header>
 
-      {/* ZONE 2: BACKGROUND RING (interactive circular stack; cards stay upright; touch-action: none when ready) */}
+      {/* Pinned Video Reference (`ashmation`): Kinetic Photo-Masked Cohort Display Typography */}
+      {isComplete && spotlightIndex === null && people.length > 0 && (
+        <div
+          aria-hidden="true"
+          ref={kineticTitleWrapRef}
+          data-alumni-kinetic-title
+          style={{ opacity: reducedMotion ? 1 : 0 }}
+          className="pointer-events-none absolute inset-x-6 top-1/2 z-20 -translate-y-1/2 will-change-transform sm:inset-x-10"
+        >
+          <svg
+            viewBox="0 0 1200 240"
+            preserveAspectRatio="xMidYMid meet"
+            className="mx-auto w-full max-w-[1160px] overflow-visible drop-shadow-[0_14px_36px_rgba(0,0,0,0.45)]"
+          >
+            <defs>
+              <clipPath id={`alumni-text-${clipId}`}>
+                <text
+                  x="600"
+                  y="194"
+                  textAnchor="middle"
+                  fontWeight="400"
+                  fontSize="204"
+                  letterSpacing="-2"
+                  style={{ fontFamily: '"Abril Fatface", serif' }}
+                >
+                  {`ACM ${year}`}
+                </text>
+              </clipPath>
+            </defs>
+            <text
+              x="600"
+              y="194"
+              textAnchor="middle"
+              fontWeight="400"
+              fontSize="204"
+              letterSpacing="-2"
+              fill="currentColor"
+              fillOpacity="0.14"
+              style={{ fontFamily: '"Abril Fatface", serif' }}
+            >
+              {`ACM ${year}`}
+            </text>
+            <g clipPath={`url(#alumni-text-${clipId})`}>
+              <g ref={marqueeTrackRef}>
+                {doubledPeople.map((person, idx) => (
+                  <image
+                    key={`${year}-tile-${idx}-${person.name}`}
+                    href={person.photo}
+                    x={idx * marqueeTileW}
+                    y={0}
+                    width={marqueeTileW}
+                    height={240}
+                    preserveAspectRatio="xMidYMid slice"
+                  />
+                ))}
+              </g>
+            </g>
+          </svg>
+        </div>
+      )}
+
+      {/* FOREGROUND INTERACTIVE PHOTO STACK / SHOWCASE */}
       <div
         ref={ringLayerRef}
         data-testid="alumni-circular-ring"
@@ -648,6 +896,7 @@ export function AlumniCinematicGallery({
         onMouseLeave={() => {
           if (isComplete) {
             hoveredRef.current = null;
+            setHoveredIndex(null);
           }
         }}
       >
@@ -686,11 +935,13 @@ export function AlumniCinematicGallery({
                   onMouseEnter={() => {
                     if (isComplete && !isRecentTouch() && !isDraggingRef.current) {
                       hoveredRef.current = k;
+                      setHoveredIndex(k);
                     }
                   }}
                   onMouseLeave={() => {
                     if (isComplete && hoveredRef.current === k) {
                       hoveredRef.current = null;
+                      setHoveredIndex(null);
                     }
                   }}
                   onClick={(e) => {
@@ -707,16 +958,16 @@ export function AlumniCinematicGallery({
                     width: metrics.ringW,
                     height: metrics.ringH,
                     willChange: "transform, opacity",
-                    boxShadow: "0 10px 24px -8px rgba(0, 0, 0, 0.22)",
+                    boxShadow: "0 14px 30px -10px rgba(0, 0, 0, 0.36)",
                   }}
-                  className={`h-full w-full overflow-hidden rounded-[20px] border-2 border-white bg-zinc-200 transition-[box-shadow,opacity] duration-200 dark:bg-zinc-800 ${
+                  className={`h-full w-full overflow-hidden rounded-[20px] border-2 border-white/85 bg-zinc-200 transition-[box-shadow,opacity] duration-200 dark:border-white/25 dark:bg-zinc-800 ${
                     isComplete
                       ? "cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                       : ""
                   }`}
                 >
                   {failed ? (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-200 to-zinc-400 text-lg font-bold text-zinc-700 dark:from-zinc-700 dark:to-zinc-900 dark:text-zinc-200 sm:text-xl">
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-200 to-zinc-400 text-[28px] text-zinc-700 dark:from-zinc-700 dark:to-zinc-900 dark:text-zinc-200 sm:text-[30px]">
                       {getInitials(person.name)}
                     </div>
                   ) : (
@@ -727,6 +978,10 @@ export function AlumniCinematicGallery({
                       decoding="async"
                       onError={() => setFailedMap((prev) => ({ ...prev, [k]: true }))}
                       className="h-full w-full object-cover object-top"
+                      style={{
+                        objectPosition: person.photoPosition ?? undefined,
+                        transform: person.photoScale ? `scale(${person.photoScale})` : undefined,
+                      }}
                     />
                   )}
                 </div>
@@ -736,7 +991,7 @@ export function AlumniCinematicGallery({
         </div>
       </div>
 
-      {/* ZONE 1: CENTER SPOTLIGHT (current alumnus OR final cohort label) */}
+      {/* CENTER SPOTLIGHT OR COHORT HEADLINE */}
       <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-4">
         {currentSpotlightPerson && currentSpotlightIdx !== null ? (
           <div
@@ -748,12 +1003,12 @@ export function AlumniCinematicGallery({
               style={{
                 width: metrics.centerW,
                 height: metrics.centerH,
-                boxShadow: "0 24px 56px -14px rgba(0, 0, 0, 0.28)",
+                boxShadow: "0 24px 56px -14px rgba(0, 0, 0, 0.4)",
               }}
-              className="alumni-spotlight-enter overflow-hidden rounded-[24px] border-2 border-white bg-zinc-200 dark:bg-zinc-800"
+              className="alumni-spotlight-enter overflow-hidden rounded-[24px] border-2 border-white/90 bg-zinc-200 dark:border-white/30 dark:bg-zinc-800"
             >
               {failedMap[currentSpotlightIdx] ? (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-200 to-zinc-400 text-4xl font-bold text-zinc-700 dark:from-zinc-700 dark:to-zinc-900 dark:text-zinc-200">
+                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-200 to-zinc-400 text-[46px] text-zinc-700 dark:from-zinc-700 dark:to-zinc-900 dark:text-zinc-200">
                   {getInitials(currentSpotlightPerson.name)}
                 </div>
               ) : (
@@ -764,15 +1019,21 @@ export function AlumniCinematicGallery({
                   decoding="async"
                   onError={() => setFailedMap((prev) => ({ ...prev, [currentSpotlightIdx]: true }))}
                   className="h-full w-full object-cover object-top"
+                  style={{
+                    objectPosition: currentSpotlightPerson.photoPosition ?? undefined,
+                    transform: currentSpotlightPerson.photoScale
+                      ? `scale(${currentSpotlightPerson.photoScale})`
+                      : undefined,
+                  }}
                 />
               )}
             </div>
 
-            <div className="alumni-caption-enter mt-3 rounded-xl bg-card/85 px-4 py-1.5 shadow-soft backdrop-blur-md">
-              <div className="text-sm font-bold tracking-tight text-foreground sm:text-base">
+            <div className="alumni-caption-enter mt-3 max-w-[92vw] rounded-xl bg-card/85 px-4 py-2 shadow-soft backdrop-blur-md">
+              <div className="acm-subheading text-xl leading-[1.2] tracking-normal text-foreground sm:text-2xl">
                 {currentSpotlightPerson.name}
               </div>
-              <div className="text-xs text-muted-foreground">
+              <div className="mt-0.5 text-xs font-medium leading-[1.4] text-muted-foreground sm:text-sm">
                 {currentSpotlightPerson.role}
                 {currentSpotlightPerson.area ? ` · ${currentSpotlightPerson.area}` : ""} · {year}
               </div>
@@ -780,23 +1041,24 @@ export function AlumniCinematicGallery({
           </div>
         ) : isComplete ? (
           <div
+            ref={cohortTitleRef}
             style={{ transform: "translateY(-14px)" }}
             className="alumni-caption-enter flex flex-col items-center text-center"
           >
-            <div className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+            <div className="acm-subheading text-[40px] leading-[1.05] tracking-normal text-foreground sm:text-[58px]">
               {year}
             </div>
-            <div className="mt-1 font-mono text-xs text-muted-foreground sm:text-sm">
+            <div className="mt-1.5 font-mono text-xs font-medium leading-[1.4] text-muted-foreground sm:text-sm">
               {people.length} alumni
             </div>
           </div>
         ) : null}
       </div>
 
-      {/* Bottom HUD: Slim completion pill with drag hint */}
-      <footer className="relative z-40 flex min-h-[52px] items-end justify-center px-4 pb-4 sm:px-8 sm:pb-5">
+      {/* Bottom HUD: Slim completion pill */}
+      <footer className="relative z-40 flex min-h-[52px] items-end justify-center px-5 pb-5 sm:px-11 sm:pb-10">
         {isComplete && (
-          <div className="rounded-full border border-border bg-card/88 px-4 py-1.5 text-center text-xs font-medium text-muted-foreground shadow-soft backdrop-blur-md">
+          <div className="rounded-full border border-border bg-card/88 px-4 py-1.5 text-center text-xs font-medium leading-[1.4] text-muted-foreground shadow-soft backdrop-blur-md sm:text-sm">
             Cohort {year} complete ({people.length} alumni)
           </div>
         )}

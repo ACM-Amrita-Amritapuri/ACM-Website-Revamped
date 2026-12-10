@@ -51,65 +51,105 @@ describe("AlumniCinematicGallery", () => {
     const onBack = vi.fn();
     render(<AlumniCinematicGallery year="2025-26" people={SAMPLE_PEOPLE} onBack={onBack} />);
 
-    // Card 0 at center spotlight (0..1000ms)
+    // Card 0 at center spotlight (0..1000ms) -> blurred ambient backdrop reflects Alice
     advanceTo(200);
     expect(screen.getByText("Alice")).toBeInTheDocument();
     expect(screen.getByText(/1 \/ 3/)).toBeInTheDocument();
+    const galleryEl = screen.getByRole("region", { name: "2025-26 Alumni 3D Gallery" });
+    expect(galleryEl.querySelector("[data-cosmic-atmosphere]")).toBeInTheDocument();
+    expect(
+      galleryEl
+        .querySelector("[data-alumni-ambient-backdrop]")
+        ?.getAttribute("data-backdrop-photo"),
+    ).toBe(SAMPLE_PEOPLE[0]!.photo);
 
-    // Card 1 at center spotlight (1000..2000ms); Card 0 joins background ring
+    // Card 1 at center spotlight (1000..2000ms); Card 0 joins background ring -> backdrop transitions to Bob
     advanceTo(1100);
     expect(screen.getByText("Bob")).toBeInTheDocument();
     expect(screen.getByText(/2 \/ 3/)).toBeInTheDocument();
+    expect(
+      galleryEl
+        .querySelector("[data-alumni-ambient-backdrop]")
+        ?.getAttribute("data-backdrop-photo"),
+    ).toBe(SAMPLE_PEOPLE[1]!.photo);
 
-    // Card 2 at center spotlight (2000..3000ms); Cards 0 and 1 in background ring
+    // Card 2 at center spotlight (2000..3000ms); Cards 0 and 1 in background ring -> backdrop transitions to Charlie
     advanceTo(2100);
     expect(screen.getByText("Charlie")).toBeInTheDocument();
     expect(screen.getByText(/3 \/ 3/)).toBeInTheDocument();
+    expect(
+      galleryEl
+        .querySelector("[data-alumni-ambient-backdrop]")
+        ?.getAttribute("data-backdrop-photo"),
+    ).toBe(SAMPLE_PEOPLE[2]!.photo);
 
-    // Complete (>= 3000ms): center shows cohort label, bottom shows slim text-only pill
+    // Complete (>= 3000ms): enters circular ring stage ("ring") with ~30px dynamic backdrop frame
     advanceTo(3100);
+    expect(galleryEl.getAttribute("data-gallery-stage")).toBe("ring");
+    const ambientBackdrop = galleryEl.querySelector(
+      "[data-alumni-ambient-backdrop]",
+    ) as HTMLElement;
+    expect(ambientBackdrop.className).toContain("sm:inset-[30px]");
+    const backdropImg = ambientBackdrop.querySelector("img") as HTMLImageElement;
+    expect(backdropImg).toBeInTheDocument();
+    expect(backdropImg.style.filter).toContain("blur(2.5px)");
+    expect(backdropImg.style.filter).toContain("grayscale(");
+    expect(screen.queryByText(/Amrita Amritapuri/i)).not.toBeInTheDocument();
     expect(screen.getByText("Cohort 2025-26 complete (3 alumni)")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Replay/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /All Years/i })).not.toBeInTheDocument();
     expect(screen.getByText("3 alumni")).toBeInTheDocument();
 
-    // Ring cards settle into circular slots and stay straight upright (0deg) at every rotation angle
-    advanceTo(4500);
+    // Ring cards settle into circular slots and stay straight upright (0deg)
+    advanceTo(4150);
+    expect(galleryEl.getAttribute("data-gallery-stage")).toBe("ring");
     const ringCards = screen.getAllByRole("button", { name: /Alice|Bob|Charlie/ });
     expect(ringCards).toHaveLength(3);
     for (const card of ringCards) {
       expect(card.style.transform).toContain("rotate(0deg)");
     }
 
-    // Advance 10s into the 40s ring rotation (~90deg orbit) and verify cards remain 0deg upright
+    // Hovering a settled ring card highlights it (1.12x scale, others 0.7 opacity) WITHOUT freezing rotation
+    const firstSlot = ringCards[0]!.parentElement as HTMLElement;
+    const beforeHoverTransform = firstSlot.style.transform;
+    fireEvent.mouseEnter(ringCards[0]!);
+    advanceTo(4200);
+    expect(ringCards[0]!.style.transform).toContain("rotate(0deg) scale(1.1200)");
+    expect(ringCards[1]!.style.opacity).toBe("0.7");
+
+    advanceTo(4320);
+    expect(firstSlot.style.transform).not.toBe(beforeHoverTransform);
+    fireEvent.mouseLeave(ringCards[0]!);
+    advanceTo(4350);
+    expect(ringCards[1]!.style.opacity).toBe("1");
+
+    // Final stage after circular stack settles (>4400ms): replaces old scatter with pinned video kinetic photo-masked showcase
+    advanceTo(5800);
+    expect(galleryEl.getAttribute("data-gallery-stage")).toBe("showcase");
+    const kineticTitle = galleryEl.querySelector("[data-alumni-kinetic-title]") as HTMLElement;
+    expect(kineticTitle).toBeInTheDocument();
+    expect(Number(kineticTitle.style.opacity)).toBeGreaterThan(0.9);
+    expect(kineticTitle.querySelectorAll("image").length).toBe(SAMPLE_PEOPLE.length * 2);
+
+    // Final showcase responds smoothly to wheel scroll & keeps cards upright (0deg)
+    const beforeWheel = firstSlot.style.transform;
+    fireEvent.wheel(galleryEl, { deltaY: 120 });
+    advanceTo(5850);
+    expect(firstSlot.style.transform).not.toBe(beforeWheel);
+
     advanceTo(14500);
     for (const card of ringCards) {
       expect(card.style.transform).toContain("rotate(0deg)");
     }
 
-    // Hovering a ring card highlights it (1.12x scale, others 0.7 opacity) WITHOUT freezing ring rotation
-    const firstSlot = ringCards[0]!.parentElement as HTMLElement;
-    const beforeHoverTransform = firstSlot.style.transform;
-    fireEvent.mouseEnter(ringCards[0]!);
-    advanceTo(14540);
-    expect(ringCards[0]!.style.transform).toContain("rotate(0deg) scale(1.1200)");
-    expect(ringCards[1]!.style.opacity).toBe("0.7");
-
-    // Moving cursor across cards/ring must keep rotating smoothly
-    advanceTo(15500);
-    expect(firstSlot.style.transform).not.toBe(beforeHoverTransform);
-
-    fireEvent.mouseLeave(ringCards[0]!);
-    advanceTo(15540);
-    expect(ringCards[1]!.style.opacity).toBe("1");
-
-    // Clicking a ring card brings it to center spotlight with name and role
+    // Clicking a card in the final showcase brings it cleanly into center spotlight & locks backdrop to that alumnus
     fireEvent.click(ringCards[1]!);
     expect(screen.getByText("Bob")).toBeInTheDocument();
     expect(screen.getByText(/Vice Chair.*2025-26/)).toBeInTheDocument();
+    expect(ambientBackdrop.getAttribute("data-backdrop-photo")).toBe(SAMPLE_PEOPLE[1]!.photo);
 
     // Clicking empty stage returns to cohort label view
-    fireEvent.click(screen.getByRole("region", { name: "2025-26 Alumni 3D Gallery" }));
+    fireEvent.click(galleryEl);
     expect(screen.getByText("3 alumni")).toBeInTheDocument();
   });
 
@@ -316,7 +356,7 @@ describe("AlumniPage integration across all four year tabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "Alumni" }));
 
     const yearCounts: Array<[string, number]> = [
-      ["2025-26", 10],
+      ["2025-26", 11],
       ["2024-25", 7],
       ["2023-24", 10],
       ["2022-23", 5],
@@ -334,6 +374,7 @@ describe("AlumniPage integration across all four year tabs", () => {
       const gallery = screen.getByRole("region", { name: `${year} Alumni 3D Gallery` });
       expect(gallery).toBeInTheDocument();
       expect(screen.getByText(new RegExp(`1 / ${expectedCount}`))).toBeInTheDocument();
+      expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();
 
       fireEvent.click(screen.getByRole("button", { name: /Back to Alumni years/i }));
 

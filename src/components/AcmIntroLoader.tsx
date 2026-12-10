@@ -14,13 +14,13 @@ import {
 const WORLD_SCALE = 1 / 115;
 const EXTRUDE_DEPTH = 0.15;
 
-// Timeline (seconds): 3D wireframe & progressive stroke drawing -> 3D solid fill & light sweep -> Fade/zoom into homepage
+// Timeline (seconds): 3D wireframe & progressive stroke drawing -> 3D solid fill & light sweep -> static hold -> seamless handoff to homepage
 const T_DRAW_START = 0.05;
-const T_DRAW_END = 1.65;
-const T_FILL_START = 1.55;
-const T_FILL_END = 2.25;
-const T_EXIT_START = 2.4;
-const T_TOTAL = 2.95;
+const T_DRAW_END = 1.62;
+const T_FILL_START = 1.52;
+const T_FILL_END = 2.18;
+const T_HOLD_END = 2.66;
+const T_TOTAL = 3.04;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -242,11 +242,7 @@ function readThemeColors() {
 }
 
 function getSansFontFamily(): string {
-  if (typeof window === "undefined" || typeof document === "undefined") {
-    return '"Manrope", system-ui, sans-serif';
-  }
-  const bodyFont = window.getComputedStyle(document.body).fontFamily;
-  return bodyFont && bodyFont.trim().length > 0 ? bodyFont : '"Manrope", system-ui, sans-serif';
+  return '"Abril Fatface", serif';
 }
 
 function drawSubtitleCanvas(
@@ -260,7 +256,7 @@ function drawSubtitleCanvas(
 ) {
   ctx.clearRect(0, 0, width, height);
   const text = "Student Chapter";
-  ctx.font = `700 70px ${fontFamily}`;
+  ctx.font = `400 80px ${fontFamily}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -302,20 +298,61 @@ function hasWebGLSupport(): boolean {
 
 export interface AcmIntroLoaderProps {
   onComplete: () => void;
+  onLogoCapture?: (snapshot: HTMLCanvasElement) => void;
+}
+
+/**
+ * Computes the exact stage rectangle matching `AmritaCampusAsciiCanvas` inside the homepage
+ * sticky viewport so the completed 3D ACM logo aligns pixel-for-pixel across handoff.
+ */
+function measureHomepageStageRect(): { left: number; top: number; width: number; height: number } {
+  const stickyEl =
+    typeof document !== "undefined"
+      ? (document.querySelector("[data-blueprint-runway]")?.firstElementChild as HTMLElement | null)
+      : null;
+  const scrollerEl =
+    typeof document !== "undefined"
+      ? (document.querySelector(".overflow-y-auto") as HTMLElement | null)
+      : null;
+
+  const targetRect =
+    stickyEl && stickyEl.getBoundingClientRect().height > 100
+      ? stickyEl.getBoundingClientRect()
+      : scrollerEl && scrollerEl.getBoundingClientRect().height > 100
+        ? scrollerEl.getBoundingClientRect()
+        : null;
+
+  const vpLeft = targetRect ? targetRect.left : 0;
+  const vpTop = targetRect ? targetRect.top : 0;
+  const vpW = targetRect && targetRect.width > 0 ? targetRect.width : window.innerWidth || 1280;
+  const vpH = targetRect && targetRect.height > 0 ? targetRect.height : window.innerHeight || 720;
+
+  const width = Math.min(vpW * 0.92, 540);
+  const height = Math.min(vpH * 0.58, 440);
+  return {
+    left: vpLeft + (vpW - width) * 0.5,
+    top: vpTop + (vpH - height) * 0.5,
+    width,
+    height,
+  };
 }
 
 /**
  * Independent Stage 2 3D ACM logo intro component.
  * Renders progressive 3D stroke writing, 3D beveled extrusion, studio lighting,
- * and smooth transition into the homepage without any embedded search UI.
+ * holds the completed 3D logo static, and transitions seamlessly into the homepage.
  */
-export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
+export function AcmIntroLoader({ onComplete, onLogoCapture }: AcmIntroLoaderProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
   const stageHostRef = useRef<HTMLDivElement>(null);
+  const chromeRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onLogoCaptureRef = useRef(onLogoCapture);
+  onLogoCaptureRef.current = onLogoCapture;
 
   const finishedRef = useRef(false);
   const [useFallback, setUseFallback] = useState(false);
@@ -327,22 +364,6 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
     finishedRef.current = true;
     onCompleteRef.current();
   }, []);
-
-  const triggerEarlyExit = useCallback(() => {
-    if (finishedRef.current) return;
-    setExiting(true);
-    window.setTimeout(finishIntro, 320);
-  }, [finishIntro]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        triggerEarlyExit();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [triggerEarlyExit]);
 
   useEffect(() => {
     const host = stageHostRef.current;
@@ -361,7 +382,17 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
       prefersReduced ? 500 : 3900,
     );
 
+    const applyStageRect = () => {
+      const stageRect = measureHomepageStageRect();
+      host.style.left = `${stageRect.left.toFixed(1)}px`;
+      host.style.top = `${stageRect.top.toFixed(1)}px`;
+      host.style.width = `${stageRect.width.toFixed(1)}px`;
+      host.style.height = `${stageRect.height.toFixed(1)}px`;
+      return stageRect;
+    };
+
     if (prefersReduced) {
+      applyStageRect();
       setUseFallback(true);
       setFallbackPhase("fill");
       const t1 = window.setTimeout(() => setExiting(true), 180);
@@ -374,6 +405,7 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
     }
 
     if (!hasWebGLSupport()) {
+      applyStageRect();
       setUseFallback(true);
       let rafId = 0;
       const start = performance.now();
@@ -437,8 +469,13 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
     camera.position.set(0, 0, 9.2);
 
     const syncSize = () => {
-      const w = host.clientWidth || window.innerWidth || 1280;
-      const h = host.clientHeight || window.innerHeight || 720;
+      const stageRect = measureHomepageStageRect();
+      host.style.left = `${stageRect.left.toFixed(1)}px`;
+      host.style.top = `${stageRect.top.toFixed(1)}px`;
+      host.style.width = `${stageRect.width.toFixed(1)}px`;
+      host.style.height = `${stageRect.height.toFixed(1)}px`;
+      const w = stageRect.width || window.innerWidth || 1280;
+      const h = stageRect.height || window.innerHeight || 720;
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(1, h);
       const aspectScale = camera.aspect < 1 ? 1 / Math.max(0.56, camera.aspect * 0.96) : 1;
@@ -640,17 +677,20 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
       });
     }
 
-    // 3D "Student Chapter" plane using the project's Manrope font & foreground color
+    // 3D "Student Chapter" plane using Abril Fatface font & foreground color
+    if (typeof document !== "undefined" && "fonts" in document) {
+      void document.fonts.load('400 80px "Abril Fatface"');
+    }
     const subtitleCanvas = document.createElement("canvas");
     subtitleCanvas.width = 1024;
-    subtitleCanvas.height = 160;
+    subtitleCanvas.height = 180;
     const subtitleCtx = subtitleCanvas.getContext("2d");
     const subtitleTex = register(new THREE.CanvasTexture(subtitleCanvas));
     subtitleTex.colorSpace = THREE.SRGBColorSpace;
     subtitleTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
     const subtitleW = 318 * WORLD_SCALE * 1.02;
-    const subtitleH = subtitleW * (160 / 1024);
+    const subtitleH = subtitleW * (180 / 1024);
     const subtitleGeo = register(new THREE.PlaneGeometry(subtitleW, subtitleH));
     const subtitleMat = register(
       new THREE.MeshBasicMaterial({
@@ -709,6 +749,7 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
 
     let rafId = 0;
     let lastSubtitleKey = "";
+    let snapshotCaptured = false;
     const startTime = performance.now();
 
     const renderFrame = (now: number) => {
@@ -716,7 +757,7 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
 
       // Bottom minimal hairline progress bar
       if (progressBarRef.current) {
-        const barP = clamp01(t / (T_EXIT_START + 0.15));
+        const barP = clamp01(t / T_FILL_END);
         progressBarRef.current.style.transform = `scaleX(${barP.toFixed(4)})`;
       }
 
@@ -800,22 +841,48 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
         piece.solidMesh.scale.z = solidScaleZ;
       }
 
-      // Specular 3D light sweep across beveled surfaces
+      // Specular 3D light sweep finishes cleanly before static hold
       const specActive =
         smoothstep(T_FILL_START, T_FILL_START + 0.2, t) *
-        (1 - smoothstep(T_EXIT_START, T_TOTAL, t));
+        (1 - smoothstep(T_FILL_END + 0.04, T_FILL_END + 0.18, t));
       sweepLight.intensity = specActive * 4.5;
-      sweepLight.position.x = -2.8 + smoothstep(T_FILL_START, T_EXIT_START, t) * 5.6;
+      sweepLight.position.x = -2.8 + smoothstep(T_FILL_START, T_FILL_END + 0.14, t) * 5.6;
 
-      // Smooth zoom & crossfade into the already-mounted Homepage
-      const exitP = smoothstep(T_EXIT_START, T_TOTAL, t);
-      if (exitP > 0 && overlayRef.current) {
-        const scale = 1 + exitP * 0.065;
-        overlayRef.current.style.opacity = (1 - exitP).toFixed(3);
-        overlayRef.current.style.transform = `scale(${scale.toFixed(4)})`;
+      // Gently fade chrome & subtitle once solid fill finishes so the completed 3D ACM logo
+      // holds completely static before revealing the homepage behind it.
+      const subOut = smoothstep(T_FILL_END, T_FILL_END + 0.18, t);
+      if (subOut > 0 && subtitleMesh) {
+        subtitleMesh.material.opacity = Math.max(0, 1 - subOut);
+        subtitleMesh.visible = subOut < 0.99;
+      }
+      if (chromeRef.current && subOut > 0) {
+        chromeRef.current.style.opacity = Math.max(0, 1 - subOut).toFixed(3);
       }
 
       renderer.render(scene, camera);
+
+      // Capture exact static completed 3D logo frame during the static hold before fading the backdrop
+      if (!snapshotCaptured && t >= T_FILL_END + 0.24) {
+        snapshotCaptured = true;
+        try {
+          const snap = document.createElement("canvas");
+          snap.width = renderer.domElement.width;
+          snap.height = renderer.domElement.height;
+          const snapCtx = snap.getContext("2d");
+          if (snapCtx && snap.width > 0 && snap.height > 0) {
+            snapCtx.drawImage(renderer.domElement, 0, 0);
+            onLogoCaptureRef.current?.(snap);
+          }
+        } catch {
+          // Graceful no-op in environments without 2D/WebGL readback
+        }
+      }
+
+      // Fade ONLY the backdrop veil while keeping the static 3D ACM logo fixed in place
+      const exitP = smoothstep(T_HOLD_END, T_TOTAL, t);
+      if (exitP > 0 && backdropRef.current) {
+        backdropRef.current.style.opacity = (1 - exitP).toFixed(3);
+      }
 
       if (t >= T_TOTAL) {
         finishIntro();
@@ -848,19 +915,28 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
       data-testid="acm-intro-loader"
       role="status"
       aria-label="Loading ACM Amritapuri"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-background text-foreground transition-opacity duration-300 ${
-        exiting ? "pointer-events-none opacity-0 scale-[1.05]" : "opacity-100"
+      className={`abril-fatface-regular acm-loading-typography fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden text-foreground ${
+        exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       style={{
-        backgroundImage:
-          "radial-gradient(900px 520px at 50% 45%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%)",
-        transition: exiting ? "opacity 320ms ease-out, transform 360ms ease-out" : undefined,
+        transition: exiting ? "opacity 320ms ease-out" : undefined,
       }}
     >
-      {/* Center 3D Stage (WebGL Three.js or graceful SVG/image fallback) */}
+      {/* Fading backdrop veil aligned with homepage background so logo remains rock-solid static */}
+      <div
+        ref={backdropRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-background"
+        style={{
+          backgroundImage:
+            "radial-gradient(900px 520px at 50% 45%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%)",
+        }}
+      />
+
+      {/* Center 3D Stage (aligned pixel-for-pixel to homepage canvas slot) */}
       <div
         ref={stageHostRef}
-        className="relative flex h-[min(58vh,440px)] w-[min(92vw,540px)] items-center justify-center"
+        className="fixed z-10 flex h-[min(58vh,440px)] w-[min(92vw,540px)] items-center justify-center"
       >
         {useFallback && (
           <FallbackAcmLogo
@@ -870,26 +946,22 @@ export function AcmIntroLoader({ onComplete }: AcmIntroLoaderProps) {
         )}
       </div>
 
-      {/* Minimal thin horizontal hairline matching the reference video */}
-      <div className="pointer-events-none relative z-20 mt-4 h-[2px] w-32 overflow-hidden rounded-full bg-border/60 sm:w-44">
-        <div
-          ref={progressBarRef}
-          className="h-full w-full origin-left bg-primary"
-          style={{
-            transform: useFallback && fallbackPhase === "fill" ? "scaleX(1)" : "scaleX(0)",
-            transition: useFallback ? "transform 500ms ease-out" : undefined,
-          }}
-        />
-      </div>
-
-      {/* Accessible skip control for keyboard / fast bypass */}
-      <button
-        type="button"
-        onClick={triggerEarlyExit}
-        className="mt-5 rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground opacity-60 transition-opacity hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring"
+      {/* Minimal progress hairline positioned outside logo center */}
+      <div
+        ref={chromeRef}
+        className="pointer-events-none fixed inset-x-0 bottom-10 z-20 flex flex-col items-center"
       >
-        Skip
-      </button>
+        <div className="h-[2px] w-32 overflow-hidden rounded-full bg-border/60 sm:w-44">
+          <div
+            ref={progressBarRef}
+            className="h-full w-full origin-left bg-primary"
+            style={{
+              transform: useFallback && fallbackPhase === "fill" ? "scaleX(1)" : "scaleX(0)",
+              transition: useFallback ? "transform 500ms ease-out" : undefined,
+            }}
+          />
+        </div>
+      </div>
     </div>
   );
 }
@@ -901,8 +973,8 @@ function FallbackAcmLogo({ phase, viewBox }: { phase: "draw" | "fill"; viewBox: 
   if (imgFailed) {
     return (
       <div className="text-center">
-        <div className="text-5xl font-extrabold tracking-tight text-foreground">acm</div>
-        <div className="mt-1 text-sm font-semibold text-primary">Student Chapter</div>
+        <div className="text-[58px] leading-[1.05] tracking-tight text-foreground">acm</div>
+        <div className="mt-1 text-[24px] leading-[1.25] text-primary">Student Chapter</div>
       </div>
     );
   }

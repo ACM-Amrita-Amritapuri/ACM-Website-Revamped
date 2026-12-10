@@ -42,22 +42,38 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
   };
 
   it("orders faculty by professional role hierarchy while preserving equivalent order", () => {
-    const shuffled = [FACULTY_DATA[2]!, FACULTY_DATA[1]!, FACULTY_DATA[3]!, FACULTY_DATA[0]!];
-    const sorted = sortFacultyByHierarchy(shuffled);
+    const sample = [
+      FACULTY_DATA[1]!,
+      FACULTY_DATA[0]!,
+      FACULTY_DATA[2]!,
+      {
+        id: "chair-test",
+        name: "Dr. Test Chair",
+        designation: "Chairperson",
+        department: "ACM Amritapuri",
+        photo: "/team/binupk.webp",
+      },
+    ];
+    const sorted = sortFacultyByHierarchy(sample);
     expect(sorted.map((m) => m.designation)).toEqual([
       "Chairperson",
       "Faculty Sponsor",
       "Executive Committee Member",
       "Executive Committee Member",
     ]);
-    expect(sorted[2]!.id).toBe(FACULTY_DATA[2]!.id);
-    expect(sorted[3]!.id).toBe(FACULTY_DATA[3]!.id);
+    expect(sorted[2]!.id).toBe(FACULTY_DATA[1]!.id);
+    expect(sorted[3]!.id).toBe(FACULTY_DATA[2]!.id);
   });
 
-  it("renders all 8 landscape 4:3 cards, 3D depth transforms, and advances at ~1s cadence", () => {
+  it("renders remaining 6 landscape 4:3 cards without Jyothisha/Priya or pause button, and advances at ~1s cadence", () => {
     vi.useFakeTimers();
     render(<FacultyExperience />);
     advanceFrames(2);
+
+    expect(FACULTY_DATA).toHaveLength(6);
+    expect(screen.queryByText(/Jyothis/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Priya/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pause|play/i })).not.toBeInTheDocument();
 
     const showcase = screen.getByRole("region", {
       name: "Faculty 3D perspective showcase",
@@ -70,7 +86,7 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
       expect(btn).toBeDefined();
       return btn!;
     });
-    expect(queueCards).toHaveLength(8);
+    expect(queueCards).toHaveLength(6);
 
     for (const card of queueCards) {
       const w = parseFloat(card.style.width);
@@ -84,7 +100,7 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     expect(queueCards[1]!.dataset["featured"]).toBe("false");
     expect(parseFloat(queueCards[1]!.style.opacity)).toBeLessThan(1);
 
-    // ~1 second auto-advance advances from Chairperson to Faculty Sponsor
+    // ~1 second auto-advance advances automatically from Faculty Sponsor to Executive Committee Member
     act(() => {
       vi.advanceTimersByTime(1100);
     });
@@ -96,14 +112,22 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
   });
 
   it("renders alternating Image-Left / Details-Left full-screen profiles and supports queue jump", () => {
-    const { unmount } = render(<FacultyExperience />);
+    const { container, unmount } = render(<FacultyExperience />);
     advanceFrames(2);
+
+    expect(container.querySelector("[data-cosmic-atmosphere]")).toBeInTheDocument();
+    const facultyRoot = container.firstElementChild as HTMLElement;
+    expect(facultyRoot.className).toContain("abril-fatface-regular");
+    expect(facultyRoot.className).toContain("acm-faculty-typography");
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Mentors who make it possible\./i }).className,
+    ).toContain("text-[34px]");
 
     const detailsSection = screen.getByRole("region", {
       name: "Detailed faculty profiles",
     });
     const profiles = within(detailsSection).getAllByRole("article");
-    expect(profiles).toHaveLength(8);
+    expect(profiles).toHaveLength(6);
 
     profiles.forEach((profile, index) => {
       expect(profile.getAttribute("data-layout")).toBe(
@@ -115,11 +139,11 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     const featureButtons = within(detailsSection).getAllByRole("button", {
       name: "Feature in 3D Queue",
     });
-    fireEvent.click(featureButtons[7]!);
+    fireEvent.click(featureButtons[5]!);
     advanceFrames(18);
 
     expect(
-      screen.getByRole("heading", { level: 2, name: FACULTY_DATA[7]!.name }),
+      screen.getByRole("heading", { level: 2, name: FACULTY_DATA[5]!.name }),
     ).toBeInTheDocument();
 
     // Keyboard & Next button navigation

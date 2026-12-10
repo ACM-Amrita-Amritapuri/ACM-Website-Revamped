@@ -5,7 +5,7 @@ import { AlumniYearReel, type AlumniYearCardData } from "@/components/AlumniYear
 const COHORTS: AlumniYearCardData[] = [
   {
     year: "2025-26",
-    count: 10,
+    count: 11,
     photos: [
       "/team/vasu.webp",
       "/team/johan.webp",
@@ -17,7 +17,10 @@ const COHORTS: AlumniYearCardData[] = [
       "/team/shyam.webp",
       "/team/abhinavglitch.webp",
       "/team/aditi.webp",
+      "/team/alumni-2025-26.jpg",
     ],
+    photoPositions: ["50% 48%", ...Array(9).fill(undefined), "50% 12%"],
+    photoScales: [0.88, ...Array(9).fill(undefined), 1.04],
     eraLabel: "Era IV",
   },
   {
@@ -113,8 +116,12 @@ describe("AlumniYearReel", () => {
     render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
 
     const region = screen.getByRole("region", { name: "ACM Alumni Cohorts" });
+    expect(region.className).toContain("abril-fatface-regular");
+    expect(region.className).toContain("acm-alumni-typography");
+    expect(region.className).not.toContain("acm-alumni-light");
     expect(region.className).toContain("from-background");
     expect(region.className).not.toContain("bg-black");
+    expect(region.querySelector("[data-cosmic-atmosphere]")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /A Living Legacy of Builders & Mentors/i }),
     ).toBeInTheDocument();
@@ -135,6 +142,14 @@ describe("AlumniYearReel", () => {
       const imgs = Array.from(button.querySelectorAll("img"));
       expect(imgs).toHaveLength(cohort.photos.length);
       expect(imgs.map((el) => el.getAttribute("src"))).toEqual(cohort.photos);
+      expect(button.querySelector("[data-alumni-year-backdrop]")).toBeNull();
+      if (cohort.year === "2025-26") {
+        expect(imgs).toHaveLength(11);
+        expect(imgs[0]?.style.objectPosition).toBe("50% 48%");
+        expect(imgs[0]?.style.transform).toBe("scale(0.88)");
+        expect(imgs[10]?.getAttribute("src")).toBe("/team/alumni-2025-26.jpg");
+        expect(imgs[10]?.style.objectPosition).toBe("50% 12%");
+      }
     }
   });
 

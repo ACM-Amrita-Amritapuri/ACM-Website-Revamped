@@ -504,7 +504,7 @@
 .fac-queue-sticky {
   position: sticky;
   top: 0;
-  height: clamp(500px, calc(100dvh - 88px), 820px);
+  min-height: clamp(540px, calc(100dvh - 88px), 860px);
 }
 .fac-stage-glow {
   position: absolute;
@@ -523,7 +523,7 @@
   filter: blur(18px);
 }
 .fac-queue-stage {
-  height: clamp(220px, 44dvh, 410px);
+  height: clamp(190px, 38dvh, 360px);
   perspective: 1450px;
   perspective-origin: 50% 46%;
   touch-action: pan-y;
@@ -641,3 +641,303 @@
     transform: none !important;
   }
 }
+
+.abril-fatface-regular {
+  font-family: "Abril Fatface", serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Heading vs body font pairing: Abril Fatface for main headings & subheadings, Manrope sans-serif for paragraphs & regular UI text */
+.acm-home-typography,
+.acm-loading-typography,
+.acm-faculty-typography,
+.acm-alumni-typography {
+  --font-home-serif: "Abril Fatface", serif;
+  --font-body-sans: var(--font-sans);
+  font-family: var(--font-body-sans);
+  text-rendering: optimizeLegibility;
+}
+.acm-home-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral),
+.acm-home-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral) :is(span, b),
+.acm-loading-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral),
+.acm-loading-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral) :is(span, b),
+.acm-faculty-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral),
+.acm-faculty-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral) :is(span, b),
+.acm-alumni-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral),
+.acm-alumni-typography :is(h1, h2, h3, h4, .acm-home-heading, .acm-subheading, .acm-home-numeral) :is(span, b) {
+  font-family: var(--font-home-serif);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.005em;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+.acm-home-typography :is(p:not(.acm-home-heading):not(.acm-subheading), button, a, label),
+.acm-loading-typography :is(p:not(.acm-home-heading):not(.acm-subheading), button, a, label),
+.acm-faculty-typography :is(p:not(.acm-home-heading):not(.acm-subheading), button, a, label),
+.acm-alumni-typography :is(p:not(.acm-home-heading):not(.acm-subheading), button, a, label) {
+  font-family: var(--font-body-sans);
+}
+.acm-home-typography .acm-home-eyebrow {
+  font-family: var(--font-body-sans);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.14em;
+}
+.acm-home-typography .acm-home-nav {
+  font-family: var(--font-body-sans);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: 0.03em;
+}
+.acm-home-typography .acm-home-mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Complementary adaptive gradient colors for the two animated blueprint text lines */
+.acm-blueprint-gradient-text {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+[data-blueprint-line="right"][data-blueprint-contrast="light"] [data-blueprint-primary] {
+  background-image: linear-gradient(120deg, #f8fafc 0%, #dbeafe 40%, #7dd3fc 75%, #3b82f6 100%);
+  filter: drop-shadow(0 2px 14px rgba(2, 6, 23, 0.92));
+}
+[data-blueprint-line="left"][data-blueprint-contrast="light"] [data-blueprint-primary] {
+  background-image: linear-gradient(120deg, #bae6fd 0%, #f1f5f9 45%, #93c5fd 78%, #60a5fa 100%);
+  filter: drop-shadow(0 2px 14px rgba(2, 6, 23, 0.92));
+}
+[data-blueprint-line][data-blueprint-contrast="light"] [data-blueprint-eyebrow] {
+  background-image: linear-gradient(90deg, #93c5fd 0%, #e0f2fe 55%, #60a5fa 100%);
+  filter: drop-shadow(0 1px 10px rgba(2, 6, 23, 0.88));
+}
+[data-blueprint-line="right"][data-blueprint-contrast="blue"] [data-blueprint-primary] {
+  background-image: linear-gradient(120deg, #ffffff 0%, #e0f2fe 52%, #93c5fd 100%);
+  filter: drop-shadow(0 2px 14px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 8px rgba(2, 6, 23, 0.82));
+}
+[data-blueprint-line="left"][data-blueprint-contrast="blue"] [data-blueprint-primary] {
+  background-image: linear-gradient(120deg, #e0f2fe 0%, #ffffff 48%, #bae6fd 100%);
+  filter: drop-shadow(0 2px 14px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 8px rgba(2, 6, 23, 0.82));
+}
+[data-blueprint-line][data-blueprint-contrast="blue"] [data-blueprint-eyebrow] {
+  background-image: linear-gradient(90deg, #ffffff 0%, #bae6fd 58%, #7dd3fc 100%);
+  filter: drop-shadow(0 1px 10px rgba(2, 6, 23, 0.92));
+}
+[data-blueprint-line="right"][data-blueprint-contrast="dark"] [data-blueprint-primary] {
+  background-image: linear-gradient(120deg, #e0f2fe 0%, #7dd3fc 46%, #2563eb 100%);
+  filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(2, 6, 23, 0.86));
+}
+[data-blueprint-line="left"][data-blueprint-contrast="dark"] [data-blueprint-primary] {
+  background-image: linear-gradient(120deg, #bae6fd 0%, #f1f5f9 44%, #3b82f6 100%);
+  filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(2, 6, 23, 0.86));
+}
+[data-blueprint-line][data-blueprint-contrast="dark"] [data-blueprint-eyebrow] {
+  background-image: linear-gradient(90deg, #93c5fd 0%, #e0f2fe 52%, #3b82f6 100%);
+  filter: drop-shadow(0 1px 8px rgba(2, 6, 23, 0.94));
+}
+.acm-blueprint-runway {
+  height: clamp(3200px, 420dvh, 4500px);
+}
+.acm-diag-runway {
+  height: clamp(3700px, 500dvh, 5600px);
+  background: linear-gradient(
+    180deg,
+    #f8fafd 0%,
+    #eef4fc 42%,
+    #e7f0fb 74%,
+    var(--background) 100%
+  );
+}
+.dark .acm-diag-runway {
+  background: linear-gradient(
+    180deg,
+    #020409 0%,
+    #050c18 22%,
+    #091529 52%,
+    #060f1e 80%,
+    #020409 100%
+  );
+}
+
+/* Stage 2+ cosmic atmosphere: smooth linear-gradient depth + subtle radial glow & starfield */
+.acm-cosmic-atmosphere {
+  background:
+    linear-gradient(
+      142deg,
+      rgba(248, 250, 253, 0.94) 0%,
+      rgba(235, 243, 253, 0.9) 45%,
+      rgba(224, 237, 252, 0.92) 76%,
+      rgba(244, 248, 253, 0.96) 100%
+    ),
+    radial-gradient(
+      ellipse 92% 78% at 50% calc(46% - var(--cosmic-p, 0) * 5%),
+      #edf3fc 0%,
+      #f4f7fc 52%,
+      var(--background) 100%
+    );
+}
+.dark .acm-cosmic-atmosphere {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(2, 5, 11, 0.96) 0%,
+      rgba(6, 15, 30, 0.88) 32%,
+      rgba(11, 26, 50, 0.84) 56%,
+      rgba(6, 14, 28, 0.9) 80%,
+      rgba(2, 4, 9, 0.98) 100%
+    ),
+    radial-gradient(
+      ellipse 94% 80% at 50% calc(48% - var(--cosmic-p, 0) * 6%),
+      #0b162a 0%,
+      #060b16 48%,
+      #03050b 82%,
+      #020307 100%
+    );
+}
+
+.acm-cosmic-nebula,
+.acm-cosmic-beam,
+.acm-cosmic-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.acm-cosmic-nebula {
+  background:
+    radial-gradient(
+      ellipse 56% 48% at calc(50% + (var(--cosmic-p, 0) - 0.35) * 14%)
+        calc(46% + var(--cosmic-p, 0) * 4%),
+      rgba(0, 133, 202, 0.085) 0%,
+      rgba(59, 130, 246, 0.05) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 42% 36% at calc(32% + var(--cosmic-p, 0) * 28%)
+        calc(62% - var(--cosmic-p, 0) * 18%),
+      rgba(56, 189, 248, 0.055) 0%,
+      transparent 72%
+    );
+}
+.dark .acm-cosmic-nebula {
+  background:
+    radial-gradient(
+      ellipse 60% 50% at calc(50% + (var(--cosmic-p, 0) - 0.35) * 14%)
+        calc(46% + var(--cosmic-p, 0) * 4%),
+      rgba(0, 133, 202, 0.16) 0%,
+      rgba(37, 99, 235, 0.09) 38%,
+      rgba(15, 23, 42, 0.04) 64%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 44% 38% at calc(32% + var(--cosmic-p, 0) * 28%)
+        calc(62% - var(--cosmic-p, 0) * 18%),
+      rgba(56, 189, 248, 0.075) 0%,
+      rgba(30, 64, 175, 0.045) 45%,
+      transparent 78%
+    );
+}
+
+.acm-cosmic-beam {
+  background:
+    linear-gradient(
+      128deg,
+      transparent 18%,
+      rgba(37, 99, 235, 0.035) 46%,
+      rgba(0, 133, 202, 0.04) 52%,
+      transparent 78%
+    );
+}
+.dark .acm-cosmic-beam {
+  background:
+    linear-gradient(
+      128deg,
+      transparent 16%,
+      rgba(56, 145, 248, 0.045) 42%,
+      rgba(0, 133, 202, 0.06) 50%,
+      rgba(30, 64, 175, 0.03) 58%,
+      transparent 82%
+    ),
+    linear-gradient(
+      234deg,
+      transparent 22%,
+      rgba(96, 165, 250, 0.032) 48%,
+      transparent 74%
+    );
+}
+
+.acm-cosmic-vignette {
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(15, 23, 42, 0.06) 0%,
+      transparent 12%
+    ),
+    radial-gradient(
+      ellipse 88% 82% at 50% 48%,
+      transparent 54%,
+      rgba(15, 23, 42, 0.045) 100%
+    );
+}
+.dark .acm-cosmic-vignette {
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.65) 0%,
+      rgba(2, 4, 9, 0.22) 10%,
+      transparent 24%,
+      transparent 80%,
+      rgba(1, 3, 8, 0.45) 100%
+    ),
+    radial-gradient(
+      ellipse 86% 80% at 50% 48%,
+      transparent 44%,
+      rgba(1, 3, 7, 0.68) 100%
+    );
+}
+
+/* Alumni & Faculty stages harmonized with the cosmic backdrop */
+.dark .acm-alumni-cosmic-stage,
+.dark .fac-page {
+  background: #020409;
+  background-image: none;
+}
+.acm-alumni-reel-edge-left {
+  background: linear-gradient(
+    to right,
+    var(--background) 0%,
+    color-mix(in oklab, var(--background) 75%, transparent) 55%,
+    transparent 100%
+  );
+}
+.acm-alumni-reel-edge-right {
+  background: linear-gradient(
+    to left,
+    var(--background) 0%,
+    color-mix(in oklab, var(--background) 75%, transparent) 55%,
+    transparent 100%
+  );
+}
+.dark .acm-alumni-reel-edge-left {
+  background: linear-gradient(
+    to right,
+    rgba(2, 4, 9, 0.94) 0%,
+    rgba(3, 6, 12, 0.58) 55%,
+    transparent 100%
+  );
+}
+.dark .acm-alumni-reel-edge-right {
+  background: linear-gradient(
+    to left,
+    rgba(2, 4, 9, 0.94) 0%,
+    rgba(3, 6, 12, 0.58) 55%,
+    transparent 100%
+  );
+}
+
+

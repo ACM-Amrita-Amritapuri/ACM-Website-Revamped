@@ -36,22 +36,6 @@ export function SearchAnimation({ onComplete, query = SEARCH_QUERY }: SearchAnim
     onCompleteRef.current();
   }, []);
 
-  const triggerEarlyExit = useCallback(() => {
-    if (completedRef.current) return;
-    setPhase("exiting");
-    window.setTimeout(finish, 260);
-  }, [finish]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        triggerEarlyExit();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [triggerEarlyExit]);
-
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -124,36 +108,36 @@ export function SearchAnimation({ onComplete, query = SEARCH_QUERY }: SearchAnim
       data-testid="acm-search-animation"
       role="status"
       aria-label={`Searching for ${query}`}
-      className="acm-search-stage fixed inset-0 z-50 flex flex-col items-center justify-center px-4"
+      className="abril-fatface-regular acm-loading-typography acm-search-stage fixed inset-0 z-50 flex flex-col items-center justify-center px-4"
     >
       <div
         data-exiting={isExiting ? "true" : "false"}
-        className="acm-search-content flex w-full max-w-[380px] flex-col items-center sm:max-w-[440px]"
+        className="acm-search-content flex w-full max-w-[440px] flex-col items-center sm:max-w-[540px]"
       >
         <div
           data-submitted={isSubmitted ? "true" : "false"}
-          className="acm-search-pill flex w-full items-center gap-3 rounded-full px-4 py-2.5 sm:px-5 sm:py-3"
+          className="acm-search-pill flex w-full items-center gap-3 rounded-full px-4 py-3 sm:px-5 sm:py-3.5"
         >
           <Search
-            className="h-4 w-4 shrink-0 text-muted-foreground sm:h-[18px] sm:w-[18px]"
+            className="h-5 w-5 shrink-0 text-muted-foreground sm:h-[22px] sm:w-[22px]"
             aria-hidden="true"
           />
-          <div className="flex min-w-0 flex-1 items-center text-sm font-semibold tracking-tight text-foreground sm:text-base">
+          <div className="flex min-w-0 flex-1 items-center font-sans text-lg font-semibold leading-[1.25] tracking-tight text-foreground sm:text-xl">
             <span ref={textRef} className="truncate" aria-hidden="true" />
             <span className="sr-only">{query}</span>
             {!isSubmitted && (
               <span
                 aria-hidden="true"
-                className="acm-search-caret ml-0.5 inline-block h-4 w-[2px] shrink-0 rounded-full sm:h-5"
+                className="acm-search-caret ml-0.5 inline-block h-6 w-[2px] shrink-0 rounded-full sm:h-7"
               />
             )}
           </div>
           <div
             data-active={isSubmitted ? "true" : "false"}
             aria-hidden="true"
-            className="acm-search-submit flex h-7 w-7 shrink-0 items-center justify-center rounded-full sm:h-8 sm:w-8"
+            className="acm-search-submit flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9"
           >
-            <CornerDownLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <CornerDownLeft className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
           </div>
         </div>
 
@@ -168,14 +152,6 @@ export function SearchAnimation({ onComplete, query = SEARCH_QUERY }: SearchAnim
           <span className="acm-search-dot h-1.5 w-1.5 rounded-full" />
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={triggerEarlyExit}
-        className="mt-8 rounded-full px-3 py-1 text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground opacity-60 transition-opacity hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring"
-      >
-        Skip
-      </button>
     </div>
   );
 }
