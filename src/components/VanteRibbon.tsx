@@ -5,13 +5,21 @@ import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 
 const WORK = SIG_GROUPS.map((sig) => ({ id: sig.id, title: sig.title, src: sig.video }));
-const clamp=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
-const span=(p:number,a:number,b:number)=>clamp((p-a)/(b-a));
-const out=(t:number)=>1-(1-t)**3;
-const ease=(t:number)=>t*t*(3-2*t);
-type GridRect={x:number;y:number;w:number;h:number;vw:number;vh:number;c:number;r:number};
-
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const out = (t: number) => 1 - (1 - t) ** 3;
+const ease = (t: number) => t * t * (3 - 2 * t);
+type GridRect = {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vw: number;
+  vh: number;
+  c: number;
+  r: number;
+};
 
 export function VanteRibbon({ onNavigate }: { onNavigate: (page: typeof SIG_GROUPS[number]["id"]) => void }){
  const track=useRef<HTMLDivElement>(null),stage=useRef<HTMLElement>(null),canvas=useRef<HTMLCanvasElement>(null),ready=useRef(false);

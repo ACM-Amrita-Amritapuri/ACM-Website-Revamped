@@ -9,6 +9,12 @@ describe("SIG ribbon collection", () => {
       "sig-glitch",
       "sig-ai",
     ]);
+    expect(SIG_GROUPS.map((sig) => sig.id)).toEqual([
+      "sig-cyber",
+      "sig-web",
+      "sig-glitch",
+      "sig-ai",
+    ]);
     expect(new Set(SIG_GROUPS.map((sig) => sig.image)).size).toBe(4);
     expect(SIG_GROUPS.every((sig) => sig.image.startsWith("/__l5e/assets-v1/"))).toBe(true);
   });

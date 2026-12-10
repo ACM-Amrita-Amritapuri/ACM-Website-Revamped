@@ -65,6 +65,9 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     const ro = new ResizeObserver(([e]) => {
       if (e) setBox({ w: e.contentRect.width, h: e.contentRect.height });
     });
+    const ro = new ResizeObserver(([e]) => {
+      if (e) setBox({ w: e.contentRect.width, h: e.contentRect.height });
+    });
     ro.observe(el);
     setNow(new Date());
     const t = setInterval(() => setNow(new Date()), 15000);

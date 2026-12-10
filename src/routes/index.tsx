@@ -31,7 +31,16 @@ export const Route = createFileRoute("/")({
         content:
           "ACM Amritapuri is where curious students build, research, compete, and shape what comes next.",
       },
+      {
+        name: "description",
+        content:
+          "ACM Amritapuri is where curious students build, research, compete, and shape what comes next.",
+      },
       { property: "og:title", content: "ACM Amritapuri — Fueling curiosity" },
+      {
+        property: "og:description",
+        content: "Explore ACM Amritapuri's SIGs, events, core team, faculty and alumni.",
+      },
       {
         property: "og:description",
         content: "Explore ACM Amritapuri's SIGs, events, core team, faculty and alumni.",
