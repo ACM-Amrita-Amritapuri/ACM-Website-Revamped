@@ -35,7 +35,6 @@ export function VanteRibbon({
   onNavigateRef.current = onNavigate;
   const line1 = useRef<HTMLDivElement>(null),
     line2 = useRef<HTMLDivElement>(null),
-    cap = useRef<HTMLDivElement>(null),
     hint = useRef<HTMLDivElement>(null),
     pager = useRef<HTMLDivElement>(null),
     glow = useRef<HTMLDivElement>(null),
@@ -47,9 +46,9 @@ export function VanteRibbon({
       gl = canvas.current;
     if (!root || !view || !gl) return;
     let dead = false,
-      raf = 0,
-      target = 0.1,
-      p = 0.1,
+    raf = 0,
+    target = 0.1,
+    p = 0.1,
       renderer: THREE.WebGLRenderer | undefined;
     const scene = new THREE.Scene(),
       camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -241,10 +240,6 @@ export function VanteRibbon({
         run = mix(-50, 76, span(p, 0, 0.58));
       if (line1.current) line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
       if (line2.current) line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
-      if (cap.current) {
-        cap.current.style.opacity = String(1 - span(p, 0.52, 0.57));
-        cap.current.style.transform = `translate(-50%,calc(-50% + ${rise * 34}vh))`;
-      }
       const intro = 1 - span(p, 0, 0.05);
       [hint.current, pager.current, cross.current, glow.current].forEach((el) => {
         if (el) el.style.opacity = String(intro);
@@ -458,6 +453,7 @@ export function VanteRibbon({
           scrollerRef={scrollViewport}
           rangeRef={track}
           ambient
+          imageSrc="/sigs/sigs-overview-bg.jpg"
         />
         <h1 className="vante-heading" aria-label="Our SIGs">
           <div className="vante-hl" ref={line1}>
@@ -467,9 +463,6 @@ export function VanteRibbon({
             <span>SIGS</span>
           </div>
         </h1>
-        <div className="vante-cap" ref={cap}>
-          Exploring ideas through daily design practice.
-        </div>
         <div className="vante-glow" ref={glow} />
         <div className="vante-cross" ref={cross}>
           <i>+</i>

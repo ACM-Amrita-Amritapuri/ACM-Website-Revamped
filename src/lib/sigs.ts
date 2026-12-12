@@ -1329,9 +1329,10 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       "Shipped 2D, physics platformer, tactical puzzle, space shooter & 3D Unreal Engine builds",
     ],
     members: [
-      { name: "Monish", tier: "Core", role: "Gameplay Programming", specialty: "Engineer" },
-      { name: "Jaswanth", tier: "Core", role: "Graphics & Shaders", specialty: "Artist" },
-      { name: "Madhav", tier: "Core", role: "Graphics & Shaders", specialty: "Artist" },
+      { name: "Parth", tier: "Core", role: "Glitch Lead", specialty: "Lead", photo: "/team/parth-glitch-lead.jpg" },
+      { name: "Marella Jaswanth", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/marella-jaswanth.jpg" },
+      { name: "Alandev JS", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/alandev-js.jpg" },
+      { name: "Meera Krishna S", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/meera-krishna-s.jpg" },
     ],
     whyJoin: {
       eyebrow: "WHY JOIN GLITCH",
