@@ -12,7 +12,7 @@ import { ArrowLeft, Code2, Cpu, Gamepad2, Shield } from "lucide-react";
 import { getTeamPhoto, SIG_GROUPS, type SigKey } from "@/lib/sigs";
 import { CyberLock3D } from "./CyberLock3D";
 import { GlitchConsole3D, type ConsoleMotionState } from "./GlitchConsole3D";
-import { ScrollGlyphAnimation } from "./ScrollGlyphAnimation";
+import { ScrollScrubVideo } from "./ScrollScrubVideo";
 import { WebPhone3D } from "./WebPhone3D";
 import "./SigShowcase.css";
 
@@ -171,6 +171,7 @@ function buildVideoCurve(
 
   const first = sections[0]!;
   const waypoints: PathPoint[] = [];
+  const sweepWaypointIndices = new Set<number>();
   const start = {
     x: -W * 0.08,
     y: first.node.y - Math.max(isNarrow ? 160 : 180, W * 0.18),
@@ -201,34 +202,59 @@ function buildVideoCurve(
       continue;
     }
 
-    const verticalGap = Math.max(1, next.node.y - runout.y);
-    const sweepY = Math.max(runout.y + 48, next.node.y - Math.max(140, verticalGap * 0.28));
+    const sweepY = runout.y + (next.node.y - runout.y) * 0.55;
+    // Keep the broad turn inside the canvas. Two distant sweep points made
+    // the spline overshoot the left edge and double back into a visible kink.
+    sweepWaypointIndices.add(waypoints.length);
     waypoints.push(
       {
-        x: Math.max(-W * 0.12, next.node.x - W * (isNarrow ? 0.23 : 0.42)),
-        y: runout.y + (sweepY - runout.y) * 0.72,
+        x: Math.max(W * 0.06, next.node.x - W * (isNarrow ? 0.18 : 0.32)),
+        y: sweepY,
       },
-      { x: next.node.x - Math.max(32, W * (isNarrow ? 0.1 : 0.12)), y: sweepY },
       next.node,
     );
   }
 
   // Convert one gently rounded spline through the layout waypoints into cubic
-  // segments. Shared tangents keep the line moving freely through every join.
+  // segments. Shared, distance-limited tangents keep short joins from bulging.
   const tension = 0.72;
+  const tangents = waypoints.map((point, index) => {
+    const previous = waypoints[Math.max(0, index - 1)]!;
+    const following = waypoints[Math.min(waypoints.length - 1, index + 1)]!;
+    const incomingLength = Math.hypot(point.x - previous.x, point.y - previous.y);
+    const outgoingLength = Math.hypot(following.x - point.x, following.y - point.y);
+    const segmentLengths = [incomingLength, outgoingLength].filter((length) => length > 0);
+    const maxHandle = (segmentLengths.length > 0 ? Math.min(...segmentLengths) : 0) * 0.42;
+
+    if (sweepWaypointIndices.has(index)) {
+      const verticalDirection = Math.sign(following.y - previous.y) || 1;
+      return { x: 0, y: verticalDirection * Math.min(maxHandle, W * 0.12) };
+    }
+
+    let tangent = {
+      x: ((following.x - previous.x) / 6) * tension,
+      y: ((following.y - previous.y) / 6) * tension,
+    };
+    const tangentLength = Math.hypot(tangent.x, tangent.y);
+    if (tangentLength > maxHandle) {
+      const scale = maxHandle / tangentLength;
+      tangent = { x: tangent.x * scale, y: tangent.y * scale };
+    }
+    return tangent;
+  });
   let d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
   for (let i = 0; i < waypoints.length - 1; i++) {
-    const previous = waypoints[Math.max(0, i - 1)]!;
     const current = waypoints[i]!;
     const next = waypoints[i + 1]!;
-    const following = waypoints[Math.min(waypoints.length - 1, i + 2)]!;
+    const tangent = tangents[i]!;
+    const nextTangent = tangents[i + 1]!;
     const control1 = {
-      x: current.x + ((next.x - previous.x) / 6) * tension,
-      y: current.y + ((next.y - previous.y) / 6) * tension,
+      x: current.x + tangent.x,
+      y: current.y + tangent.y,
     };
     const control2 = {
-      x: next.x - ((following.x - current.x) / 6) * tension,
-      y: next.y - ((following.y - current.y) / 6) * tension,
+      x: next.x - nextTangent.x,
+      y: next.y - nextTangent.y,
     };
     d += ` C ${control1.x.toFixed(1)} ${control1.y.toFixed(1)}, ${control2.x.toFixed(1)} ${control2.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
   }
@@ -681,7 +707,7 @@ export function SigShowcase({
       {/* STICKY VIDEO SEQUENCE: 00:00 (3D Prism) -> 00:01-00:02 (Members flying forward from Z-depth) */}
       <section ref={stageTrackRef} className="sv-stage-track">
         <div className="sv-stage">
-          <ScrollGlyphAnimation
+          <ScrollScrubVideo
             key={`${sig.id}-stage`}
             scrollerRef={scrollerRef}
             accentColor={theme.glyphAccent}
@@ -732,6 +758,7 @@ export function SigShowcase({
 
           {/* 00:01 - 00:02 — Pitch-Black 3D Z-Depth Member Tunnel */}
           <div ref={tunnelLayerRef} className="sv-tunnel-layer">
+            <h2 className="sv-tunnel-heading">SIG MEMBERS</h2>
             <div ref={tunnelWorldRef} className="sv-tunnel-world">
               {tunnelMembers.map((member, idx) => (
                 <div
@@ -756,7 +783,7 @@ export function SigShowcase({
 
       {/* 00:03 - 00:04 — Clean Editorial Canvas + Flowing Neon Pathway */}
       <section className="sv-curve-section">
-        <ScrollGlyphAnimation
+        <ScrollScrubVideo
           key={`${sig.id}-pathway`}
           scrollerRef={scrollerRef}
           accentColor={theme.glyphAccent}
