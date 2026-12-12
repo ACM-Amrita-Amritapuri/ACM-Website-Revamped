@@ -177,6 +177,12 @@ function buildVideoCurve(
     y: first.node.y - Math.max(isNarrow ? 160 : 180, W * 0.18),
   };
   waypoints.push(start);
+  sweepWaypointIndices.add(waypoints.length);
+  waypoints.push({
+    x: start.x + (first.node.x - start.x) * 0.52,
+    y: start.y + (first.node.y - start.y) * 0.52 - Math.max(isNarrow ? 48 : 64, W * 0.04),
+  });
+  waypoints.push(first.node);
 
   for (let i = 0; i < sections.length; i++) {
     const current = sections[i]!;
@@ -186,7 +192,6 @@ function buildVideoCurve(
       x: current.card.right + Math.min(W * 0.1, rightRoom * 0.4),
       y: current.card.bottom + Math.max(64, W * 0.05),
     };
-    if (i === 0) waypoints.push(current.node);
     waypoints.push(
       { x: current.card.left, y: current.card.centerY },
       { x: current.card.right, y: current.card.centerY },
@@ -352,7 +357,6 @@ export function SigShowcase({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const stageTrackRef = useRef<HTMLDivElement>(null);
   const introLayerRef = useRef<HTMLDivElement>(null);
-  const introTextRef = useRef<HTMLDivElement>(null);
   const consoleMotionRef = useRef<ConsoleMotionState>({ px: 0, py: 0, scrollU: 0, scale: 1 });
   const tunnelLayerRef = useRef<HTMLDivElement>(null);
   const tunnelWorldRef = useRef<HTMLDivElement>(null);
@@ -504,15 +508,12 @@ export function SigShowcase({
     };
 
     const applyStage = (s: number) => {
-      // Act 1 (00:00): s in [0 .. 0.30] -> Repeating band + 3D prism / console / key-unlock lock
+      // Act 1 (00:00): s in [0 .. 0.30] -> 3D prism / console / key-unlock lock
       const introU = Math.min(1, s / 0.25);
       if (introLayerRef.current) {
         const introFade = s < 0.23 ? 1 : Math.max(0, 1 - (s - 0.23) / 0.09);
         introLayerRef.current.style.opacity = introFade.toFixed(3);
         introLayerRef.current.style.visibility = introFade > 0.01 ? "visible" : "hidden";
-      }
-      if (introTextRef.current) {
-        introTextRef.current.style.transform = `translate3d(${(-introU * 14).toFixed(2)}vw, 0, 0)`;
       }
       const zoomPhase = Math.max(0, (s - 0.22) / 0.1);
       consoleMotionRef.current.px = animRef.current.px;
@@ -713,10 +714,10 @@ export function SigShowcase({
             accentColor={theme.glyphAccent}
           />
 
-          {/* 00:00 — White Canvas, Repeating SIG Color Band & 3D Centerpiece */}
+          {/* 00:00 — Video background, moving SIG banner, and 3D centerpiece */}
           <div ref={introLayerRef} className="sv-intro-layer">
             <div className="sv-intro-marquee" aria-hidden="true">
-              <div ref={introTextRef} className="sv-intro-band-scroll">
+              <div className="sv-intro-band-scroll">
                 <div className="sv-intro-band-track">
                   {[...bandText, ...bandText].map((label, idx) => (
                     <span key={`${label}-${idx}`}>{label}</span>

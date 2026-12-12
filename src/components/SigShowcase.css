@@ -197,9 +197,21 @@
 
 @keyframes sv-band-scroll {
   from {
-    transform: translateX(0);
+    transform: translateX(-50%);
   }
   to {
+    transform: translateX(0);
+  }
+}
+
+.sv[data-sig="sig-web"] .sv-intro-marquee {
+  background: linear-gradient(105deg, #50c878 0%, #7fff00 48%, #50c878 100%);
+  box-shadow: 0 18px 50px -18px rgba(127, 255, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-intro-band-track {
+    animation: none;
     transform: translateX(-50%);
   }
 }
@@ -908,11 +920,6 @@
   box-shadow:
     0 0 24px -12px rgba(127, 255, 0, 0.48),
     0 24px 58px -28px rgba(0, 0, 0, 0.85);
-}
-
-.sv[data-sig="sig-web"] .sv-intro-marquee {
-  background: linear-gradient(105deg, #50c878 0%, #7fff00 48%, #50c878 100%);
-  box-shadow: 0 18px 50px -18px rgba(127, 255, 0, 0.4);
 }
 
 .sv[data-sig="sig-web"] .sv-copy-1::before,

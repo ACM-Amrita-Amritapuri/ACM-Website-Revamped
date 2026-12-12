@@ -56,7 +56,9 @@ export function ScrollScrubVideo({
       const duration = video.duration;
       if (!Number.isFinite(duration) || duration <= 0) return;
 
-      const progress = reducedMotion.matches ? 0 : getScrollProgress();
+      const rawProgress = reducedMotion.matches ? 0 : getScrollProgress();
+      // Front-load visible motion on long scroll tracks while preserving both endpoints.
+      const progress = Math.pow(rawProgress, 0.68);
       const targetTime = progress * duration;
       const now = performance.now();
       const targetChanged = Math.abs(targetTime - lastRequestedTime) >= 0.025;
