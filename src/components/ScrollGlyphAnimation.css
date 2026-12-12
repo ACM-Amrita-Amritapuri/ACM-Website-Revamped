@@ -1,0 +1,59 @@
+.sig-scroll-glyphs {
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sig-scroll-glyphs--stage {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+
+.sig-scroll-glyphs--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: var(--sj-vp-h, 100svh);
+  margin-bottom: calc(0px - var(--sj-vp-h, 100svh));
+}
+
+.sig-scroll-glyphs__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--sig-glyph-opacity, 0.055);
+  filter: blur(1px) saturate(0.78);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.sig-scroll-glyphs::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 18% 34%, var(--sig-glyph-accent), transparent 44%),
+    radial-gradient(ellipse at 82% 72%, var(--sig-glyph-accent), transparent 42%);
+  content: "";
+  opacity: var(--sig-glyph-accent-opacity, 0.018);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.sv-curve-section {
+  isolation: isolate;
+}
+
+.sv-curve-section > :not(.sig-scroll-glyphs) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-scroll-glyphs {
+    display: none;
+  }
+}

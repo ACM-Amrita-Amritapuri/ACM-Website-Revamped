@@ -1,0 +1,193 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AlumniYearReel, type AlumniYearCardData } from "@/components/AlumniYearReel";
+
+const COHORTS: AlumniYearCardData[] = [
+  {
+    year: "2025-26",
+    count: 11,
+    photos: [
+      "/team/vasu.webp",
+      "/team/johan.webp",
+      "/team/abhinav2.webp",
+      "/team/ananthan.webp",
+      "/team/keerthana.webp",
+      "/team/advyth1.webp",
+      "/team/vasihnav2.webp",
+      "/team/shyam.webp",
+      "/team/abhinavglitch.webp",
+      "/team/aditi.webp",
+      "/team/alumni-2025-26.jpg",
+    ],
+    photoPositions: ["50% 48%", ...Array(9).fill(undefined), "50% 12%"],
+    photoScales: [0.88, ...Array(9).fill(undefined), 1.04],
+    eraLabel: "Era IV",
+  },
+  {
+    year: "2024-25",
+    count: 7,
+    photos: [
+      "/team/akhil.webp",
+      "/team/hari-blow.webp",
+      "/team/gps-2.webp",
+      "/team/ajan.webp",
+      "/team/lokesh.webp",
+      "/team/surya.webp",
+      "/team/navneeth.webp",
+    ],
+    eraLabel: "Era III",
+  },
+  {
+    year: "2023-24",
+    count: 10,
+    photos: [
+      "/team/adithya.webp",
+      "/team/akarsh2.webp",
+      "/team/aadithyanraju.webp",
+      "/team/dhruvrk.webp",
+      "/team/krishna.webp",
+      "/team/maanav.webp",
+      "/team/kisore.webp",
+      "/team/athul.webp",
+      "/team/gautham.webp",
+      "/team/ashwinsabu.webp",
+    ],
+    eraLabel: "Era II",
+  },
+  {
+    year: "2022-23",
+    count: 5,
+    photos: [
+      "/team/neeraja.webp",
+      "/team/aby.webp",
+      "/team/sudhin.webp",
+      "/team/akhil-s-kumar.webp",
+      "/team/vipin.webp",
+    ],
+    eraLabel: "Era I",
+  },
+];
+
+function extractTranslateX(transform: string): number {
+  const match = /translate3d\((-?[\d.]+)px,/.exec(transform);
+  return match ? Number(match[1]) : NaN;
+}
+
+describe("AlumniYearReel", () => {
+  let now = 0;
+  let rafQueue: Array<{ id: number; cb: FrameRequestCallback }> = [];
+  let nextRafId = 1;
+  let cancelSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    now = 0;
+    rafQueue = [];
+    nextRafId = 1;
+
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextRafId++;
+      rafQueue.push({ id, cb });
+      return id;
+    });
+    cancelSpy = vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      rafQueue = rafQueue.filter((item) => item.id !== id);
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  const advanceFrames = (stepMs: number, count: number) => {
+    for (let i = 0; i < count; i++) {
+      now += stepMs;
+      const batch = [...rafQueue];
+      rafQueue = [];
+      act(() => {
+        for (const item of batch) item.cb(now);
+      });
+    }
+  };
+
+  it("renders all four landscape year cards immediately with each cohort's full member collage", () => {
+    const onSelectYear = vi.fn();
+    render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+
+    const region = screen.getByRole("region", { name: "ACM Alumni Cohorts" });
+    expect(region.className).toContain("abril-fatface-regular");
+    expect(region.className).toContain("acm-alumni-typography");
+    expect(region.className).not.toContain("acm-alumni-light");
+    expect(region.className).toContain("from-background");
+    expect(region.className).not.toContain("bg-black");
+    expect(region.querySelector("[data-cosmic-atmosphere]")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /A Living Legacy of Builders & Mentors/i }),
+    ).toBeInTheDocument();
+
+    for (const cohort of COHORTS) {
+      const button = screen.getByRole("button", { name: cohort.year });
+      expect(button).toBeInTheDocument();
+      expect(screen.queryByText(`${cohort.count} alumni`)).not.toBeInTheDocument();
+      if (cohort.eraLabel) {
+        expect(screen.queryByText(cohort.eraLabel)).not.toBeInTheDocument();
+      }
+
+      const slot = button.parentElement!;
+      const width = parseFloat(slot.style.width);
+      const height = parseFloat(slot.style.height);
+      expect(width).toBeGreaterThan(height);
+
+      const imgs = Array.from(button.querySelectorAll("img"));
+      expect(imgs).toHaveLength(cohort.photos.length);
+      expect(imgs.map((el) => el.getAttribute("src"))).toEqual(cohort.photos);
+      expect(button.querySelector("[data-alumni-year-backdrop]")).toBeNull();
+      if (cohort.year === "2025-26") {
+        expect(imgs).toHaveLength(11);
+        expect(imgs[0]?.style.objectPosition).toBe("50% 48%");
+        expect(imgs[0]?.style.transform).toBe("scale(0.88)");
+        expect(imgs[10]?.getAttribute("src")).toBe("/team/alumni-2025-26.jpg");
+        expect(imgs[10]?.style.objectPosition).toBe("50% 12%");
+      }
+    }
+  });
+
+  it("animates smoothly across frames, pauses on hover, and stops cleanly on selection", () => {
+    const onSelectYear = vi.fn();
+    const { unmount } = render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+
+    const card0 = screen.getByRole("button", { name: "2025-26" });
+    const slot0 = card0.parentElement!;
+    const initialX = extractTranslateX(slot0.style.transform);
+    expect(Number.isFinite(initialX)).toBe(true);
+
+    // Advance 10 frames (~160ms): card glides continuously left
+    advanceFrames(16, 10);
+    const movedX = extractTranslateX(slot0.style.transform);
+    expect(movedX).toBeLessThan(initialX);
+
+    // Hover card 0: velocity eases to pause and hover scale increases
+    fireEvent.mouseEnter(card0);
+    advanceFrames(20, 40);
+    const pausedX1 = extractTranslateX(slot0.style.transform);
+    advanceFrames(20, 10);
+    const pausedX2 = extractTranslateX(slot0.style.transform);
+    expect(Math.abs(pausedX2 - pausedX1)).toBeLessThan(0.05);
+    expect(slot0.style.transform).toContain("scale(1.08");
+
+    // Leave card 0: movement resumes smoothly
+    fireEvent.mouseLeave(card0);
+    advanceFrames(20, 25);
+    const resumedX = extractTranslateX(slot0.style.transform);
+    expect(resumedX).toBeLessThan(pausedX2);
+
+    // Clicking card selects year and cancels animation frame
+    fireEvent.click(screen.getByRole("button", { name: "2023-24" }));
+    expect(onSelectYear).toHaveBeenCalledWith("2023-24");
+    expect(cancelSpy).toHaveBeenCalled();
+
+    unmount();
+    expect(rafQueue).toHaveLength(0);
+  });
+});
