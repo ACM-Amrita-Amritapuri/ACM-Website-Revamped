@@ -170,118 +170,67 @@ function buildVideoCurve(
   if (sections.length === 0) return null;
 
   const first = sections[0]!;
-  const firstTangent = {
-    x: Math.max(24, W * 0.07),
-    y: Math.max(12, W * 0.035),
-  };
+  const waypoints: PathPoint[] = [];
   const start = {
     x: -W * 0.08,
     y: first.node.y - Math.max(isNarrow ? 160 : 180, W * 0.18),
   };
-  let d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
-
-  const appendCurve = (control1: PathPoint, control2: PathPoint, end: PathPoint) => {
-    d += ` C ${control1.x.toFixed(1)} ${control1.y.toFixed(1)}, ${control2.x.toFixed(1)} ${control2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
-  };
-
-  const nodeToCard = (section: PathSection, tangent: PathPoint) => {
-    const gap = Math.max(24, section.card.left - section.node.x);
-    appendCurve(
-      {
-        x: section.node.x + tangent.x * 0.72,
-        y: section.node.y + tangent.y * 0.72,
-      },
-      { x: section.card.left - gap * 0.24, y: section.card.centerY },
-      { x: section.card.left, y: section.card.centerY },
-    );
-
-    const bend = Math.min(section.card.height * 0.08, Math.max(8, W * 0.018));
-    appendCurve(
-      { x: section.card.left + section.card.width * 0.28, y: section.card.centerY },
-      { x: section.card.right - section.card.width * 0.28, y: section.card.centerY - bend },
-      { x: section.card.right, y: section.card.centerY },
-    );
-
-    return { x: section.card.width * 0.28, y: bend };
-  };
-
-  appendCurve(
-    { x: start.x + W * 0.2, y: start.y + Math.max(36, W * 0.05) },
-    { x: first.node.x - firstTangent.x, y: first.node.y - firstTangent.y },
-    first.node,
-  );
-  let exitTangent = nodeToCard(first, firstTangent);
+  waypoints.push(start);
 
   for (let i = 0; i < sections.length; i++) {
     const current = sections[i]!;
     const next = sections[i + 1];
-    const handleX = Math.max(48, W * (isNarrow ? 0.18 : 0.22));
-    const slope = exitTangent.y / Math.max(1, exitTangent.x);
     const rightRoom = Math.max(12, W - current.card.right);
     const runout = {
       x: current.card.right + Math.min(W * 0.1, rightRoom * 0.4),
       y: current.card.bottom + Math.max(64, W * 0.05),
     };
-    const exitHandleX = Math.min(handleX, Math.max(12, (runout.x - current.card.right) * 0.55));
-    const exitControl1 = {
-      x: current.card.right + exitHandleX,
-      y: current.card.centerY + exitHandleX * slope,
-    };
-    const exitControl2 = {
-      x: runout.x + Math.max(12, W * 0.035),
-      y: runout.y - Math.max(16, Math.min(32, (runout.y - current.card.bottom) * 0.4)),
-    };
-    appendCurve(exitControl1, exitControl2, runout);
+    if (i === 0) waypoints.push(current.node);
+    waypoints.push(
+      { x: current.card.left, y: current.card.centerY },
+      { x: current.card.right, y: current.card.centerY },
+      runout,
+    );
 
     if (!next) {
       const tail = {
         x: Math.min(W * 0.78, runout.x - W * (isNarrow ? 0.32 : 0.38)),
         y: Math.max(rect.height + 40, runout.y + Math.max(100, W * 0.14)),
       };
-      appendCurve(
-        {
-          x: runout.x + (runout.x - exitControl2.x) * 0.55,
-          y: runout.y + (runout.y - exitControl2.y) * 0.55,
-        },
-        { x: tail.x + Math.max(30, W * 0.16), y: tail.y - Math.max(40, W * 0.08) },
-        tail,
-      );
+      waypoints.push(tail);
       continue;
     }
 
     const verticalGap = Math.max(1, next.node.y - runout.y);
     const sweepY = Math.max(runout.y + 48, next.node.y - Math.max(140, verticalGap * 0.28));
-    const sweepControl2 = {
-      x: Math.max(-W * 0.12, next.node.x - W * (isNarrow ? 0.23 : 0.42)),
-      y: runout.y + (sweepY - runout.y) * 0.72,
-    };
-    const sweepPoint = {
-      x: next.node.x - Math.max(32, W * (isNarrow ? 0.1 : 0.12)),
-      y: sweepY,
-    };
-    appendCurve(
+    waypoints.push(
       {
-        x: runout.x + (runout.x - exitControl2.x) * 0.55,
-        y: runout.y + (runout.y - exitControl2.y) * 0.55,
+        x: Math.max(-W * 0.12, next.node.x - W * (isNarrow ? 0.23 : 0.42)),
+        y: runout.y + (sweepY - runout.y) * 0.72,
       },
-      sweepControl2,
-      sweepPoint,
-    );
-
-    const gap = Math.max(24, next.card.left - next.node.x);
-    const arrivalTangent = {
-      x: Math.max(18, Math.min(52, gap * 0.42)),
-      y: Math.max(10, Math.min(24, W * 0.018)),
-    };
-    appendCurve(
-      {
-        x: sweepPoint.x + (sweepPoint.x - sweepControl2.x) * 0.55,
-        y: sweepPoint.y + (sweepPoint.y - sweepControl2.y) * 0.55,
-      },
-      { x: next.node.x - arrivalTangent.x, y: next.node.y - arrivalTangent.y },
+      { x: next.node.x - Math.max(32, W * (isNarrow ? 0.1 : 0.12)), y: sweepY },
       next.node,
     );
-    exitTangent = nodeToCard(next, arrivalTangent);
+  }
+
+  // Convert one gently rounded spline through the layout waypoints into cubic
+  // segments. Shared tangents keep the line moving freely through every join.
+  const tension = 0.72;
+  let d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const previous = waypoints[Math.max(0, i - 1)]!;
+    const current = waypoints[i]!;
+    const next = waypoints[i + 1]!;
+    const following = waypoints[Math.min(waypoints.length - 1, i + 2)]!;
+    const control1 = {
+      x: current.x + ((next.x - previous.x) / 6) * tension,
+      y: current.y + ((next.y - previous.y) / 6) * tension,
+    };
+    const control2 = {
+      x: next.x - ((following.x - current.x) / 6) * tension,
+      y: next.y - ((following.y - current.y) / 6) * tension,
+    };
+    d += ` C ${control1.x.toFixed(1)} ${control1.y.toFixed(1)}, ${control2.x.toFixed(1)} ${control2.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
   }
 
   const nodeFractions: number[] = [];
@@ -405,15 +354,15 @@ export function SigShowcase({
   });
   const reachedRef = useRef(1);
 
-  const coreMembers = useMemo(
-    () => sig.members.filter((m) => m.tier === "Core" && Boolean(m.photo ?? getTeamPhoto(m.name))),
+  const crewMembers = useMemo(
+    () => sig.members.filter((m) => Boolean(m.photo ?? getTeamPhoto(m.name))),
     [sig],
   );
 
   // Place each SIG member sequentially along the Z-axis from deep back to near
   const tunnelMembers = useMemo<TunnelMemberCard[]>(() => {
     const stepZ = 440;
-    return coreMembers.map((member, idx) => {
+    return crewMembers.map((member, idx) => {
       const quad = QUADRANT_OFFSETS[idx % QUADRANT_OFFSETS.length]!;
       return {
         key: `${sig.id}-${member.name}-${idx}`,
@@ -425,7 +374,7 @@ export function SigShowcase({
         zStart: -460 - idx * stepZ,
       };
     });
-  }, [sig.id, coreMembers]);
+  }, [sig.id, crewMembers]);
 
   const zTravelDistance = useMemo(() => {
     const count = Math.max(1, tunnelMembers.length);

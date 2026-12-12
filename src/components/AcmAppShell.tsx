@@ -850,10 +850,9 @@ const CORE: Person[] = [
   },
   P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
   P("Mounish", "SIG Glitch Lead", "mounish", "SIG Glitch"),
-  P("Sreejith", "Web & App Development Lead", "sreejith", "SIG Web & App"),
   P("Mohith", "AI Co-Lead", "mohith", "SIG AI"),
   P("Poonguzhaly", "Cyber Co-Lead", "poonguzhaly", "SIG Cyber"),
-  P("Anirudh", "Web & App Core Member", "anirudh", "SIG Web & App"),
+  P("Anirudh Suresh", "Web & App Development Lead", "anirudh", "SIG Web & App"),
   P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
   P("Tenisha", "Cyber Core Member", "tenisha", "SIG Cyber"),
 ];
