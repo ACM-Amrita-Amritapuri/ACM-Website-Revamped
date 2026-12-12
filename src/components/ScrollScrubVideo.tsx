@@ -7,6 +7,7 @@ type ScrollScrubVideoProps = {
   accentColor?: string;
   sticky?: boolean;
   ambient?: boolean;
+  imageSrc?: string;
 };
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
@@ -17,14 +18,59 @@ export function ScrollScrubVideo({
   accentColor = "transparent",
   sticky = false,
   ambient = false,
+  imageSrc,
 }: ScrollScrubVideoProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const typingRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
     const layer = layerRef.current;
     const video = videoRef.current;
+    const image = imageRef.current;
+    const typing = typingRef.current;
+    if (imageSrc) {
+      if (!scroller || !layer || !image) return;
+      let animationFrame = 0;
+      const draw = () => {
+        animationFrame = 0;
+        const range = rangeRef?.current;
+        let progress = 0;
+        if (range) {
+          const scrollerTop = scroller.getBoundingClientRect().top;
+          const sectionTop = scroller.scrollTop + range.getBoundingClientRect().top - scrollerTop;
+          const sectionDistance = Math.max(0, range.offsetHeight - scroller.clientHeight);
+          progress =
+            sectionDistance > 0
+              ? clamp01((scroller.scrollTop - sectionTop) / sectionDistance)
+              : 0;
+        } else {
+          const distance = scroller.scrollHeight - scroller.clientHeight;
+          progress = distance > 0 ? clamp01(scroller.scrollTop / distance) : 0;
+        }
+        const eased = progress * progress * (3 - 2 * progress);
+        image.style.opacity = String(0.02 + eased * 0.98);
+        image.style.filter = `brightness(${0.18 + eased * 0.42}) contrast(${0.94 + eased * 0.18}) saturate(${0.72 + eased * 0.28})`;
+        if (typing) {
+          typing.style.opacity = String(0.08 + eased * 0.92);
+          typing.style.setProperty("--typing-progress", String(eased));
+        }
+        layer.style.setProperty("--sig-image-progress", String(eased));
+      };
+      const scheduleDraw = () => {
+        if (!animationFrame) animationFrame = window.requestAnimationFrame(draw);
+      };
+      scroller.addEventListener("scroll", scheduleDraw, { passive: true });
+      window.addEventListener("resize", scheduleDraw);
+      draw();
+      return () => {
+        if (animationFrame) window.cancelAnimationFrame(animationFrame);
+        scroller.removeEventListener("scroll", scheduleDraw);
+        window.removeEventListener("resize", scheduleDraw);
+      };
+    }
     if (!scroller || !layer || !video) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -136,7 +182,7 @@ export function ScrollScrubVideo({
       resizeObserver.disconnect();
       video.pause();
     };
-  }, [rangeRef, scrollerRef]);
+  }, [rangeRef, scrollerRef, imageSrc]);
 
   const className = [
     "sig-scroll-video",
@@ -153,17 +199,26 @@ export function ScrollScrubVideo({
       style={{ "--sig-video-accent": accentColor } as CSSProperties}
       aria-hidden="true"
     >
-      <video
-        ref={videoRef}
-        className="sig-scroll-video__media"
-        src="/sig-ambient-calligraphy.mp4"
-        muted
-        playsInline
-        preload="auto"
-        controls={false}
-        disablePictureInPicture
-        tabIndex={-1}
-      />
+      {imageSrc ? (
+        <>
+          <img ref={imageRef} className="sig-scroll-video__media" src={imageSrc} alt="" />
+          <div ref={typingRef} className="sig-scroll-video__typing" aria-hidden="true">
+            <span>探索・創造・連結</span>
+          </div>
+        </>
+      ) : (
+        <video
+          ref={videoRef}
+          className="sig-scroll-video__media"
+          src="/sig-ambient-calligraphy.mp4"
+          muted
+          playsInline
+          preload="auto"
+          controls={false}
+          disablePictureInPicture
+          tabIndex={-1}
+        />
+      )}
     </div>
   );
 }

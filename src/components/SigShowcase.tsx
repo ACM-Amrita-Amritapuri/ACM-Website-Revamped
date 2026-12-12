@@ -12,7 +12,6 @@ import { ArrowLeft, Code2, Cpu, Gamepad2, Shield } from "lucide-react";
 import { getTeamPhoto, SIG_GROUPS, type SigKey } from "@/lib/sigs";
 import { CyberLock3D } from "./CyberLock3D";
 import { GlitchConsole3D, type ConsoleMotionState } from "./GlitchConsole3D";
-import { ScrollScrubVideo } from "./ScrollScrubVideo";
 import { WebPhone3D } from "./WebPhone3D";
 import "./SigShowcase.css";
 
@@ -708,12 +707,6 @@ export function SigShowcase({
       {/* STICKY VIDEO SEQUENCE: 00:00 (3D Prism) -> 00:01-00:02 (Members flying forward from Z-depth) */}
       <section ref={stageTrackRef} className="sv-stage-track">
         <div className="sv-stage">
-          <ScrollScrubVideo
-            key={`${sig.id}-stage`}
-            scrollerRef={scrollerRef}
-            accentColor={theme.glyphAccent}
-          />
-
           {/* 00:00 — Video background, moving SIG banner, and 3D centerpiece */}
           <div ref={introLayerRef} className="sv-intro-layer">
             <div className="sv-intro-marquee" aria-hidden="true">
@@ -784,12 +777,6 @@ export function SigShowcase({
 
       {/* 00:03 - 00:04 — Clean Editorial Canvas + Flowing Neon Pathway */}
       <section className="sv-curve-section">
-        <ScrollScrubVideo
-          key={`${sig.id}-pathway`}
-          scrollerRef={scrollerRef}
-          accentColor={theme.glyphAccent}
-          sticky
-        />
         <div className="sv-curve-top">
           <p className="sv-curve-blurb">{sig.details}</p>
           <h2 className="sv-curve-headline">

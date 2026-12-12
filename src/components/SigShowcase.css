@@ -1119,6 +1119,47 @@
   background-color: color-mix(in srgb, var(--sv-accent) 74%, #070a14);
 }
 
+/* Keep every SIG detail surface pitch black with a restrained SIG-specific glow. */
+.sv {
+  --sv-bg: #000;
+  --sv-ink: #fff;
+  --sv-muted: #c7c7c7;
+  background: #000;
+  color: #fff;
+}
+
+.sv[data-sig="sig-ai"] .sv-stage-track,
+.sv[data-sig="sig-ai"] .sv-curve-section {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(34, 211, 238, 0.14), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(217, 119, 6, 0.12), transparent 42%),
+    #000;
+}
+
+.sv[data-sig="sig-web"] .sv-stage-track,
+.sv[data-sig="sig-web"] .sv-curve-section {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(127, 255, 0, 0.14), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(80, 200, 120, 0.12), transparent 42%),
+    #000;
+}
+
+.sv[data-sig="sig-cyber"] .sv-stage-track,
+.sv[data-sig="sig-cyber"] .sv-curve-section {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(239, 35, 60, 0.16), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(220, 38, 38, 0.12), transparent 42%),
+    #000;
+}
+
+.sv[data-sig="sig-glitch"] .sv-stage-track,
+.sv[data-sig="sig-glitch"] .sv-curve-section {
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(217, 70, 239, 0.16), transparent 38%),
+    radial-gradient(ellipse at 18% 82%, rgba(124, 58, 237, 0.14), transparent 42%),
+    #000;
+}
+
 .sv-stop.is-reached .sv-copy {
   opacity: 1;
   transform: translateY(0);
