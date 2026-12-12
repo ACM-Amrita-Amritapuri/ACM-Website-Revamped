@@ -94,7 +94,11 @@ export function GlitchConsole3D({
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "high-performance",
+      });
     } catch {
       return;
     }
@@ -347,8 +351,8 @@ export function GlitchConsole3D({
       }
 
       // Front-facing by default, driven strongly by cursor position & scroll progress
-      const targetYaw = (m.px * 0.72) + (m.scrollU * 0.85) + dragOffset.yaw;
-      const targetPitch = (-m.py * 0.42) + 0.08 + dragOffset.pitch;
+      const targetYaw = m.px * 0.72 + m.scrollU * 0.85 + dragOffset.yaw;
+      const targetPitch = -m.py * 0.42 + 0.08 + dragOffset.pitch;
       const targetPosX = m.px * 0.42;
       const targetPosY = -m.py * 0.26 + (reduced ? 0 : Math.sin(t * 1.8) * 0.045);
 
@@ -382,5 +386,11 @@ export function GlitchConsole3D({
     };
   }, [motionRef]);
 
-  return <div ref={hostRef} className="sv-console-host" aria-label="Interactive 3D Glitch gaming console" />;
+  return (
+    <div
+      ref={hostRef}
+      className="sv-console-host"
+      aria-label="Interactive 3D Glitch gaming console"
+    />
+  );
 }

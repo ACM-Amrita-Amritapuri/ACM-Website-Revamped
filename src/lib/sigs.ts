@@ -62,6 +62,8 @@ const TEAM_PHOTOS: Record<string, string> = {
   "devu manoj": "/team/web-devu-manoj.jpg",
   "sriha gara": "/team/web-sriha-gara.jpg",
   varshith: "/team/web-varshith.jpg",
+  "koushik gopathi": "/team/web-koushik-gopathi.jpg",
+  "gowri menon": "/team/web-gowri-menon.jpg",
   poonguzhali: "/team/poonguzhaly.webp",
   "anirudh suresh": "/team/anirudh.webp",
   "raj mohith": "/team/rajmohith.webp",
@@ -436,6 +438,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     members: [
       { name: "Punit Raveendran", tier: "Core", role: "AI Lead", photo: "/team/punit.webp" },
       { name: "Mohith Dande", tier: "Core", role: "AI Co-Lead", photo: "/team/ai-mohith.jpg" },
+      { name: "Nishanth D", tier: "Core", role: "ACM Vice-Chair", photo: "/team/nishanth.webp" },
       { name: "Nandana", tier: "Member", photo: "/team/ai-nandana.jpg" },
       { name: "Nitish", tier: "Member", photo: "/team/ai-nitish.jpg" },
       { name: "Sanjana", tier: "Member", photo: "/team/ai-sanjana.jpg" },
@@ -703,14 +706,19 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     ],
     members: [
       { name: "Anirudh Suresh", tier: "Core", role: "Web & App Development Lead" },
+      {
+        name: "Gowri Menon",
+        tier: "Core",
+        role: "Web & App Co-Lead",
+        photo: "/team/web-gowri-menon.jpg",
+      },
       { name: "Sai Anand", tier: "Core", role: "Web Master" },
       { name: "Ashwani Nanda", tier: "Member", photo: "/team/web-ashwani-nanda.jpg" },
       { name: "Devu Manoj", tier: "Member", photo: "/team/web-devu-manoj.jpg" },
       { name: "Sriha Gara", tier: "Member", photo: "/team/web-sriha-gara.jpg" },
       { name: "Varshith", tier: "Member", photo: "/team/web-varshith.jpg" },
-      { name: "Gopathi Koushik", tier: "Member" },
+      { name: "Koushik Gopathi", tier: "Member", photo: "/team/web-koushik-gopathi.jpg" },
       { name: "Mival Maria", tier: "Member" },
-      { name: "Gowri Menon", tier: "Member" },
       { name: "Muhammed Yazeen", tier: "Member" },
     ],
     whyJoin: {
@@ -1010,12 +1018,8 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     members: [
       { name: "Semin", tier: "Core", role: "Cyber Lead" },
       { name: "Poonguzhali", tier: "Core", role: "Cyber Co-Lead" },
-      { name: "Raj Mohith", tier: "Member" },
-      {
-        name: "Tenisha",
-        tier: "Member",
-        photo: "/team/cyber-tenisha.png",
-      },
+      { name: "Tenisha", tier: "Core", role: "Core Member", photo: "/team/cyber-tenisha.png" },
+      { name: "Rajmohith", tier: "Core", role: "Core Member", photo: "/team/rajmohith.webp" },
       {
         name: "Rushik",
         tier: "Member",

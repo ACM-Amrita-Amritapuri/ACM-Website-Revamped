@@ -1,0 +1,64 @@
+.sig-scroll-video {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: #050403;
+  isolation: isolate;
+}
+
+.sig-scroll-video--stage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.sig-scroll-video--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: var(--sj-vp-h, 100svh);
+  margin-bottom: calc(0px - var(--sj-vp-h, 100svh));
+}
+
+.sig-scroll-video--ambient {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.sig-scroll-video__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.34;
+  filter: brightness(1.12) saturate(1.18);
+}
+
+.sig-scroll-video::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--sig-video-accent), transparent 76%);
+  content: "";
+  opacity: 0.035;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.sv-curve-section {
+  isolation: isolate;
+}
+
+.sv-curve-section > :not(.sig-scroll-video) {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-scroll-video__media {
+    scroll-behavior: auto;
+  }
+}
