@@ -78,4 +78,28 @@ describe("Core Team page", () => {
       screen.getByText("Sanjay", { selector: ".rw-caption .font-semibold" }),
     ).toBeInTheDocument();
   });
+
+  it("includes Anirudh and Gowri in the Core Team cards", () => {
+    const IndexComp = Route.options.component!;
+    render(<IndexComp />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+
+    const anirudhCover = screen.getByRole("button", { name: "Anirudh Suresh" });
+    expect(anirudhCover.querySelector("img")).toHaveAttribute("src", "/team/anirudh.webp");
+
+    const gowriCover = screen.getByRole("button", { name: "Gowri Menon" });
+    expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.jpg");
+
+    fireEvent.click(gowriCover);
+    expect(
+      screen.getByText("Gowri Menon", { selector: ".rw-caption .font-semibold" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Web & App Co-Lead", { selector: ".rw-caption div" }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Poonguzhali" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Poonguzhaly" })).not.toBeInTheDocument();
+  });
 });

@@ -87,6 +87,24 @@ export function VanteRibbon({
       cols = 2,
       rows = 2,
       tanH = 0.3153;
+    const cursor = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const rect = view.getBoundingClientRect();
+      cursor.targetX = Math.max(
+        -1,
+        Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2),
+      );
+      cursor.targetY = Math.max(
+        -1,
+        Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2),
+      );
+    };
+    const onPointerLeave = () => {
+      cursor.targetX = 0;
+      cursor.targetY = 0;
+    };
     const scroller = root.parentElement;
     let lastPlayAttempt = 0;
     const playAll = () => {
@@ -250,6 +268,12 @@ export function VanteRibbon({
           c.rect = null;
         }
       }
+      const cursorX = reducedMotion.matches ? 0 : cursor.targetX;
+      const cursorY = reducedMotion.matches ? 0 : cursor.targetY;
+      cursor.x += (cursorX - cursor.x) * 0.08;
+      cursor.y += (cursorY - cursor.y) * 0.08;
+      camera.position.set(cursor.x * 0.3, -cursor.y * 0.2, 0);
+      camera.rotation.set(-cursor.y * 0.025, cursor.x * 0.04, 0);
       camera.updateMatrixWorld();
       cards.forEach((c) => {
         const el = labels.current[c.i],
@@ -389,6 +413,8 @@ export function VanteRibbon({
         build();
         view.addEventListener("click", clickCard);
         view.addEventListener("pointerdown", playAll, { passive: true });
+        view.addEventListener("pointermove", onPointerMove, { passive: true });
+        view.addEventListener("pointerleave", onPointerLeave, { passive: true });
         scroller?.addEventListener("scroll", read, { passive: true });
         window.addEventListener("resize", resize);
         read();
@@ -403,6 +429,8 @@ export function VanteRibbon({
       cancelAnimationFrame(raf);
       view.removeEventListener("click", clickCard);
       view.removeEventListener("pointerdown", playAll);
+      view.removeEventListener("pointermove", onPointerMove);
+      view.removeEventListener("pointerleave", onPointerLeave);
       scroller?.removeEventListener("scroll", read);
       window.removeEventListener("resize", resize);
       cards.forEach((c) => {
