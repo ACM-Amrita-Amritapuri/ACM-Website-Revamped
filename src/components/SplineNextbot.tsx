@@ -9,8 +9,8 @@ export default function SplineNextbot() {
       <Spline
         className="sv-nextbot-scene"
         scene={SCENE_URL}
-        renderOnDemand={false}
-        htmlContentMode="sandbox"
+        renderOnDemand
+        htmlContentMode="none"
         aria-label="Interactive animated NEXBOT robot"
       />
       <div className="sv-nextbot-credit">
