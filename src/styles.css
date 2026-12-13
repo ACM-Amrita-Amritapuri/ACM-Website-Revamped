@@ -82,7 +82,19 @@
   * {
     border-color: var(--color-border);
   }
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+  }
+  html {
+    overflow-x: hidden;
+  }
   body {
+    min-width: 320px;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
     background:
       radial-gradient(1200px 600px at 50% -10%, oklch(0.93 0.03 255), transparent),
       var(--color-background);
@@ -2279,6 +2291,37 @@
     rgba(3, 6, 12, 0.58) 55%,
     transparent 100%
   );
+}
+
+/* Mobile browser shell and touch-safe content sizing */
+@media (max-width: 767px) {
+  .acm-app-shell {
+    height: 100dvh;
+  }
+
+  .acm-blueprint-runway .sticky,
+  .fac-page .sticky,
+  .acm-alumni-cosmic-stage {
+    height: calc(100dvh - 88px) !important;
+  }
+
+  .acm-blueprint-runway .sticky {
+    min-height: 460px;
+  }
+
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+
+  .acm-home-nav {
+    scrollbar-width: none;
+  }
+
+  .acm-home-nav::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 
