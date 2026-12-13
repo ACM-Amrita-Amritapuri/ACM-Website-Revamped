@@ -13,9 +13,15 @@ import { getTeamPhoto, SIG_GROUPS, type SigKey } from "@/lib/sigs";
 import { CyberLock3D } from "./CyberLock3D";
 import { GlitchConsole3D, type ConsoleMotionState } from "./GlitchConsole3D";
 import { WebPhone3D } from "./WebPhone3D";
+import { preloadNextbotScene } from "@/lib/splineNextbot";
 import "./SigShowcase.css";
 
 const LazySplineNextbot = lazy(() => import("./SplineNextbot"));
+
+function warmNextbot() {
+  preloadNextbotScene();
+  void import("./SplineNextbot");
+}
 
 function SigVector({ sigId }: { sigId: SigKey }) {
   if (sigId === "sig-ai") return <Cpu className="h-4 w-4" aria-hidden="true" />;
@@ -696,6 +702,8 @@ export function SigShowcase({
               aria-label={`Open ${g.title}`}
               title={g.title}
               style={{ "--vec-accent": SIG_THEME[g.id].accent } as CSSProperties}
+              onPointerEnter={g.id === "sig-ai" ? warmNextbot : undefined}
+              onFocus={g.id === "sig-ai" ? warmNextbot : undefined}
               onClick={() => onOpen(g.id)}
             >
               <SigVector sigId={g.id} />

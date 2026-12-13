@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
+import { preloadNextbotScene } from "@/lib/splineNextbot";
 
 const WORK = SIG_GROUPS.map((sig) => ({ id: sig.id, title: sig.title, src: sig.video }));
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -49,7 +50,8 @@ export function VanteRibbon({
       target = 0.1,
       p = 0.1,
       scrollProgress = 0,
-      renderer: THREE.WebGLRenderer | undefined;
+      renderer: THREE.WebGLRenderer | undefined,
+      scrollerResizeObserver: ResizeObserver | undefined;
     const scene = new THREE.Scene(),
       camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     const cards: Array<{
@@ -105,6 +107,8 @@ export function VanteRibbon({
       cursor.targetY = 0;
     };
     const scroller = root.parentElement;
+    preloadNextbotScene();
+    void import("./SplineNextbot");
     let lastPlayAttempt = 0;
     const playAll = () => {
       const now = performance.now();
@@ -184,6 +188,9 @@ export function VanteRibbon({
     };
     const resize = () => {
       if (!renderer) return;
+      const viewportHeight = scroller?.clientHeight || window.innerHeight;
+      root.style.setProperty("--vante-vp-h", `${viewportHeight}px`);
+      root.style.setProperty("--vante-track-h", `${viewportHeight * 9.6}px`);
       W = view.clientWidth;
       H = view.clientHeight;
       asp = W / H;
@@ -195,6 +202,7 @@ export function VanteRibbon({
       tanH = Math.tan((camera.fov * Math.PI) / 360);
       cols = 2;
       rows = 2;
+      read();
     };
     const ribbon = (c: (typeof cards)[number], head: number) => {
       const pos = c.geo.attributes.position,
@@ -416,6 +424,10 @@ export function VanteRibbon({
         view.addEventListener("pointerleave", onPointerLeave, { passive: true });
         scroller?.addEventListener("scroll", read, { passive: true });
         window.addEventListener("resize", resize);
+        if (scroller) {
+          scrollerResizeObserver = new ResizeObserver(resize);
+          scrollerResizeObserver.observe(scroller);
+        }
         read();
         loop();
       } catch (err) {
@@ -431,6 +443,7 @@ export function VanteRibbon({
       view.removeEventListener("pointermove", onPointerMove);
       view.removeEventListener("pointerleave", onPointerLeave);
       scroller?.removeEventListener("scroll", read);
+      scrollerResizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
       cards.forEach((c) => {
         c.video.pause();
