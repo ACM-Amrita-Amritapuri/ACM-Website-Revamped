@@ -1055,7 +1055,15 @@
 }
 .eg[data-small] .eg-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px 24px;
+  gap: 28px 18px;
+  padding: 8px 16px 64px;
+}
+.eg[data-small] .eg-right h2 {
+  font-size: clamp(26px, 7.5vw, 38px);
+}
+.eg[data-small] .eg-list h2 {
+  font-size: clamp(24px, 7vw, 34px);
+  padding: 24px 16px 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .eg,
@@ -1962,13 +1970,14 @@
 }
 @media (max-width: 639px) {
   .fac-queue-runway {
-    min-height: clamp(680px, 155dvh, 1180px);
+    min-height: clamp(640px, 145dvh, 1120px);
   }
   .fac-queue-sticky {
-    height: clamp(460px, calc(100dvh - 88px), 700px);
+    min-height: clamp(440px, calc(100dvh - 88px), 700px);
+    height: auto;
   }
   .fac-queue-stage {
-    height: clamp(205px, 38dvh, 270px);
+    height: clamp(175px, 33dvh, 250px);
     perspective: 1050px;
   }
 }

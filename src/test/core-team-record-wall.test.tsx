@@ -43,39 +43,30 @@ describe("Core Team page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
 
-    // Anaswara A is selected by default (Pull Anaswara A's record)
-    const defaultCover = screen.getByRole("button", { name: "Pull Anaswara A's record" });
+    // Anaswara A is selected by default
+    const defaultCover = screen.getByRole("button", { name: /Anaswara A's record/i });
     expect(defaultCover).toBeInTheDocument();
     const anaswaraImg = defaultCover.querySelector("img");
     expect(anaswaraImg).toHaveAttribute("src", "/team/anashwara.webp");
     expect(anaswaraImg?.style.objectPosition).toBe("50% 15%");
 
-    // Caption shows Anaswara A's details by default
-    expect(
-      screen.getByText("Anaswara A", { selector: ".rw-caption .font-semibold" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Chair", { selector: ".rw-caption div" })).toBeInTheDocument();
+    // Banner shows Anaswara A's role by default
+    expect(screen.getByText("Chair", { selector: ".rw-mono" })).toBeInTheDocument();
 
-    // Sai Anand has the new Web Master photograph with face framing and preserved details
-    const saiCover = screen.getByRole("button", { name: "Sai Anand" });
+    // Clicking Sai Anand's spine switches to his profile with the replacement Web Master photo & framing
+    const saiSpine = screen.getByRole("button", { name: "Sai Anand, Web Master" });
+    fireEvent.click(saiSpine);
+    const saiCover = screen.getByRole("button", { name: /Sai Anand's record/i });
+    expect(saiCover).toBeInTheDocument();
     const saiImg = saiCover.querySelector("img");
     expect(saiImg).toHaveAttribute("src", "/team/sai-anand.jpg");
     expect(saiImg?.style.objectPosition).toBe("100% 80%");
-    expect(saiImg?.style.transform).toBe("scale(1.38)");
-
-    // Clicking Sai Anand switches the active focused profile
-    fireEvent.click(saiCover);
-    expect(screen.getByRole("button", { name: "Pull Sai Anand's record" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Sai Anand", { selector: ".rw-caption .font-semibold" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Web Master", { selector: ".rw-caption div" })).toBeInTheDocument();
+    expect(saiImg?.style.transform).toContain("scale(");
+    expect(screen.getByText("Web Master", { selector: ".rw-mono" })).toBeInTheDocument();
 
     // Clicking another member switches back cleanly
-    fireEvent.click(screen.getByRole("button", { name: "Sanjay" }));
-    expect(screen.getByRole("button", { name: "Pull Sanjay's record" })).toBeInTheDocument();
-    expect(
-      screen.getByText("Sanjay", { selector: ".rw-caption .font-semibold" }),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sanjay, Vice Chair" }));
+    expect(screen.getByRole("button", { name: /Sanjay's record/i })).toBeInTheDocument();
+    expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
   });
 });

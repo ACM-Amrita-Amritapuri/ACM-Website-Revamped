@@ -20,6 +20,122 @@ const REEL_COPIES = 3;
 const BASE_SPEED_PX_PER_SEC = 44;
 const SPEED_DAMPING = 7.5;
 const HOVER_DAMPING = 10;
+const LOGO_BLINK_INTERVAL_MS = 450;
+const LOGO_REVEAL_DELAY_MS = 3500;
+
+type AlumniCompanyLogo = {
+  id: string;
+  name: string;
+  src: string;
+  sizeClass: string;
+};
+
+const ALUMNI_COMPANY_ROWS: readonly (readonly AlumniCompanyLogo[])[] = [
+  [
+    {
+      id: "amazon",
+      name: "Amazon",
+      src: "/alumni-logos/01-amazon.png",
+      sizeClass: "h-[22px] sm:h-[30px]",
+    },
+    {
+      id: "orange-chevrons",
+      name: "Alumni partner company",
+      src: "/alumni-logos/02-orange-chevrons.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "relanto",
+      name: "Relanto",
+      src: "/alumni-logos/03-relanto.png",
+      sizeClass: "h-[19px] sm:h-[26px]",
+    },
+    {
+      id: "litmus7",
+      name: "Litmus7",
+      src: "/alumni-logos/04-litmus7.png",
+      sizeClass: "h-[23px] sm:h-[33px]",
+    },
+  ],
+  [
+    {
+      id: "doctreen",
+      name: "Doctreen",
+      src: "/alumni-logos/05-doctreen.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "cube-mark",
+      name: "Alumni partner company",
+      src: "/alumni-logos/06-cube-mark.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "rockstar",
+      name: "Rockstar Games",
+      src: "/alumni-logos/07-rockstar.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "orange-spiral",
+      name: "Alumni partner company",
+      src: "/alumni-logos/08-orange-spiral.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "blue-circle",
+      name: "Alumni partner company",
+      src: "/alumni-logos/09-blue-circle.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "accenture",
+      name: "Accenture",
+      src: "/alumni-logos/10-accenture.png",
+      sizeClass: "h-[23px] sm:h-[33px]",
+    },
+  ],
+  [
+    {
+      id: "allianz",
+      name: "Allianz",
+      src: "/alumni-logos/11-allianz.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "volvo",
+      name: "Volvo",
+      src: "/alumni-logos/12-volvo.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "s-mark",
+      name: "Alumni partner company",
+      src: "/alumni-logos/13-s-mark.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "ey",
+      name: "EY",
+      src: "/alumni-logos/14-ey.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "ust",
+      name: "UST",
+      src: "/alumni-logos/15-ust.png",
+      sizeClass: "h-[25px] sm:h-[36px]",
+    },
+    {
+      id: "pwc",
+      name: "PwC",
+      src: "/alumni-logos/16-pwc.png",
+      sizeClass: "h-[21px] sm:h-[29px]",
+    },
+  ],
+];
+
+const TOTAL_COMPANY_LOGOS = ALUMNI_COMPANY_ROWS.reduce((sum, row) => sum + row.length, 0);
 
 const TILE_TILTS = [-1.3, 1.1, -0.8, 1.4, -1.1, 0.9, -1.4, 1.2, -0.7, 1.3];
 
@@ -42,21 +158,21 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Computes large landscape card dimensions tuned to fill the viewport width & height cleanly. */
 function getReelMetrics(w: number, h: number): ReelMetrics {
-  const maxCardH = Math.max(170, Math.round(h * 0.72));
+  const maxCardH = Math.max(180, Math.round(h * 0.78));
   if (w >= 1280) {
     const gap = 28;
-    const cardW = clamp(Math.round((w - 110) / 3.85), 300, 440);
+    const cardW = clamp(Math.round((w - 90) / 3.55), 320, 460);
     const cardH = Math.min(Math.round(cardW * 0.65), maxCardH);
     return { cardW, cardH, gap };
   }
   if (w >= 640) {
     const gap = 22;
-    const cardW = clamp(Math.round(w * 0.42), 270, 360);
+    const cardW = clamp(Math.round(w * 0.44), 280, 380);
     const cardH = Math.min(Math.round(cardW * 0.65), maxCardH);
     return { cardW, cardH, gap };
   }
   const gap = 16;
-  const cardW = clamp(Math.round(w * 0.76), 240, 310);
+  const cardW = clamp(Math.round(w * 0.78), 250, 320);
   const cardH = Math.min(Math.round(cardW * 0.64), maxCardH);
   return { cardW, cardH, gap };
 }
@@ -90,6 +206,8 @@ export function AlumniYearReel({
 
   const [stageSize, setStageSize] = useState({ w: 1280, h: 460 });
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [highlightedLogoIdx, setHighlightedLogoIdx] = useState<number | null>(null);
+  const [allLogosVisible, setAllLogosVisible] = useState(false);
 
   const metrics = useMemo(
     () => getReelMetrics(stageSize.w, stageSize.h),
@@ -117,6 +235,41 @@ export function AlumniYearReel({
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
+
+  // Randomly highlight one company logo at a time like a blinking light, then show all together after 3.5s
+  useEffect(() => {
+    if (reducedMotion || TOTAL_COMPANY_LOGOS === 0) {
+      setHighlightedLogoIdx(null);
+      setAllLogosVisible(true);
+      return;
+    }
+
+    setAllLogosVisible(false);
+    let current = Math.floor(Math.random() * TOTAL_COMPANY_LOGOS);
+    setHighlightedLogoIdx(current);
+
+    const intervalId = window.setInterval(() => {
+      let next = Math.floor(Math.random() * TOTAL_COMPANY_LOGOS);
+      if (TOTAL_COMPANY_LOGOS > 1 && next === current) {
+        next =
+          (current + 1 + Math.floor(Math.random() * (TOTAL_COMPANY_LOGOS - 1))) %
+          TOTAL_COMPANY_LOGOS;
+      }
+      current = next;
+      setHighlightedLogoIdx(next);
+    }, LOGO_BLINK_INTERVAL_MS);
+
+    const revealId = window.setTimeout(() => {
+      window.clearInterval(intervalId);
+      setHighlightedLogoIdx(null);
+      setAllLogosVisible(true);
+    }, LOGO_REVEAL_DELAY_MS);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.clearTimeout(revealId);
+    };
+  }, [reducedMotion]);
 
   // Track responsive stage width & available vertical height via ResizeObserver (no per-frame layout reads)
   useEffect(() => {
@@ -295,7 +448,7 @@ export function AlumniYearReel({
           <div
             key={`${year}-tile-${rowOffset + idx}`}
             style={{ transform: `rotate(${tilt}deg)` }}
-            className="relative h-full w-full overflow-hidden rounded-[6px] border border-white/95 bg-slate-100 shadow-[0_3px_10px_rgba(15,23,42,0.18)]"
+            className="relative h-full w-full overflow-hidden rounded-[6px] border border-slate-900/90 bg-slate-950 shadow-[0_3px_10px_rgba(2,6,23,0.45)]"
           >
             <img
               src={src}
@@ -319,7 +472,7 @@ export function AlumniYearReel({
     const [topRow, bottomRow] = splitMosaicRows(cohort.photos);
 
     return (
-      <div className="relative h-full w-full overflow-hidden rounded-[11px] bg-slate-100">
+      <div className="relative h-full w-full overflow-hidden rounded-[11px] bg-slate-950">
         {/* Multi-member cohort print collage */}
         <div
           ref={(el) => {
@@ -373,30 +526,83 @@ export function AlumniYearReel({
       <CosmicAtmosphereBackground progressRef={cosmicProgressRef} reducedMotion={reducedMotion} />
 
       {/* Compact editorial header matching ACM site typography */}
-      <header className="relative z-20 mx-auto w-full max-w-5xl px-6 pt-10 pb-2 text-center sm:pt-12 sm:pb-3">
-        <h1 className="text-gradient mt-2 pb-1 text-[40px] leading-[1.08] tracking-normal sm:text-[58px] lg:text-[62px]">
+      <header className="relative z-20 mx-auto w-full max-w-5xl px-4 pt-4 pb-0.5 text-center sm:px-6 sm:pt-6 sm:pb-1">
+        <h1 className="text-gradient mt-1 pb-1 text-[32px] leading-[1.08] tracking-normal sm:mt-2 sm:text-[56px] lg:text-[62px]">
           Once ACM. Always ACM.
         </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-base leading-[1.6] text-muted-foreground sm:text-lg">
+        <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-[1.55] text-muted-foreground sm:mt-2 sm:text-lg">
           The builders and leaders who shaped each chapter era and carried that energy into what
           came next.
         </p>
       </header>
 
       {/* Short alumni community introduction between header and years reel */}
-      <div className="relative z-20 mx-auto w-full max-w-3xl px-6 pt-1 pb-2 text-center sm:pt-2 sm:pb-3">
-        <h2 className="text-[22px] leading-[1.25] tracking-[0.04em] text-primary sm:text-[26px]">
+      <div className="relative z-20 mx-auto w-full max-w-3xl px-4 pt-1 pb-1.5 text-center sm:px-6 sm:pt-1.5 sm:pb-2">
+        <h2 className="text-[19px] leading-[1.25] tracking-[0.04em] text-primary sm:text-[26px]">
           A Living Legacy of Builders &amp; Mentors
         </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-[1.65] text-muted-foreground sm:text-base">
-          Across research labs and engineering teams, our alumni carry forward the curiosity forged
-          within the chapter. Their experience, mentorship, and enduring bond continue to guide and
-          inspire every new generation of ACM members.
-        </p>
+        <div
+          aria-label="Companies our alumni have joined"
+          data-alumni-companies
+          data-logos-settled={allLogosVisible ? "true" : "false"}
+          className="mx-auto mt-3 flex w-fit max-w-full flex-col items-center gap-y-2 rounded-xl border border-border/60 bg-[#050b18] px-4 py-2.5 shadow-[0_16px_40px_-14px_rgba(2,6,23,0.45)] sm:mt-4 sm:gap-y-2.5 sm:rounded-2xl sm:px-9 sm:py-3.5"
+        >
+          {ALUMNI_COMPANY_ROWS.map((row, rowIdx) => {
+            const rowOffset = ALUMNI_COMPANY_ROWS.slice(0, rowIdx).reduce(
+              (sum, prev) => sum + prev.length,
+              0,
+            );
+            return (
+              <div
+                key={`company-row-${rowIdx}`}
+                data-company-row={rowIdx + 1}
+                className="flex items-center justify-center gap-x-3 sm:gap-x-8"
+              >
+                {row.map((logo, colIdx) => {
+                  const flatIdx = rowOffset + colIdx;
+                  const isHighlighted = !allLogosVisible && highlightedLogoIdx === flatIdx;
+                  const isLit = allLogosVisible || isHighlighted;
+
+                  return (
+                    <span
+                      key={logo.id}
+                      data-company-logo={logo.id}
+                      data-logo-highlighted={isHighlighted ? "true" : "false"}
+                      style={{
+                        opacity: isLit ? 1 : 0.32,
+                        transform: isHighlighted
+                          ? "scale(1.16)"
+                          : allLogosVisible
+                            ? "scale(1)"
+                            : "scale(0.96)",
+                        filter: isHighlighted
+                          ? "drop-shadow(0 0 10px rgba(56, 189, 248, 0.72)) drop-shadow(0 0 3px rgba(255, 255, 255, 0.45))"
+                          : "none",
+                        transition: reducedMotion
+                          ? "none"
+                          : "opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+                      }}
+                      className="inline-flex shrink-0 items-center justify-center will-change-transform"
+                    >
+                      <img
+                        src={logo.src}
+                        alt={logo.name}
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                        className={`${logo.sizeClass} w-auto object-contain select-none`}
+                      />
+                    </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Full-bleed horizontal cinematic 3D reel */}
-      <div className="relative z-10 flex w-full flex-1 items-center justify-center py-2 sm:py-4">
+      <div className="relative z-10 flex w-full flex-1 items-center justify-center py-1.5 sm:py-2">
         <div
           ref={stageRef}
           className="relative flex min-h-[250px] w-full flex-1 items-center justify-center overflow-hidden border-y border-border/35"
