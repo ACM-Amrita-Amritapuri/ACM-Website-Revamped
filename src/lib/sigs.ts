@@ -43,6 +43,9 @@ export type SigMember = {
   role?: string;
   specialty?: string;
   photo?: string;
+  photoPosition?: string;
+  photoScale?: number;
+  photoOrigin?: string;
 };
 
 const TEAM_PHOTOS: Record<string, string> = {
@@ -52,7 +55,7 @@ const TEAM_PHOTOS: Record<string, string> = {
   sreelaya: "/team/sreelaya.webp",
   "punit raveendran": "/team/punit.webp",
   punit: "/team/punit.webp",
-  "sai anand": "/team/sai-anand.webp",
+  "sai anand": "/team/sai-anand.jpg",
   semin: "/team/semin.webp",
   monish: "/team/mounish.webp",
   mounish: "/team/mounish.webp",
@@ -698,7 +701,15 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     members: [
       { name: "Sreejith M", tier: "Core", role: "Web & App Lead" },
       { name: "Meera Krishna S", tier: "Core", role: "Web & App Colead" },
-      { name: "Sai Anand", tier: "Core", role: "Web Master" },
+      {
+        name: "Sai Anand",
+        tier: "Core",
+        role: "Web Master",
+        photo: "/team/sai-anand.jpg",
+        photoPosition: "100% 80%",
+        photoScale: 1.38,
+        photoOrigin: "98% 56%",
+      },
       { name: "Anirudh Suresh", tier: "Core", role: "Web & App Developer" },
       { name: "Gopathi Koushik", tier: "Member" },
       { name: "Mival Maria", tier: "Member" },

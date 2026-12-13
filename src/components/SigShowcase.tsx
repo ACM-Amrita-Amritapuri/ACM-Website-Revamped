@@ -95,6 +95,9 @@ type TunnelMemberCard = {
   name: string;
   role: string;
   photo: string;
+  photoPosition?: string;
+  photoScale?: number;
+  photoOrigin?: string;
   x: number;
   y: number;
   zStart: number;
@@ -420,6 +423,9 @@ export function SigShowcase({
         name: member.name,
         role: member.role ?? member.tier,
         photo: (member.photo ?? getTeamPhoto(member.name))!,
+        photoPosition: member.photoPosition,
+        photoScale: member.photoScale,
+        photoOrigin: member.photoOrigin,
         x: quad.x,
         y: quad.y,
         zStart: -460 - idx * stepZ,
@@ -792,7 +798,15 @@ export function SigShowcase({
                   }}
                   className="sv-tcard sv-tcard-photo"
                 >
-                  <img src={member.photo} alt={member.name} />
+                  <img
+                    src={member.photo}
+                    alt={member.name}
+                    style={{
+                      objectPosition: member.photoPosition,
+                      transform: member.photoScale ? `scale(${member.photoScale})` : undefined,
+                      transformOrigin: member.photoOrigin ?? "center center",
+                    }}
+                  />
                   <div className="sv-tcard-scrim" />
                   <div className="sv-tcard-text">
                     <strong>{member.name}</strong>
