@@ -133,7 +133,7 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
     fireEvent.click(within(nav).getByRole("button", { name: "Core Team" }));
     await waitFor(() => {
-      expect(screen.getByLabelText("Core team record wall")).toBeInTheDocument();
+      expect(screen.getByLabelText("Core team record shelf")).toBeInTheDocument();
     });
 
     fireEvent.click(within(nav).getByRole("button", { name: "Home" }));

@@ -150,13 +150,13 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const slideshow = container.querySelector("[data-event-slideshow]") as HTMLElement;
     expect(slideshow).toBeInTheDocument();
     const galleryImgs = Array.from(slideshow.querySelectorAll("img"));
-    expect(galleryImgs[0]?.getAttribute("src")).toMatch(/^\/events\/gallery\/gallery-/);
+    expect(galleryImgs[0]?.getAttribute("src")).toMatch(/^\/home\/home-/);
     const activePhotoCard = galleryImgs[0]?.parentElement?.parentElement;
     expect(activePhotoCard?.getAttribute("data-event-photo-card")).toBe("current");
     expect(activePhotoCard?.style.transition).toContain("820ms");
     expect(slideshow.querySelectorAll("[data-event-photo-card]")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "Next event photo" }));
-    expect(screen.getByText("02 / 31")).toBeInTheDocument();
+    expect(screen.getByText("02 / 10")).toBeInTheDocument();
 
     Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
     Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
@@ -285,8 +285,8 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const canvasWrap = canvas.parentElement as HTMLElement;
     expect(canvasWrap.getAttribute("data-blueprint-building-wrap")).not.toBeNull();
     expect(signageCanvas.parentElement).not.toBe(canvasWrap);
-    expect(Number(canvasWrap.style.opacity)).toBeLessThan(0.75);
-    expect(canvasWrap.style.filter).toContain("blur(");
+    expect(Number(canvasWrap.style.opacity)).toBe(1);
+    expect(canvasWrap.style.filter).toBe("none");
 
     // Over blue radial aura / portico glow -> Crisp white contrast mode ("blue")
     leftZone = "blue";
@@ -313,9 +313,9 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.95);
     expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).x)).toBeLessThan(1);
     expect(Math.abs(parseTranslateXY(blueprintLeft.style.transform).x)).toBeLessThan(1);
-    // Dull blueprint appearance is maintained throughout the remaining blueprint sequence (at p = 1.0 as well)
-    expect(Number(canvasWrap.style.opacity)).toBeLessThan(0.75);
-    expect(canvasWrap.style.filter).toContain("blur(");
+    // Blueprint remains sharp, crisp, and full-opacity throughout the remaining sequence (at p = 1.0 as well)
+    expect(Number(canvasWrap.style.opacity)).toBe(1);
+    expect(canvasWrap.style.filter).toBe("none");
 
     // Entering Scene 0: "Fueling curiosity." and "Igniting ideas." settle flush at 0px
     const line1 = screen.getByText("Fueling curiosity.");

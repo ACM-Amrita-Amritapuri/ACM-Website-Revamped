@@ -125,6 +125,18 @@ describe("AlumniYearReel", () => {
     expect(
       screen.getByRole("heading", { name: /A Living Legacy of Builders & Mentors/i }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Across research labs and engineering teams/i),
+    ).not.toBeInTheDocument();
+
+    const companiesContainer = region.querySelector("[data-alumni-companies]") as HTMLElement;
+    expect(companiesContainer).toBeInTheDocument();
+    expect(companiesContainer.className).toContain("bg-[#050b18]");
+    expect(companiesContainer.className).toContain("border");
+    expect(companiesContainer.className).toContain("rounded-xl");
+    const rows = companiesContainer.querySelectorAll("[data-company-row]");
+    expect(rows).toHaveLength(3);
+    expect(companiesContainer.querySelectorAll("[data-company-logo]")).toHaveLength(16);
 
     for (const cohort of COHORTS) {
       const button = screen.getByRole("button", { name: cohort.year });
@@ -189,5 +201,52 @@ describe("AlumniYearReel", () => {
 
     unmount();
     expect(rafQueue).toHaveLength(0);
+  });
+
+  it("highlights one random company logo at a time like a blinking light, then shows all logos together after 3.5s", () => {
+    vi.useFakeTimers();
+    try {
+      const onSelectYear = vi.fn();
+      render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+
+      const companies = document.querySelector("[data-alumni-companies]") as HTMLElement;
+      expect(companies.getAttribute("data-logos-settled")).toBe("false");
+
+      const logoWrappers = Array.from(
+        companies.querySelectorAll<HTMLElement>("[data-company-logo]"),
+      );
+      expect(logoWrappers).toHaveLength(16);
+
+      // Initially exactly one logo is highlighted and the rest remain readable (opacity 0.32)
+      const initialHighlighted = logoWrappers.filter(
+        (el) => el.getAttribute("data-logo-highlighted") === "true",
+      );
+      expect(initialHighlighted).toHaveLength(1);
+      expect(initialHighlighted[0]?.style.opacity).toBe("1");
+      expect(logoWrappers.filter((el) => el.style.opacity === "0.32")).toHaveLength(15);
+
+      // Advance 500ms: another single random logo is highlighted
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      const nextHighlighted = logoWrappers.filter(
+        (el) => el.getAttribute("data-logo-highlighted") === "true",
+      );
+      expect(nextHighlighted).toHaveLength(1);
+      expect(nextHighlighted[0]).not.toBe(initialHighlighted[0]);
+
+      // Advance past 3.5s total: all 16 logos illuminate together
+      act(() => {
+        vi.advanceTimersByTime(3200);
+      });
+      expect(companies.getAttribute("data-logos-settled")).toBe("true");
+      for (const el of logoWrappers) {
+        expect(el.getAttribute("data-logo-highlighted")).toBe("false");
+        expect(el.style.opacity).toBe("1");
+        expect(el.style.transform).toBe("scale(1)");
+      }
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -121,7 +121,7 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     expect(facultyRoot.className).toContain("acm-faculty-typography");
     expect(
       screen.getByRole("heading", { level: 1, name: /Mentors who make it possible\./i }).className,
-    ).toContain("text-[34px]");
+    ).toContain("text-[28px]");
 
     const detailsSection = screen.getByRole("region", {
       name: "Detailed faculty profiles",

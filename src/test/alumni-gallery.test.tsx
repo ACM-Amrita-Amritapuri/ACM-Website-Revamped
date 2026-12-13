@@ -365,7 +365,9 @@ describe("AlumniPage integration across all four year tabs", () => {
     for (const [year] of yearCounts) {
       expect(screen.getByRole("button", { name: year })).toBeInTheDocument();
     }
-    expect(screen.queryAllByRole("img")).toHaveLength(0);
+    const preGalleryImgs = screen.getAllByRole("img");
+    expect(preGalleryImgs).toHaveLength(16);
+    expect(preGalleryImgs[0]?.getAttribute("src")).toMatch(/^\/alumni-logos\//);
     expect(screen.queryByRole("button", { name: /Back to Alumni years/i })).not.toBeInTheDocument();
 
     for (const [year, expectedCount] of yearCounts) {

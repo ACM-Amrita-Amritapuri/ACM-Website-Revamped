@@ -69,39 +69,18 @@ const CHAPTER_PILLARS = [
   "Amritapuri Campus",
 ] as const;
 
-// Staged exclusively from the user's ACM Amritapuri event gallery photos
+// Staged from the user's acm_home chapter & event photography folder
 const GALLERY_EVENT_PHOTOS = [
-  { src: "/events/gallery/gallery-01.jpeg", caption: "Collaborative lab engineering sessions" },
-  { src: "/events/gallery/gallery-02.jpeg", caption: "Peer-led hands-on workshops at Amritapuri" },
-  { src: "/events/gallery/gallery-03.jpeg", caption: "ACM SIG technical sprints and builds" },
-  { src: "/events/gallery/gallery-04.jpeg", caption: "Student developers shipping together" },
-  { src: "/events/gallery/gallery-05.jpeg", caption: "Chapter technical showcase & demos" },
-  { src: "/events/gallery/gallery-06.jpeg", caption: "Group problem-solving sessions" },
-  { src: "/events/gallery/gallery-08.jpeg", caption: "Amritapuri campus chapter activities" },
-  { src: "/events/gallery/gallery-09.jpeg", caption: "Mentorship & coding practice" },
-  { src: "/events/gallery/gallery-10.jpeg", caption: "Active SIG discussions on campus" },
-  { src: "/events/gallery/gallery-11.jpeg", caption: "Systems engineering meetup" },
-  { src: "/events/gallery/gallery-12.jpeg", caption: "Evening build session in the lab" },
-  { src: "/events/gallery/gallery-13.jpeg", caption: "Community showcase with members" },
-  { src: "/events/gallery/gallery-14.jpeg", caption: "Team collaboration during events" },
-  { src: "/events/gallery/gallery-17.jpeg", caption: "Interactive workshop session" },
-  { src: "/events/gallery/gallery-18.jpeg", caption: "Student speakers sharing craft" },
-  { src: "/events/gallery/gallery-19.jpeg", caption: "Focused coding & debugging" },
-  { src: "/events/gallery/gallery-20.jpeg", caption: "Recognizing chapter builders & winners" },
-  { src: "/events/gallery/gallery-21.jpeg", caption: "Cross-batch computing community" },
-  { src: "/events/gallery/gallery-22.jpeg", caption: "Hackathon ideation & execution" },
-  { src: "/events/gallery/gallery-23.jpeg", caption: "Hands-on technical walkthrough" },
-  { src: "/events/gallery/gallery-24.jpeg", caption: "Building projects side by side" },
-  { src: "/events/gallery/gallery-25.jpeg", caption: "ACM Amritapuri community moments" },
-  { src: "/events/gallery/gallery-26.jpeg", caption: "SIG members collaborating live" },
-  { src: "/events/gallery/gallery-27.jpeg", caption: "Peer code reviews and demos" },
-  { src: "/events/gallery/gallery-28.jpeg", caption: "Full-house student workshop" },
-  { src: "/events/gallery/gallery-29.jpeg", caption: "Engaged discussions with seniors" },
-  { src: "/events/gallery/gallery-31.jpeg", caption: "Presenting solutions on campus" },
-  { src: "/events/gallery/gallery-32.jpeg", caption: "ACM workshop attendees" },
-  { src: "/events/gallery/gallery-33.jpeg", caption: "Amritapuri lab cohort session" },
-  { src: "/events/gallery/gallery-34.jpeg", caption: "Celebrating chapter milestones" },
-  { src: "/events/gallery/gallery-36.jpeg", caption: "Chapter builders together" },
+  { src: "/home/home-01.jpeg", caption: "Amritapuri chapter members and award showcase" },
+  { src: "/home/home-02.jpeg", caption: "ACM India Annual Event 2026 recognition" },
+  { src: "/home/home-03.jpeg", caption: "Peer-led hands-on mentorship in the lab" },
+  { src: "/home/home-04.jpeg", caption: "Active Directory cybersecurity workshop" },
+  { src: "/home/home-05.jpeg", caption: "Full-house computer lab engineering session" },
+  { src: "/home/home-06.jpeg", caption: "EpochOn 2.0 winners and chapter mentors" },
+  { src: "/home/home-07.jpeg", caption: "Collaborative campus coding bootcamp" },
+  { src: "/home/home-08.jpeg", caption: "Students building together in the lab" },
+  { src: "/home/home-09.jpeg", caption: "Recognizing chapter achievers with faculty" },
+  { src: "/home/home-10.jpeg", caption: "Celebrating student builders in the lab" },
 ] as const;
 
 const ACM_LOGO_SVG_PATHS = [
@@ -415,32 +394,32 @@ export function HomeExperience({
       if (key === "acm") return;
 
       if (next === "dark") {
-        // Over bright/white facade areas -> deeper cobalt-to-ice gradient with crisp dark halo
+        // Over bright/white facade areas -> crisp cobalt-to-ice ink with strong dark halo for sharp readability
         applyGradientInk(
           primary,
           key === "right"
-            ? "linear-gradient(120deg, #e0f2fe 0%, #7dd3fc 46%, #2563eb 100%)"
-            : "linear-gradient(120deg, #bae6fd 0%, #f1f5f9 44%, #3b82f6 100%)",
-          "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(2, 6, 23, 0.86))",
+            ? "linear-gradient(120deg, #e0f2fe 0%, #7dd3fc 46%, #38bdf8 100%)"
+            : "linear-gradient(120deg, #bae6fd 0%, #f1f5f9 44%, #60a5fa 100%)",
+          "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.94)) drop-shadow(0 0 26px rgba(2, 6, 23, 0.84))",
         );
         applyGradientInk(
           eyebrow,
           "linear-gradient(90deg, #93c5fd 0%, #e0f2fe 52%, #3b82f6 100%)",
-          "drop-shadow(0 1px 8px rgba(2, 6, 23, 0.94))",
+          "drop-shadow(0 1px 8px rgba(2, 6, 23, 0.96))",
         );
       } else if (next === "blue") {
-        // Over glowing blue portico -> crisp white-to-ice gradient
+        // Over glowing blue portico -> crisp white-to-ice gradient with clean halo
         applyGradientInk(
           primary,
           key === "right"
             ? "linear-gradient(120deg, #ffffff 0%, #e0f2fe 52%, #93c5fd 100%)"
             : "linear-gradient(120deg, #e0f2fe 0%, #ffffff 48%, #bae6fd 100%)",
-          "drop-shadow(0 2px 14px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 8px rgba(2, 6, 23, 0.82))",
+          "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.92)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))",
         );
         applyGradientInk(
           eyebrow,
           "linear-gradient(90deg, #ffffff 0%, #bae6fd 58%, #7dd3fc 100%)",
-          "drop-shadow(0 1px 10px rgba(2, 6, 23, 0.92))",
+          "drop-shadow(0 1px 10px rgba(2, 6, 23, 0.94))",
         );
       } else {
         // Over deep obsidian/navy blueprint background -> luminous ice-white to ACM sky-blue gradient
@@ -449,12 +428,12 @@ export function HomeExperience({
           key === "right"
             ? "linear-gradient(120deg, #f8fafc 0%, #dbeafe 40%, #7dd3fc 75%, #3b82f6 100%)"
             : "linear-gradient(120deg, #bae6fd 0%, #f1f5f9 45%, #93c5fd 78%, #60a5fa 100%)",
-          "drop-shadow(0 2px 14px rgba(2, 6, 23, 0.92))",
+          "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 20px rgba(2, 6, 23, 0.85))",
         );
         applyGradientInk(
           eyebrow,
           "linear-gradient(90deg, #93c5fd 0%, #e0f2fe 55%, #60a5fa 100%)",
-          "drop-shadow(0 1px 10px rgba(2, 6, 23, 0.88))",
+          "drop-shadow(0 1px 10px rgba(2, 6, 23, 0.9))",
         );
       }
     };
@@ -523,23 +502,10 @@ export function HomeExperience({
         applyAdaptiveContrast("acm", blueprintAcmRef.current);
       }
 
-      // Gradually enter the dull blueprint state as animated text enters (p = 0.50..0.68),
-      // and maintain that exact subtle dull appearance throughout the rest of the blueprint sequence.
+      // Keep the 3D college blueprint sharp, clear, and un-dimmed throughout the entire animation.
       if (blueprintCanvasWrapRef.current) {
-        if (isReduced) {
-          blueprintCanvasWrapRef.current.style.opacity = "0.64";
-          blueprintCanvasWrapRef.current.style.filter = "brightness(0.76) blur(1.25px)";
-        } else {
-          const textFocus = smoothstep(0.5, 0.68, p);
-          const bpOpacity = lerp(1, 0.64, textFocus);
-          const bpBrightness = lerp(1, 0.76, textFocus);
-          const bpBlur = lerp(0, 1.25, textFocus);
-          blueprintCanvasWrapRef.current.style.opacity = bpOpacity.toFixed(3);
-          blueprintCanvasWrapRef.current.style.filter =
-            bpBlur > 0.04
-              ? `brightness(${bpBrightness.toFixed(3)}) blur(${bpBlur.toFixed(2)}px)`
-              : "none";
-        }
+        blueprintCanvasWrapRef.current.style.opacity = "1";
+        blueprintCanvasWrapRef.current.style.filter = "none";
       }
 
       // Smoothly bring in architectural vignette and top/bottom blueprint rails once building emerges
@@ -840,7 +806,7 @@ export function HomeExperience({
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[calc(100dvh-56px)] min-h-[520px] w-full flex-col overflow-hidden bg-background text-foreground"
+          className="sticky top-0 flex h-[calc(100dvh-56px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
           style={{
             backgroundImage:
               "radial-gradient(900px 520px at 50% 45%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%)",
@@ -859,7 +825,7 @@ export function HomeExperience({
             <div
               ref={vignetteRef}
               style={{ opacity: 0 }}
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_85%_at_50%_46%,transparent_48%,rgba(0,0,0,0.48)_100%)]"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_96%_92%_at_50%_46%,transparent_64%,rgba(0,0,0,0.22)_100%)]"
             />
           </div>
 
@@ -868,7 +834,7 @@ export function HomeExperience({
             ref={topBarRef}
             data-home-top-navbar
             style={{ opacity: 0, pointerEvents: "none" }}
-            className="acm-home-nav relative z-20 flex items-center justify-between gap-4 bg-black/65 px-5 py-3 text-slate-100 backdrop-blur-sm sm:px-8"
+            className="acm-home-nav relative z-20 flex items-center justify-between gap-4 bg-black/65 px-4 py-2 text-slate-100 backdrop-blur-sm sm:px-8 sm:py-3"
           >
             <div className="flex items-center gap-3">
               <span className="text-xs uppercase tracking-[0.14em] text-slate-100 sm:text-sm">
@@ -878,17 +844,17 @@ export function HomeExperience({
           </div>
 
           {/* Upper architectural band: Line 1 (LEFT -> CENTRE -> returns LEFT, clear of top-right ACM logo) */}
-          <div className="pointer-events-none relative z-20 flex items-start justify-between gap-4 px-5 pt-4 sm:gap-8 sm:px-10 sm:pt-6">
+          <div className="pointer-events-none relative z-20 flex items-start justify-between gap-3 px-4 pt-3 sm:gap-8 sm:px-10 sm:pt-6">
             <div
               ref={blueprintRightLineRef}
               data-blueprint-line="right"
               data-blueprint-contrast="light"
-              className="min-w-0 max-w-[calc(100%-5.25rem)] text-left will-change-transform sm:max-w-md lg:max-w-xl"
+              className="min-w-0 max-w-[calc(100%-4.5rem)] text-left will-change-transform sm:max-w-md lg:max-w-xl"
             >
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-gradient-text mt-2 pb-1 text-2xl leading-[1.12] tracking-normal sm:text-4xl lg:text-[2.95rem] xl:text-[3.35rem]"
+                className="acm-home-heading acm-blueprint-gradient-text mt-1 pb-1 text-xl leading-[1.12] tracking-normal sm:mt-2 sm:text-4xl lg:text-[2.95rem] xl:text-[3.35rem]"
               >
                 Built on campus. Driven by curiosity.
               </p>
@@ -900,7 +866,7 @@ export function HomeExperience({
               data-blueprint-acm
               data-blueprint-acm-logo
               data-blueprint-contrast="light"
-              className="relative h-16 w-16 shrink-0 will-change-transform sm:h-24 sm:w-24 lg:h-28 lg:w-28"
+              className="relative h-14 w-14 shrink-0 will-change-transform sm:h-24 sm:w-24 lg:h-28 lg:w-28"
               style={{ opacity: 0 }}
             >
               <svg
@@ -937,7 +903,7 @@ export function HomeExperience({
           <div className="flex-1" />
 
           {/* Lower Blueprint Line: Enters from RIGHT -> CENTRE -> returns RIGHT */}
-          <div className="pointer-events-none relative z-20 px-6 pb-4 sm:px-12 sm:pb-6">
+          <div className="pointer-events-none relative z-20 px-4 pb-3 sm:px-12 sm:pb-6">
             <div
               ref={blueprintLeftLineRef}
               data-blueprint-line="left"
@@ -947,7 +913,7 @@ export function HomeExperience({
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-gradient-text mt-2 pb-1 text-2xl leading-[1.14] tracking-normal sm:text-4xl lg:text-[2.65rem]"
+                className="acm-home-heading acm-blueprint-gradient-text mt-1 pb-1 text-xl leading-[1.14] tracking-normal sm:mt-2 sm:text-4xl lg:text-[2.65rem]"
               >
                 Self-education, group-based learning, and four Special Interest Groups.
               </p>
@@ -958,9 +924,9 @@ export function HomeExperience({
           <div
             ref={bottomStripRef}
             style={{ opacity: 0 }}
-            className="acm-home-nav relative z-20 flex items-center justify-between gap-4 overflow-x-auto bg-black/75 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-300 backdrop-blur-sm sm:px-8"
+            className="acm-home-nav relative z-20 flex items-center justify-between gap-4 overflow-x-auto bg-black/75 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-300 backdrop-blur-sm sm:px-8 sm:py-2.5 sm:text-[11px]"
           >
-            <div className="flex shrink-0 items-center gap-5">
+            <div className="flex shrink-0 items-center gap-3.5 sm:gap-5">
               {CHAPTER_PILLARS.map((item) => (
                 <span key={item} className="whitespace-nowrap">
                   {item}
@@ -983,7 +949,7 @@ export function HomeExperience({
       >
         <div
           ref={diagStickyRef}
-          className="sticky top-0 flex min-h-[560px] w-full items-center overflow-hidden px-6 py-12 sm:px-12 lg:px-16"
+          className="sticky top-0 flex min-h-[420px] w-full items-center overflow-hidden px-5 py-8 sm:min-h-[520px] sm:px-10 sm:py-8 lg:px-16 lg:py-12"
         >
           <CosmicAtmosphereBackground progressRef={smoothDiagPRef} reducedMotion={reducedMotion} />
           <div className="relative z-10 mx-auto h-full w-full max-w-7xl">
@@ -997,9 +963,9 @@ export function HomeExperience({
               aria-label="Fueling curiosity introduction"
               className="flex flex-col justify-center sm:absolute sm:inset-0"
             >
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:gap-14">
+              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:gap-14">
                 <div className="text-left">
-                  <h1 className="acm-home-heading text-4xl leading-[1.1] text-foreground sm:text-6xl xl:text-[4.5rem]">
+                  <h1 className="acm-home-heading text-3xl leading-[1.1] text-foreground sm:text-5xl xl:text-[4.5rem]">
                     <span ref={lineLeftRef} className="block pb-0.5 will-change-transform">
                       Fueling curiosity.
                     </span>
@@ -1010,15 +976,15 @@ export function HomeExperience({
                       Igniting ideas.
                     </span>
                   </h1>
-                  <p className="mt-6 max-w-xl text-base leading-[1.68] text-muted-foreground sm:text-lg">
+                  <p className="mt-4 max-w-xl text-sm leading-[1.65] text-muted-foreground sm:mt-5 sm:text-base lg:text-lg">
                     We&apos;re the campus community for people who want to build the future, break
                     things intelligently, and learn alongside a seriously talented crew.
                   </p>
-                  <div className="acm-home-nav mt-7 flex flex-wrap items-center gap-4">
+                  <div className="acm-home-nav mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
                     <button
                       type="button"
                       onClick={() => onNavigate("team")}
-                      className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                      className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-6 sm:py-2.5"
                     >
                       Meet the team
                     </button>
@@ -1026,7 +992,7 @@ export function HomeExperience({
                       href="https://aseam.acm.org/join"
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary/60"
+                      className="rounded-full border border-border px-5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-secondary/60 sm:px-6 sm:py-2.5"
                     >
                       Join ACM
                     </a>
@@ -1040,7 +1006,7 @@ export function HomeExperience({
                   </div>
                 </div>
 
-                <div>
+                <div className="mx-auto w-full max-w-[440px] lg:max-w-none">
                   <EventEditorialSlideshow reducedMotion={reducedMotion} />
                 </div>
               </div>
@@ -1054,16 +1020,16 @@ export function HomeExperience({
               data-diagonal-scene="1"
               data-kinetic-section
               aria-label="Chapter philosophy and vision"
-              className="mt-20 flex flex-col justify-center sm:absolute sm:inset-0 sm:mt-0"
+              className="mt-14 flex flex-col justify-center sm:absolute sm:inset-0 sm:mt-0"
             >
-              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+              <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
                 <div>
-                  <h2 className="acm-home-heading mt-3 text-4xl font-bold leading-[1.1] text-foreground sm:text-5xl lg:text-6xl">
+                  <h2 className="acm-home-heading mt-2 text-3xl font-bold leading-[1.1] text-foreground sm:mt-3 sm:text-4xl lg:text-5xl xl:text-6xl">
                     <SplitKineticText text="Architecture, from every angle." />
                   </h2>
                   <p
                     data-kinetic-line
-                    className="mt-5 max-w-xl text-base leading-[1.68] text-muted-foreground will-change-transform sm:text-lg"
+                    className="mt-4 max-w-xl text-sm leading-[1.65] text-muted-foreground will-change-transform sm:mt-5 sm:text-base lg:text-lg"
                   >
                     ACM Amritapuri is a student chapter built around self-education, group-based
                     learning, and SIGs where students collaborate on AI, Cyber Security, Web and App
@@ -1071,12 +1037,12 @@ export function HomeExperience({
                   </p>
                   <div
                     data-kinetic-line
-                    className="acm-home-nav mt-7 flex flex-wrap items-center gap-4 will-change-transform"
+                    className="acm-home-nav mt-5 flex flex-wrap items-center gap-3 will-change-transform sm:mt-7 sm:gap-4"
                   >
                     <button
                       type="button"
                       onClick={() => onNavigate("about")}
-                      className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                      className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-6 sm:py-2.5"
                     >
                       Explore SIGs
                     </button>
@@ -1090,15 +1056,15 @@ export function HomeExperience({
                   </div>
                 </div>
 
-                <div className="space-y-7 sm:space-y-8">
+                <div className="space-y-4 sm:space-y-5 lg:space-y-8">
                   {goals.map(([title, desc]) => (
                     <div key={title}>
-                      <h3 className="acm-home-heading text-xl font-bold text-foreground sm:text-2xl">
+                      <h3 className="acm-home-heading text-lg font-bold text-foreground sm:text-xl lg:text-2xl">
                         <SplitKineticText text={title} />
                       </h3>
                       <p
                         data-kinetic-line
-                        className="mt-2 text-sm leading-[1.68] text-muted-foreground will-change-transform sm:text-base"
+                        className="mt-1.5 text-sm leading-[1.62] text-muted-foreground will-change-transform sm:mt-2 sm:text-base"
                       >
                         {desc}
                       </p>
@@ -1115,24 +1081,24 @@ export function HomeExperience({
               }}
               data-diagonal-scene="2"
               aria-label="Chapter numbers and impact"
-              className="mt-20 flex flex-col justify-center pb-12 sm:absolute sm:inset-0 sm:mt-0 sm:pb-0"
+              className="mt-14 flex flex-col justify-center pb-10 sm:absolute sm:inset-0 sm:mt-0 sm:pb-0"
             >
               <div data-stat-heading className="max-w-3xl will-change-transform">
-                <h2 className="acm-home-heading mt-3 text-4xl font-bold leading-[1.1] text-foreground sm:text-5xl lg:text-6xl">
+                <h2 className="acm-home-heading mt-2 text-3xl font-bold leading-[1.1] text-foreground sm:mt-3 sm:text-4xl lg:text-5xl xl:text-6xl">
                   Not another club. A launchpad for the relentlessly curious.
                 </h2>
-                <p className="mt-4 max-w-2xl text-base leading-[1.68] text-muted-foreground sm:text-lg">
+                <p className="mt-3 max-w-2xl text-sm leading-[1.65] text-muted-foreground sm:mt-4 sm:text-base lg:text-lg">
                   Students across S1 through S8 shipping code, security research, and interactive
                   media every semester.
                 </p>
               </div>
 
-              <div className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
+              <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:mt-12 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10">
                 {stats.map(([num, label], idx) => (
                   <div key={label} data-stat-item={idx} className="pt-2 will-change-transform">
                     <div
                       data-stat-num={num}
-                      className="acm-home-numeral text-gradient pb-1 text-5xl tracking-tight sm:text-6xl"
+                      className="acm-home-numeral text-gradient pb-1 text-4xl tracking-tight sm:text-5xl lg:text-6xl"
                     >
                       {num}
                     </div>

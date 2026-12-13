@@ -42,4 +42,14 @@ describe("SIG ribbon collection", () => {
       true,
     );
   });
+
+  it("uses Core Team's replacement photo and framing for Sai Anand in Web & App SIG", () => {
+    const webSig = SIG_GROUPS.find((sig) => sig.id === "sig-web");
+    const saiAnand = webSig?.members.find((member) => member.name === "Sai Anand");
+
+    expect(saiAnand?.photo).toBe("/team/sai-anand.jpg");
+    expect(saiAnand?.photoPosition).toBe("100% 80%");
+    expect(saiAnand?.photoScale).toBe(1.38);
+    expect(saiAnand?.photoOrigin).toBe("98% 56%");
+  });
 });

@@ -113,10 +113,10 @@ function FacultyProfileFrame({
           }`}
         >
           <div className="space-y-3">
-            <h3 className="break-words text-[40px] leading-[1.06] tracking-normal text-foreground sm:text-[58px] lg:text-[70px]">
+            <h3 className="break-words text-[32px] leading-[1.08] tracking-normal text-foreground sm:text-[52px] lg:text-[68px]">
               {member.name}
             </h3>
-            <p className="acm-subheading text-[26px] leading-[1.2] text-primary sm:text-[30px] lg:text-[34px]">
+            <p className="acm-subheading text-[22px] leading-[1.2] text-primary sm:text-[30px] lg:text-[34px]">
               {member.designation}
             </p>
             <p className="text-base font-medium leading-[1.6] text-muted-foreground sm:text-lg">
@@ -575,10 +575,10 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
           <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-gradient mt-0.5 text-[34px] leading-[1.08] tracking-normal sm:text-[46px]">
+              <h1 className="text-gradient mt-0.5 text-[28px] leading-[1.08] tracking-normal sm:text-[46px]">
                 Mentors who make it possible.
               </h1>
-              <p className="mt-1.5 text-sm leading-[1.55] text-muted-foreground sm:text-base">
+              <p className="mt-1 text-xs leading-[1.55] text-muted-foreground sm:mt-1.5 sm:text-base">
                 The executive committee guiding ACM Amritapuri.
               </p>
             </div>
@@ -642,12 +642,12 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
             </div>
           </div>
 
-          <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-3 text-center sm:gap-4">
+          <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-2.5 text-center sm:gap-4">
             <div key={featuredMember.id} aria-live="polite" className="fac-detail-rise space-y-1">
-              <h2 className="text-[34px] leading-[1.08] tracking-normal text-foreground sm:text-[58px] lg:text-[70px]">
+              <h2 className="text-[28px] leading-[1.08] tracking-normal text-foreground sm:text-[52px] lg:text-[68px]">
                 {featuredMember.name}
               </h2>
-              <p className="acm-subheading text-[22px] leading-[1.2] text-primary sm:text-[28px]">
+              <p className="acm-subheading text-[19px] leading-[1.2] text-primary sm:text-[28px]">
                 {featuredMember.designation}
               </p>
               <p className="text-sm font-medium leading-[1.5] text-muted-foreground sm:text-base">
