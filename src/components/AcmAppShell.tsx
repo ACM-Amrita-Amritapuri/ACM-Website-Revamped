@@ -29,6 +29,7 @@ import {
   History,
   Home,
   Lock,
+  Menu,
   Moon,
   Plus,
   RotateCw,
@@ -418,6 +419,7 @@ function AppShellView({
 }) {
   const [minimized, setMinimized] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dark, setDark] = useState(() => {
     if (typeof window === "undefined") return true;
     const saved = window.localStorage.getItem("acm-theme");
@@ -504,13 +506,13 @@ function AppShellView({
       )}
       <div
         className={
-          "flex h-screen w-full flex-col overflow-hidden bg-card " +
+          "acm-app-shell flex h-[100dvh] w-full flex-col overflow-hidden bg-card " +
           (minimized ? "hidden" : "") +
           (expanded ? " fixed inset-0 z-50" : "")
         }
       >
-        <div className="flex items-center gap-2 border-b bg-chrome px-3 pt-2 backdrop-blur-xl">
-          <div className="mr-2 flex gap-2 pb-2">
+        <div className="flex items-center gap-2 border-b bg-chrome px-2 pt-2 backdrop-blur-xl sm:px-3">
+          <div className="mr-1 hidden gap-2 pb-2 sm:flex">
             <button
               type="button"
               aria-label="Close tab"
@@ -545,7 +547,7 @@ function AppShellView({
               return (
                 <div
                   key={t.id}
-                  className={`tab-enter group flex min-w-[120px] max-w-[200px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors ${
+                  className={`tab-enter group flex min-w-[112px] max-w-[140px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
                     on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
                   }`}
                 >
@@ -582,8 +584,8 @@ function AppShellView({
             </button>
           </div>
         </div>
-        <div className="flex items-center gap-3 border-b bg-card px-4 py-2 text-sm">
-          <div className="flex gap-1 text-muted-foreground">
+        <div className="relative flex items-center gap-2 border-b bg-card px-2 py-2 text-sm sm:gap-3 sm:px-4">
+          <div className="hidden gap-1 text-muted-foreground sm:flex">
             <button
               type="button"
               aria-label="Back"
@@ -609,7 +611,7 @@ function AppShellView({
               <RotateCw className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="mx-auto flex w-full max-w-md items-center justify-center gap-1.5 truncate rounded-lg bg-secondary px-4 py-1 text-xs text-muted-foreground">
+          <div className="mx-auto flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-lg bg-secondary px-2 py-1 text-[11px] text-muted-foreground sm:max-w-md sm:px-4 sm:text-xs">
             <Lock className="h-3 w-3" /> {PAGES[activePage].url}
           </div>
           <nav aria-label="Primary navigation" className="hidden gap-1 md:flex">
@@ -636,6 +638,15 @@ function AppShellView({
           </nav>
           <button
             type="button"
+            onClick={() => setMobileMenuOpen((value) => !value)}
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-foreground md:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
             onClick={() => setDark((value) => !value)}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             title={dark ? "Switch to light mode" : "Switch to dark mode"}
@@ -643,6 +654,36 @@ function AppShellView({
           >
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+          {mobileMenuOpen && (
+            <nav
+              aria-label="Mobile navigation"
+              className="absolute left-2 right-2 top-full z-[60] grid grid-cols-2 gap-1 rounded-b-xl border border-t-0 bg-card p-2 shadow-window md:hidden"
+            >
+              {(Object.keys(PAGES) as PageId[])
+                .filter((k) => !k.startsWith("sig-"))
+                .map((k) => {
+                  const isActive = activePage === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => {
+                        controller.openPage(k);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                        isActive
+                          ? "bg-secondary font-medium text-foreground"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      {PAGES[k].title}
+                    </button>
+                  );
+                })}
+            </nav>
+          )}
         </div>
         <div
           ref={scrollerRef}

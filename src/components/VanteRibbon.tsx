@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { ScrollScrubVideo } from "./ScrollScrubVideo";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 
@@ -30,7 +29,6 @@ export function VanteRibbon({
     stage = useRef<HTMLElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     ready = useRef(false);
-  const scrollViewport = useRef<HTMLDivElement | null>(null);
   const onNavigateRef = useRef(onNavigate);
   onNavigateRef.current = onNavigate;
   const line1 = useRef<HTMLDivElement>(null),
@@ -39,6 +37,7 @@ export function VanteRibbon({
     pager = useRef<HTMLDivElement>(null),
     glow = useRef<HTMLDivElement>(null),
     cross = useRef<HTMLDivElement>(null),
+    glyphCurtain = useRef<HTMLDivElement>(null),
     labels = useRef<Array<HTMLButtonElement | null>>([]);
   useEffect(() => {
     const root = track.current,
@@ -46,9 +45,10 @@ export function VanteRibbon({
       gl = canvas.current;
     if (!root || !view || !gl) return;
     let dead = false,
-    raf = 0,
-    target = 0.1,
-    p = 0.1,
+      raf = 0,
+      target = 0.1,
+      p = 0.1,
+      scrollProgress = 0,
       renderer: THREE.WebGLRenderer | undefined;
     const scene = new THREE.Scene(),
       camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -114,12 +114,12 @@ export function VanteRibbon({
         if (c.video.paused && c.video.readyState >= 2) void c.video.play().catch(() => {});
     };
     const read = () => {
-      if (scroller)
-        target = mix(
-          0.1,
-          1,
-          clamp(scroller.scrollTop / Math.max(1, root.offsetHeight - scroller.clientHeight)),
+      if (scroller) {
+        scrollProgress = clamp(
+          scroller.scrollTop / Math.max(1, root.offsetHeight - scroller.clientHeight),
         );
+        target = mix(0.1, 1, scrollProgress);
+      }
       playAll();
     };
     const build = () => {
@@ -240,6 +240,10 @@ export function VanteRibbon({
         run = mix(-50, 76, span(p, 0, 0.58));
       if (line1.current) line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
       if (line2.current) line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
+      const revealProgress = reducedMotion.matches ? 1 : span(scrollProgress, 0, 0.12);
+      if (glyphCurtain.current) {
+        glyphCurtain.current.style.transform = `translate3d(0,${-revealProgress * 100}%,0)`;
+      }
       const intro = 1 - span(p, 0, 0.05);
       [hint.current, pager.current, cross.current, glow.current].forEach((el) => {
         if (el) el.style.opacity = String(intro);
@@ -444,17 +448,13 @@ export function VanteRibbon({
       className="vante-track"
       ref={(element) => {
         track.current = element;
-        scrollViewport.current = (element?.parentElement as HTMLDivElement | null) ?? null;
       }}
     >
       <main className="vante-stage" ref={stage}>
-        <ScrollScrubVideo
-          accentColor="rgba(193, 156, 88, 0.18)"
-          scrollerRef={scrollViewport}
-          rangeRef={track}
-          ambient
-          imageSrc="/sigs/sigs-overview-bg.jpg"
-        />
+        <div className="vante-glyph-art" aria-hidden="true">
+          <img src="/sigs/sigs-glyph-art.png" alt="" />
+          <div className="vante-glyph-curtain" ref={glyphCurtain} />
+        </div>
         <h1 className="vante-heading" aria-label="Our SIGs">
           <div className="vante-hl" ref={line1}>
             <span>OUR</span>
