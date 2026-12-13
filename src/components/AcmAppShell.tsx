@@ -531,13 +531,13 @@ function AppShellView({
       )}
       <div
         className={
-          "flex h-[100dvh] w-full flex-col overflow-hidden bg-card " +
+          "flex h-screen w-full flex-col overflow-hidden bg-card " +
           (minimized ? "hidden" : "") +
           (expanded ? " fixed inset-0 z-50" : "")
         }
       >
-        <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 backdrop-blur-xl sm:gap-2 sm:px-3">
-          <div className="mr-1 flex shrink-0 gap-1.5 pb-2 sm:mr-2 sm:gap-2">
+        <div className="flex items-center gap-2 border-b bg-chrome px-3 pt-2 backdrop-blur-xl">
+          <div className="mr-2 flex gap-2 pb-2">
             <button
               type="button"
               aria-label="Close tab"
@@ -572,7 +572,7 @@ function AppShellView({
               return (
                 <div
                   key={t.id}
-                  className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
+                  className={`tab-enter group flex min-w-[120px] max-w-[200px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors ${
                     on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
                   }`}
                 >
@@ -611,127 +611,67 @@ function AppShellView({
             </button>
           </div>
         </div>
-        <div ref={navToolbarRef} className="relative z-30 shrink-0 border-b bg-card">
-          <div className="flex items-center gap-2 px-2.5 py-2 text-sm sm:gap-3 sm:px-4">
-            <div className="flex shrink-0 gap-0.5 text-muted-foreground sm:gap-1">
-              <button
-                type="button"
-                aria-label="Back"
-                onClick={controller.goBack}
-                className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:p-0.5"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Forward"
-                onClick={controller.goForward}
-                className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:p-0.5"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Reload"
-                onClick={controller.reload}
-                className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:ml-0.5 sm:p-0.5"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="mx-auto flex min-w-0 flex-1 max-w-md items-center justify-center gap-1.5 rounded-lg bg-secondary px-2.5 py-1 text-xs text-muted-foreground sm:px-4">
-              <Lock className="h-3 w-3 shrink-0" />
-              <span className="truncate">{PAGES[activePage].url}</span>
-            </div>
-            <nav aria-label="Primary navigation" className="hidden shrink-0 items-center gap-1 lg:flex">
-              {(Object.keys(PAGES) as PageId[])
-                .filter((k) => !k.startsWith("sig-"))
-                .map((k) => {
-                  const isActive = activePage === k;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={() => controller.openPage(k)}
-                      className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors ${
-                        isActive
-                          ? "bg-secondary font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      {PAGES[k].title}
-                    </button>
-                  );
-                })}
-            </nav>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setDark((value) => !value)}
-                aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-                title={dark ? "Switch to light mode" : "Switch to dark mode"}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:bg-accent"
-              >
-                {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-primary-nav"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-foreground transition-colors hover:bg-accent lg:hidden"
-              >
-                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              </button>
-            </div>
+        <div className="flex items-center gap-3 border-b bg-card px-4 py-2 text-sm">
+          <div className="flex gap-1 text-muted-foreground">
+            <button
+              type="button"
+              aria-label="Back"
+              onClick={controller.goBack}
+              className="rounded p-0.5 transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Forward"
+              onClick={controller.goForward}
+              className="rounded p-0.5 transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Reload"
+              onClick={controller.reload}
+              className="ml-0.5 rounded p-0.5 transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+            </button>
           </div>
-
-          <div
-            id="mobile-primary-nav"
-            aria-hidden={!mobileMenuOpen}
-            className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out lg:hidden ${
-              mobileMenuOpen
-                ? "grid-rows-[1fr] border-t border-border opacity-100"
-                : "pointer-events-none grid-rows-[0fr] opacity-0"
-            }`}
+          <div className="mx-auto flex w-full max-w-md items-center justify-center gap-1.5 truncate rounded-lg bg-secondary px-4 py-1 text-xs text-muted-foreground">
+            <Lock className="h-3 w-3" /> {PAGES[activePage].url}
+          </div>
+          <nav aria-label="Primary navigation" className="hidden gap-1 md:flex">
+            {(Object.keys(PAGES) as PageId[])
+              .filter((k) => !k.startsWith("sig-"))
+              .map((k) => {
+                const isActive = activePage === k;
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => controller.openPage(k)}
+                    className={`rounded-md px-2.5 py-1 text-xs transition-colors ${
+                      isActive
+                        ? "bg-secondary font-medium text-foreground"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    {PAGES[k].title}
+                  </button>
+                );
+              })}
+          </nav>
+          <button
+            type="button"
+            onClick={() => setDark((value) => !value)}
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+            className="ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:bg-accent"
           >
-            <div className="overflow-hidden">
-              <nav
-                aria-label="Mobile navigation"
-                className="grid grid-cols-2 gap-1.5 bg-card/95 p-3 backdrop-blur-xl sm:grid-cols-3"
-              >
-                {(Object.keys(PAGES) as PageId[])
-                  .filter((k) => !k.startsWith("sig-"))
-                  .map((k) => {
-                    const p = PAGES[k];
-                    const Icon = p.icon;
-                    const isActive = activePage === k;
-                    return (
-                      <button
-                        key={k}
-                        type="button"
-                        tabIndex={mobileMenuOpen ? 0 : -1}
-                        aria-current={isActive ? "page" : undefined}
-                        onClick={() => {
-                          controller.openPage(k);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
-                          isActive
-                            ? "border-primary/40 bg-secondary text-foreground"
-                            : "border-transparent text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                        <span className="truncate">{p.title}</span>
-                      </button>
-                    );
-                  })}
-              </nav>
-            </div>
-          </div>
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
         </div>
         <div
           ref={scrollerRef}
@@ -937,12 +877,12 @@ const CORE: Person[] = [
     photoScale: 1.38,
     photoOrigin: "98% 56%",
   },
+  P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
   P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
-  P("Mounish", "SIG Glitch Lead", "mounish", "SIG Glitch"),
-  P("Sreejith", "Web & App Development Lead", "sreejith", "SIG Web & App"),
-  P("Mohith", "AI Co-Lead", "mohith", "SIG AI"),
-  P("Poonguzhaly", "Cyber Co-Lead", "poonguzhaly", "SIG Cyber"),
-  P("Anirudh", "Web & App Core Member", "anirudh", "SIG Web & App"),
+  P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.jpg", "SIG Glitch"),
+  P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.jpg", "SIG AI"),
+  P("Gowri Menon", "Web & App Co-Lead", "/team/web-gowri-menon.jpg", "SIG Web & App"),
+  P("Poonguzhali", "Cyber Co-Lead", "/team/poonguzhaly.webp", "SIG Cyber"),
   P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
   P("Tenisha", "Cyber Core Member", "tenisha", "SIG Cyber"),
 ];

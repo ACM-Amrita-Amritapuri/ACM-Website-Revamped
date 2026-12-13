@@ -29,7 +29,7 @@ type SceneApi = {
 const R = 18,
   RIN = 12.2,
   H = 6.2,
-  PW = 1.36,
+  PW = 2,
   PY = 1.95,
   OUT = 36,
   INN = 24,
@@ -787,7 +787,6 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         </div>
         <Toggle />
         <div className="eg-caption">
-          <p className="eg-kicker eg-mono">{line(2, "You are walking past")}</p>
           <div className="eg-headrow">
             <h1 className="eg-cond">{line(3, "ACM Events")}</h1>
             <button className="eg-enter eg-mono" onClick={() => setView("list")}>

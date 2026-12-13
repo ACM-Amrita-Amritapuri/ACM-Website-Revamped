@@ -12,11 +12,16 @@ import { ArrowLeft, Code2, Cpu, Gamepad2, Shield } from "lucide-react";
 import { getTeamPhoto, SIG_GROUPS, type SigKey } from "@/lib/sigs";
 import { CyberLock3D } from "./CyberLock3D";
 import { GlitchConsole3D, type ConsoleMotionState } from "./GlitchConsole3D";
-import { ScrollGlyphAnimation } from "./ScrollGlyphAnimation";
 import { WebPhone3D } from "./WebPhone3D";
+import { preloadNextbotScene } from "@/lib/splineNextbot";
 import "./SigShowcase.css";
 
 const LazySplineNextbot = lazy(() => import("./SplineNextbot"));
+
+function warmNextbot() {
+  preloadNextbotScene();
+  void import("./SplineNextbot");
+}
 
 function SigVector({ sigId }: { sigId: SigKey }) {
   if (sigId === "sig-ai") return <Cpu className="h-4 w-4" aria-hidden="true" />;
@@ -173,118 +178,98 @@ function buildVideoCurve(
   if (sections.length === 0) return null;
 
   const first = sections[0]!;
-  const firstTangent = {
-    x: Math.max(24, W * 0.07),
-    y: Math.max(12, W * 0.035),
-  };
+  const waypoints: PathPoint[] = [];
+  const sweepWaypointIndices = new Set<number>();
   const start = {
     x: -W * 0.08,
     y: first.node.y - Math.max(isNarrow ? 160 : 180, W * 0.18),
   };
-  let d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
-
-  const appendCurve = (control1: PathPoint, control2: PathPoint, end: PathPoint) => {
-    d += ` C ${control1.x.toFixed(1)} ${control1.y.toFixed(1)}, ${control2.x.toFixed(1)} ${control2.y.toFixed(1)}, ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
-  };
-
-  const nodeToCard = (section: PathSection, tangent: PathPoint) => {
-    const gap = Math.max(24, section.card.left - section.node.x);
-    appendCurve(
-      {
-        x: section.node.x + tangent.x * 0.72,
-        y: section.node.y + tangent.y * 0.72,
-      },
-      { x: section.card.left - gap * 0.24, y: section.card.centerY },
-      { x: section.card.left, y: section.card.centerY },
-    );
-
-    const bend = Math.min(section.card.height * 0.08, Math.max(8, W * 0.018));
-    appendCurve(
-      { x: section.card.left + section.card.width * 0.28, y: section.card.centerY },
-      { x: section.card.right - section.card.width * 0.28, y: section.card.centerY - bend },
-      { x: section.card.right, y: section.card.centerY },
-    );
-
-    return { x: section.card.width * 0.28, y: bend };
-  };
-
-  appendCurve(
-    { x: start.x + W * 0.2, y: start.y + Math.max(36, W * 0.05) },
-    { x: first.node.x - firstTangent.x, y: first.node.y - firstTangent.y },
-    first.node,
-  );
-  let exitTangent = nodeToCard(first, firstTangent);
+  waypoints.push(start);
+  sweepWaypointIndices.add(waypoints.length);
+  waypoints.push({
+    x: start.x + (first.node.x - start.x) * 0.52,
+    y: start.y + (first.node.y - start.y) * 0.52 - Math.max(isNarrow ? 48 : 64, W * 0.04),
+  });
+  waypoints.push(first.node);
 
   for (let i = 0; i < sections.length; i++) {
     const current = sections[i]!;
     const next = sections[i + 1];
-    const handleX = Math.max(48, W * (isNarrow ? 0.18 : 0.22));
-    const slope = exitTangent.y / Math.max(1, exitTangent.x);
     const rightRoom = Math.max(12, W - current.card.right);
     const runout = {
       x: current.card.right + Math.min(W * 0.1, rightRoom * 0.4),
       y: current.card.bottom + Math.max(64, W * 0.05),
     };
-    const exitHandleX = Math.min(handleX, Math.max(12, (runout.x - current.card.right) * 0.55));
-    const exitControl1 = {
-      x: current.card.right + exitHandleX,
-      y: current.card.centerY + exitHandleX * slope,
-    };
-    const exitControl2 = {
-      x: runout.x + Math.max(12, W * 0.035),
-      y: runout.y - Math.max(16, Math.min(32, (runout.y - current.card.bottom) * 0.4)),
-    };
-    appendCurve(exitControl1, exitControl2, runout);
+    waypoints.push(
+      { x: current.card.left, y: current.card.centerY },
+      { x: current.card.right, y: current.card.centerY },
+      runout,
+    );
 
     if (!next) {
       const tail = {
         x: Math.min(W * 0.78, runout.x - W * (isNarrow ? 0.32 : 0.38)),
         y: Math.max(rect.height + 40, runout.y + Math.max(100, W * 0.14)),
       };
-      appendCurve(
-        {
-          x: runout.x + (runout.x - exitControl2.x) * 0.55,
-          y: runout.y + (runout.y - exitControl2.y) * 0.55,
-        },
-        { x: tail.x + Math.max(30, W * 0.16), y: tail.y - Math.max(40, W * 0.08) },
-        tail,
-      );
+      waypoints.push(tail);
       continue;
     }
 
-    const verticalGap = Math.max(1, next.node.y - runout.y);
-    const sweepY = Math.max(runout.y + 48, next.node.y - Math.max(140, verticalGap * 0.28));
-    const sweepControl2 = {
-      x: Math.max(-W * 0.12, next.node.x - W * (isNarrow ? 0.23 : 0.42)),
-      y: runout.y + (sweepY - runout.y) * 0.72,
-    };
-    const sweepPoint = {
-      x: next.node.x - Math.max(32, W * (isNarrow ? 0.1 : 0.12)),
-      y: sweepY,
-    };
-    appendCurve(
+    const sweepY = runout.y + (next.node.y - runout.y) * 0.55;
+    // Keep the broad turn inside the canvas. Two distant sweep points made
+    // the spline overshoot the left edge and double back into a visible kink.
+    sweepWaypointIndices.add(waypoints.length);
+    waypoints.push(
       {
-        x: runout.x + (runout.x - exitControl2.x) * 0.55,
-        y: runout.y + (runout.y - exitControl2.y) * 0.55,
+        x: Math.max(W * 0.06, next.node.x - W * (isNarrow ? 0.18 : 0.32)),
+        y: sweepY,
       },
-      sweepControl2,
-      sweepPoint,
-    );
-
-    const gap = Math.max(24, next.card.left - next.node.x);
-    const arrivalTangent = {
-      x: Math.max(18, Math.min(52, gap * 0.42)),
-      y: Math.max(10, Math.min(24, W * 0.018)),
-    };
-    appendCurve(
-      {
-        x: sweepPoint.x + (sweepPoint.x - sweepControl2.x) * 0.55,
-        y: sweepPoint.y + (sweepPoint.y - sweepControl2.y) * 0.55,
-      },
-      { x: next.node.x - arrivalTangent.x, y: next.node.y - arrivalTangent.y },
       next.node,
     );
-    exitTangent = nodeToCard(next, arrivalTangent);
+  }
+
+  // Convert one gently rounded spline through the layout waypoints into cubic
+  // segments. Shared, distance-limited tangents keep short joins from bulging.
+  const tension = 0.72;
+  const tangents = waypoints.map((point, index) => {
+    const previous = waypoints[Math.max(0, index - 1)]!;
+    const following = waypoints[Math.min(waypoints.length - 1, index + 1)]!;
+    const incomingLength = Math.hypot(point.x - previous.x, point.y - previous.y);
+    const outgoingLength = Math.hypot(following.x - point.x, following.y - point.y);
+    const segmentLengths = [incomingLength, outgoingLength].filter((length) => length > 0);
+    const maxHandle = (segmentLengths.length > 0 ? Math.min(...segmentLengths) : 0) * 0.42;
+
+    if (sweepWaypointIndices.has(index)) {
+      const verticalDirection = Math.sign(following.y - previous.y) || 1;
+      return { x: 0, y: verticalDirection * Math.min(maxHandle, W * 0.12) };
+    }
+
+    let tangent = {
+      x: ((following.x - previous.x) / 6) * tension,
+      y: ((following.y - previous.y) / 6) * tension,
+    };
+    const tangentLength = Math.hypot(tangent.x, tangent.y);
+    if (tangentLength > maxHandle) {
+      const scale = maxHandle / tangentLength;
+      tangent = { x: tangent.x * scale, y: tangent.y * scale };
+    }
+    return tangent;
+  });
+  let d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const current = waypoints[i]!;
+    const next = waypoints[i + 1]!;
+    const tangent = tangents[i]!;
+    const nextTangent = tangents[i + 1]!;
+    const control1 = {
+      x: current.x + tangent.x,
+      y: current.y + tangent.y,
+    };
+    const control2 = {
+      x: next.x - nextTangent.x,
+      y: next.y - nextTangent.y,
+    };
+    d += ` C ${control1.x.toFixed(1)} ${control1.y.toFixed(1)}, ${control2.x.toFixed(1)} ${control2.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
   }
 
   const nodeFractions: number[] = [];
@@ -380,7 +365,6 @@ export function SigShowcase({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const stageTrackRef = useRef<HTMLDivElement>(null);
   const introLayerRef = useRef<HTMLDivElement>(null);
-  const introTextRef = useRef<HTMLDivElement>(null);
   const consoleMotionRef = useRef<ConsoleMotionState>({ px: 0, py: 0, scrollU: 0, scale: 1 });
   const tunnelLayerRef = useRef<HTMLDivElement>(null);
   const tunnelWorldRef = useRef<HTMLDivElement>(null);
@@ -408,15 +392,15 @@ export function SigShowcase({
   });
   const reachedRef = useRef(1);
 
-  const coreMembers = useMemo(
-    () => sig.members.filter((m) => m.tier === "Core" && Boolean(m.photo ?? getTeamPhoto(m.name))),
+  const crewMembers = useMemo(
+    () => sig.members.filter((m) => Boolean(m.photo ?? getTeamPhoto(m.name))),
     [sig],
   );
 
   // Place each SIG member sequentially along the Z-axis from deep back to near
   const tunnelMembers = useMemo<TunnelMemberCard[]>(() => {
     const stepZ = 440;
-    return coreMembers.map((member, idx) => {
+    return crewMembers.map((member, idx) => {
       const quad = QUADRANT_OFFSETS[idx % QUADRANT_OFFSETS.length]!;
       return {
         key: `${sig.id}-${member.name}-${idx}`,
@@ -431,7 +415,7 @@ export function SigShowcase({
         zStart: -460 - idx * stepZ,
       };
     });
-  }, [sig.id, coreMembers]);
+  }, [sig.id, crewMembers]);
 
   const zTravelDistance = useMemo(() => {
     const count = Math.max(1, tunnelMembers.length);
@@ -535,15 +519,12 @@ export function SigShowcase({
     };
 
     const applyStage = (s: number) => {
-      // Act 1 (00:00): s in [0 .. 0.30] -> Repeating band + 3D prism / console / key-unlock lock
+      // Act 1 (00:00): s in [0 .. 0.30] -> 3D prism / console / key-unlock lock
       const introU = Math.min(1, s / 0.25);
       if (introLayerRef.current) {
         const introFade = s < 0.23 ? 1 : Math.max(0, 1 - (s - 0.23) / 0.09);
         introLayerRef.current.style.opacity = introFade.toFixed(3);
         introLayerRef.current.style.visibility = introFade > 0.01 ? "visible" : "hidden";
-      }
-      if (introTextRef.current) {
-        introTextRef.current.style.transform = `translate3d(${(-introU * 14).toFixed(2)}vw, 0, 0)`;
       }
       const zoomPhase = Math.max(0, (s - 0.22) / 0.1);
       consoleMotionRef.current.px = animRef.current.px;
@@ -727,6 +708,8 @@ export function SigShowcase({
               aria-label={`Open ${g.title}`}
               title={g.title}
               style={{ "--vec-accent": SIG_THEME[g.id].accent } as CSSProperties}
+              onPointerEnter={g.id === "sig-ai" ? warmNextbot : undefined}
+              onFocus={g.id === "sig-ai" ? warmNextbot : undefined}
               onClick={() => onOpen(g.id)}
             >
               <SigVector sigId={g.id} />
@@ -738,16 +721,10 @@ export function SigShowcase({
       {/* STICKY VIDEO SEQUENCE: 00:00 (3D Prism) -> 00:01-00:02 (Members flying forward from Z-depth) */}
       <section ref={stageTrackRef} className="sv-stage-track">
         <div className="sv-stage">
-          <ScrollGlyphAnimation
-            key={`${sig.id}-stage`}
-            scrollerRef={scrollerRef}
-            accentColor={theme.glyphAccent}
-          />
-
-          {/* 00:00 — White Canvas, Repeating SIG Color Band & 3D Centerpiece */}
+          {/* 00:00 — Video background, moving SIG banner, and 3D centerpiece */}
           <div ref={introLayerRef} className="sv-intro-layer">
             <div className="sv-intro-marquee" aria-hidden="true">
-              <div ref={introTextRef} className="sv-intro-band-scroll">
+              <div className="sv-intro-band-scroll">
                 <div className="sv-intro-band-track">
                   {[...bandText, ...bandText].map((label, idx) => (
                     <span key={`${label}-${idx}`}>{label}</span>
@@ -789,6 +766,7 @@ export function SigShowcase({
 
           {/* 00:01 - 00:02 — Pitch-Black 3D Z-Depth Member Tunnel */}
           <div ref={tunnelLayerRef} className="sv-tunnel-layer">
+            <h2 className="sv-tunnel-heading">SIG MEMBERS</h2>
             <div ref={tunnelWorldRef} className="sv-tunnel-world">
               {tunnelMembers.map((member, idx) => (
                 <div
@@ -821,12 +799,6 @@ export function SigShowcase({
 
       {/* 00:03 - 00:04 — Clean Editorial Canvas + Flowing Neon Pathway */}
       <section className="sv-curve-section">
-        <ScrollGlyphAnimation
-          key={`${sig.id}-pathway`}
-          scrollerRef={scrollerRef}
-          accentColor={theme.glyphAccent}
-          sticky
-        />
         <div className="sv-curve-top">
           <p className="sv-curve-blurb">{sig.details}</p>
           <h2 className="sv-curve-headline">

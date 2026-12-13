@@ -1,6 +1,5 @@
 import Spline from "@splinetool/react-spline";
-
-const SCENE_URL = "https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode";
+import { NEXBOT_SCENE_URL } from "@/lib/splineNextbot";
 const CREATOR_URL = "https://community.spline.design/file/615b9422-9985-43f6-8593-d7d7bc3b0be1";
 
 export default function SplineNextbot() {
@@ -8,9 +7,9 @@ export default function SplineNextbot() {
     <div className="sv-nextbot-frame" role="group" aria-label="Animated NEXBOT robot scene">
       <Spline
         className="sv-nextbot-scene"
-        scene={SCENE_URL}
-        renderOnDemand={false}
-        htmlContentMode="sandbox"
+        scene={NEXBOT_SCENE_URL}
+        renderOnDemand
+        htmlContentMode="none"
         aria-label="Interactive animated NEXBOT robot"
       />
       <div className="sv-nextbot-credit">
