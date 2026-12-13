@@ -1650,3 +1650,220 @@
     opacity: 0;
   }
 }
+
+/* Shared small-screen layout for every SIG detail page. */
+@media (max-width: 760px) {
+  .sv {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .sv-topbar {
+    padding-inline: clamp(10px, 3vw, 18px);
+    gap: 8px;
+  }
+
+  .sv-back,
+  .sv-switch-vec {
+    background: rgba(5, 7, 12, 0.94);
+  }
+
+  .sv-back {
+    flex: 0 0 auto;
+    padding-inline: 9px;
+    white-space: nowrap;
+  }
+
+  .sv-switch-row {
+    flex: 0 0 auto;
+    gap: 5px;
+  }
+
+  .sv-switch-vec {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sv-stage-track {
+    min-width: 0;
+  }
+
+  .sv-phone-host {
+    width: min(88vw, 600px);
+    height: min(64svh, 560px);
+  }
+
+  .sv-console-host {
+    width: min(88vw, 520px);
+    height: min(60svh, 380px);
+  }
+
+  .sv-lock-host {
+    width: min(78vw, 360px);
+    height: min(60svh, 360px);
+  }
+
+  .sv-nextbot-frame {
+    width: min(92vw, 760px);
+    height: min(70svh, 620px);
+  }
+
+  .sv-curve-top {
+    padding-inline: clamp(16px, 5vw, 32px);
+    gap: 18px;
+  }
+
+  .sv-curve-headline {
+    font-size: clamp(30px, 7.6vw, 48px);
+    line-height: 1.02;
+  }
+
+  .sv-journey {
+    min-height: 0;
+    padding-block: 24px 36px;
+  }
+
+  .sv-stop {
+    box-sizing: border-box;
+    grid-template-columns: minmax(36px, 44px) minmax(0, 1fr) !important;
+    gap: 12px;
+    padding-right: clamp(14px, 4vw, 24px) !important;
+    padding-left: clamp(14px, 4vw, 24px) !important;
+  }
+
+  .sv-node {
+    width: 40px;
+    height: 40px;
+  }
+
+  .sv-copy {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sv-copy h3,
+  .sv-copy p,
+  .sv-sub-title,
+  .sv-sub-desc {
+    overflow-wrap: anywhere;
+  }
+
+  .sv-copy p {
+    font-size: 14px;
+  }
+
+  .sv[data-sig="sig-cyber"] .sv-copy h3 {
+    font-size: clamp(30px, 8vw, 46px);
+    line-height: 0.98;
+  }
+
+  .sv[data-sig="sig-web"] .sv-copy h3,
+  .sv[data-sig="sig-ai"] .sv-copy h3,
+  .sv[data-sig="sig-glitch"] .sv-copy h3 {
+    font-size: clamp(26px, 7vw, 40px);
+    line-height: 1.02;
+  }
+
+  .sv-flow-list,
+  .sv-flow-tracks,
+  .sv-flow-builds {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .sv-flow-list li,
+  .sv-flow-tracks .sv-subcard,
+  .sv-flow-builds .sv-subcard {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .sv[data-sig="sig-web"] .sv-flow-builds .sv-subcard {
+    min-height: 0;
+  }
+
+  .sv-sub-title {
+    font-size: clamp(16px, 4.5vw, 19px);
+  }
+
+  .sv-footer {
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+
+  .sv-inline-details {
+    padding: 36px 16px 56px;
+    gap: 36px;
+  }
+
+  .sv-inline-section {
+    padding-block: 32px 40px;
+  }
+
+  .sv-inline-section h3 {
+    font-size: clamp(28px, 7.5vw, 38px);
+  }
+
+  .sv-inline-section p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .sv-drawer {
+    padding: 20px 18px calc(32px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 380px) {
+  .sv-topbar {
+    padding-inline: 8px;
+  }
+
+  .sv-back {
+    gap: 4px;
+    padding-inline: 7px;
+    font-size: 10.5px;
+  }
+
+  .sv-switch-row {
+    gap: 4px;
+  }
+
+  .sv-switch-vec {
+    width: 30px;
+    height: 30px;
+  }
+
+  .sv-stop {
+    grid-template-columns: 34px minmax(0, 1fr) !important;
+    gap: 10px;
+    padding-right: 12px !important;
+    padding-left: 12px !important;
+  }
+
+  .sv-node {
+    width: 36px;
+    height: 36px;
+    font-size: 10px;
+  }
+
+  .sv-copy-1,
+  .sv-copy-2,
+  .sv-copy-3,
+  .sv-copy-4 {
+    padding: 12px !important;
+  }
+
+  .sv[data-sig="sig-cyber"] .sv-copy h3 {
+    font-size: 28px;
+  }
+
+  .sv[data-sig="sig-web"] .sv-copy h3,
+  .sv[data-sig="sig-ai"] .sv-copy h3,
+  .sv[data-sig="sig-glitch"] .sv-copy h3 {
+    font-size: 25px;
+  }
+}
