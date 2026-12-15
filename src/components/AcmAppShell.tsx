@@ -446,6 +446,7 @@ function AppShellView({
   );
   const [startParticleMorph, setStartParticleMorph] = useState(false);
   const [carriedLogoSnapshot, setCarriedLogoSnapshot] = useState<HTMLCanvasElement | null>(null);
+  const [homePopupDismissed, setHomePopupDismissed] = useState(false);
 
   // Preload homepage Abril Fatface display font during intro so animations begin without font shifts
   useEffect(() => {
@@ -684,6 +685,8 @@ function AppShellView({
             open={controller.openPage}
             startParticleMorph={startParticleMorph}
             carriedLogoSnapshot={carriedLogoSnapshot}
+            showHomePopup={introStage === "done" && !homePopupDismissed}
+            onDismissHomePopup={() => setHomePopupDismissed(true)}
           />
         </div>
       </div>
@@ -908,9 +911,13 @@ const ALUMNI: Record<string, Person[]> = {
     P("Abhinav G Nair", "Glitch Lead", "abhinavglitch"),
     P("Aditi S", "Media Lead", "aditi"),
     {
-      ...P("ACM Alumnus", "2025–26 Batch", "/team/alumni-2025-26.jpg"),
+      ...P("Vignesh", "2025–26 Batch", "/team/alumni-2025-26.jpg"),
       photoPosition: "50% 12%",
       photoScale: 1.04,
+    },
+    {
+      ...P("Karthik Kishor", "Alumni Member", "/team/karthik-kishor.jpg"),
+      photoPosition: "55% 15%",
     },
   ],
   "2024-25": [
@@ -969,12 +976,16 @@ function Page({
   open,
   startParticleMorph = false,
   carriedLogoSnapshot = null,
+  showHomePopup = true,
+  onDismissHomePopup,
 }: {
   page: PageId;
   L: (p: { to: PageId; children: ReactNode }) => ReactNode;
   open: (p: PageId) => void;
-  startParticleMorph?: boolean;
-  carriedLogoSnapshot?: HTMLCanvasElement | null;
+  startParticleMorph?: boolean | undefined;
+  carriedLogoSnapshot?: HTMLCanvasElement | null | undefined;
+  showHomePopup?: boolean | undefined;
+  onDismissHomePopup?: (() => void) | undefined;
 }) {
   switch (page) {
     case "home":
@@ -985,6 +996,8 @@ function Page({
           stats={STATS}
           goals={GOALS}
           onNavigate={open}
+          showPopup={showHomePopup}
+          onDismissPopup={onDismissHomePopup}
         />
       );
     case "about":
