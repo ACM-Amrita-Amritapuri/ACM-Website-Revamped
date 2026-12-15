@@ -356,7 +356,7 @@ describe("AlumniPage integration across all four year tabs", () => {
     fireEvent.click(screen.getByRole("button", { name: "Alumni" }));
 
     const yearCounts: Array<[string, number]> = [
-      ["2025-26", 11],
+      ["2025-26", 12],
       ["2024-25", 7],
       ["2023-24", 10],
       ["2022-23", 5],
@@ -365,6 +365,12 @@ describe("AlumniPage integration across all four year tabs", () => {
     for (const [year] of yearCounts) {
       expect(screen.getByRole("button", { name: year })).toBeInTheDocument();
     }
+    const card2025 = screen.getByRole("button", { name: "2025-26" });
+    const card2025Imgs = Array.from(card2025.querySelectorAll("img"));
+    expect(card2025Imgs).toHaveLength(12);
+    expect(card2025Imgs.some((el) => el.getAttribute("src") === "/team/karthik-kishor.jpg")).toBe(
+      true,
+    );
     const preGalleryImgs = screen.getAllByRole("img");
     expect(preGalleryImgs).toHaveLength(16);
     expect(preGalleryImgs[0]?.getAttribute("src")).toMatch(/^\/alumni-logos\//);
@@ -377,6 +383,10 @@ describe("AlumniPage integration across all four year tabs", () => {
       expect(gallery).toBeInTheDocument();
       expect(screen.getByText(new RegExp(`1 / ${expectedCount}`))).toBeInTheDocument();
       expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();
+      if (year === "2025-26") {
+        expect(gallery.querySelector('image[href="/team/alumni-2025-26.jpg"]')).toBeNull();
+        expect(screen.queryByText("ACM Alumnus")).not.toBeInTheDocument();
+      }
 
       fireEvent.click(screen.getByRole("button", { name: /Back to Alumni years/i }));
 
@@ -385,5 +395,5 @@ describe("AlumniPage integration across all four year tabs", () => {
       ).not.toBeInTheDocument();
       expect(screen.getByRole("button", { name: "2025-26" })).toBeInTheDocument();
     }
-  });
+  }, 15000);
 });

@@ -69,6 +69,199 @@ const CHAPTER_PILLARS = [
   "Amritapuri Campus",
 ] as const;
 
+const CONFETTI_COLORS = [
+  "#ef4444",
+  "#facc15",
+  "#38bdf8",
+  "#3b82f6",
+  "#22c55e",
+  "#ec4899",
+  "#fb923c",
+  "#ffffff",
+  "#a855f7",
+] as const;
+
+interface ConfettiParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  w: number;
+  h: number;
+  color: string;
+  rotation: number;
+  vRot: number;
+  tilt: number;
+  vTilt: number;
+  alpha: number;
+  drag: number;
+  gravity: number;
+}
+
+/**
+ * Full-screen celebratory confetti burst + fluttering ribbon shower inspired by
+ * the user's reference video, rendered cleanly on a transparent overlay canvas.
+ */
+function PopupConfettiCanvas({ reducedMotion }: { reducedMotion: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (reducedMotion || typeof window === "undefined") return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = window.innerWidth || 1280;
+    let height = window.innerHeight || 800;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const syncSize = () => {
+      width = window.innerWidth || 1280;
+      height = window.innerHeight || 800;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    syncSize();
+    window.addEventListener("resize", syncSize, { passive: true });
+
+    const rand = (min: number, max: number) => min + Math.random() * (max - min);
+    const particles: ConfettiParticle[] = [];
+
+    const spawnBurst = (count: number, originYFrac: number, speedScale: number) => {
+      for (let i = 0; i < count; i++) {
+        const angle = rand(-Math.PI * 0.9, -Math.PI * 0.1);
+        const speed = rand(420, 1180) * speedScale;
+        particles.push({
+          x: width * rand(0.32, 0.68),
+          y: height * originYFrac,
+          vx: Math.cos(angle) * speed + rand(-140, 140),
+          vy: Math.sin(angle) * speed,
+          w: rand(5, 9),
+          h: rand(10, 17),
+          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length]!,
+          rotation: rand(0, Math.PI * 2),
+          vRot: rand(-8, 8),
+          tilt: rand(0, Math.PI * 2),
+          vTilt: rand(6, 14),
+          alpha: 1,
+          drag: rand(0.975, 0.988),
+          gravity: rand(420, 620),
+        });
+      }
+    };
+
+    const spawnShower = (count: number) => {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: rand(0, width),
+          y: rand(-height * 0.45, -16),
+          vx: rand(-90, 90),
+          vy: rand(160, 340),
+          w: rand(5, 9),
+          h: rand(10, 16),
+          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length]!,
+          rotation: rand(0, Math.PI * 2),
+          vRot: rand(-7, 7),
+          tilt: rand(0, Math.PI * 2),
+          vTilt: rand(5, 13),
+          alpha: rand(0.85, 1),
+          drag: 0.994,
+          gravity: rand(110, 190),
+        });
+      }
+    };
+
+    // Immediate opening burst + secondary burst + fluttering rain like the reference video
+    spawnBurst(150, 0.72, 1.0);
+    const secondBurstTimer = window.setTimeout(() => {
+      spawnBurst(90, 0.66, 0.92);
+      spawnShower(110);
+    }, 320);
+
+    let rafId = 0;
+    let lastTs = performance.now();
+    let elapsedTotal = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      elapsedTotal += dt;
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]!;
+        const frameDrag = Math.pow(p.drag, dt * 60);
+        p.vx *= frameDrag;
+        p.vy = p.vy * frameDrag + p.gravity * dt;
+        p.x += p.vx * dt + Math.sin(p.tilt * 0.6) * 24 * dt;
+        p.y += p.vy * dt;
+        p.rotation += p.vRot * dt;
+        p.tilt += p.vTilt * dt;
+
+        // Keep raining gently during the celebratory window, then fade out naturally
+        if (p.y > height + 30) {
+          if (elapsedTotal < 5.5) {
+            p.x = rand(0, width);
+            p.y = rand(-40, -10);
+            p.vx = rand(-80, 80);
+            p.vy = rand(150, 310);
+            p.gravity = rand(110, 180);
+          } else {
+            particles.splice(i, 1);
+            continue;
+          }
+        }
+
+        if (elapsedTotal > 6.2) {
+          p.alpha = Math.max(0, p.alpha - dt * 0.9);
+          if (p.alpha <= 0.01) {
+            particles.splice(i, 1);
+            continue;
+          }
+        }
+
+        const scaleY = Math.cos(p.tilt);
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.scale(1, Math.abs(scaleY) < 0.15 ? 0.15 : scaleY);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+        ctx.restore();
+      }
+
+      if (particles.length > 0 || elapsedTotal < 0.5) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      window.clearTimeout(secondBurstTimer);
+      window.removeEventListener("resize", syncSize);
+      cancelAnimationFrame(rafId);
+    };
+  }, [reducedMotion]);
+
+  if (reducedMotion) return null;
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      data-popup-confetti
+      className="pointer-events-none fixed inset-0 z-10"
+    />
+  );
+}
+
 // Staged from the user's acm_home chapter & event photography folder
 const GALLERY_EVENT_PHOTOS = [
   { src: "/home/home-01.jpeg", caption: "Amritapuri chapter members and award showcase" },
@@ -200,6 +393,8 @@ export function HomeExperience({
   stats,
   goals,
   onNavigate,
+  showPopup = true,
+  onDismissPopup,
 }: {
   startParticleMorph?: boolean;
   carriedLogoSnapshot?: HTMLCanvasElement | null;
@@ -208,7 +403,28 @@ export function HomeExperience({
   goals: readonly (readonly [string, string])[];
   highlights?: readonly (readonly [string, string, string])[];
   onNavigate: (page: HomeNavTarget) => void;
+  showPopup?: boolean | undefined;
+  onDismissPopup?: (() => void) | undefined;
 }) {
+  const [localPopupDismissed, setLocalPopupDismissed] = useState(false);
+  const isPopupVisible = showPopup && !localPopupDismissed;
+
+  const dismissPopup = () => {
+    setLocalPopupDismissed(true);
+    onDismissPopup?.();
+  };
+
+  useEffect(() => {
+    if (!isPopupVisible) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLocalPopupDismissed(true);
+        onDismissPopup?.();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isPopupVisible, onDismissPopup]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const blueprintCanvasWrapRef = useRef<HTMLDivElement>(null);
@@ -797,6 +1013,47 @@ export function HomeExperience({
 
   return (
     <div className="acm-home-typography abril-fatface-regular w-full overflow-x-clip bg-background text-foreground">
+      {isPopupVisible && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="ACM India Outstanding Chapter Activities Award 2025"
+          data-home-award-popup
+          onClick={dismissPopup}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-3 backdrop-blur-[2px] sm:p-5"
+        >
+          <PopupConfettiCanvas reducedMotion={reducedMotion} />
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`relative z-20 w-full max-w-[min(94vw,1120px)] rounded-2xl border border-sky-300/35 bg-card/95 p-1.5 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] backdrop-blur-xl sm:rounded-3xl sm:p-2 ${
+              reducedMotion ? "" : "acm-popup-pop"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={dismissPopup}
+              aria-label="Close popup"
+              className="absolute -right-2 -top-2 z-30 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-white text-xl font-semibold leading-none text-slate-900 shadow-[0_8px_24px_rgba(2,6,23,0.45)] transition-transform duration-200 hover:scale-105 hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:-right-3.5 sm:-top-3.5 sm:h-10 sm:w-10"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+            <div className="grid max-h-[88dvh] grid-cols-1 items-center gap-2 overflow-hidden rounded-xl bg-white p-2 shadow-inner sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] sm:gap-3 sm:rounded-2xl sm:p-3">
+              <img
+                src="/home/acm-award-text.jpg"
+                alt="Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
+                className="block h-auto max-h-[30dvh] w-full object-contain sm:max-h-[78dvh]"
+                draggable={false}
+              />
+              <img
+                src="/home/acm-award-photo.jpg"
+                alt="ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage"
+                className="block h-auto max-h-[52dvh] w-full rounded-lg object-contain sm:max-h-[80dvh] sm:rounded-xl"
+                draggable={false}
+              />
+            </div>
+          </div>
+        </div>
+      )}
       {/* Stage 1: Carried-Forward 3D ACM Logo -> Scroll Particle Scatter -> Full-Screen Amritapuri CAD Building */}
       <div
         ref={runwayRef}

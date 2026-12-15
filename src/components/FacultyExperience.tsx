@@ -76,17 +76,17 @@ function FacultyProfileFrame({
       aria-label={`${member.name} profile`}
       className="fac-profile-section relative w-full border-t border-border/50"
     >
-      <div className="fac-profile-frame mx-auto grid w-full max-w-[1380px] grid-cols-1 items-center gap-8 px-6 py-12 sm:px-10 sm:py-16 md:grid-cols-12 md:gap-12 lg:gap-16 lg:px-16">
-        {/* Large Landscape 4:3 Faculty Image (7 cols on desktop/tablet) */}
+      <div className="fac-profile-frame mx-auto grid w-full max-w-[860px] grid-cols-1 items-center gap-5 px-5 py-7 sm:px-8 sm:py-8 md:grid-cols-12 md:gap-8 lg:gap-10 lg:px-10">
+        {/* Compact Landscape 4:3 Faculty Image (5 cols on desktop/tablet) */}
         <div
           className={`fac-profile-reveal ${
             isImageLeft
-              ? "md:col-span-7 md:col-start-1 md:row-start-1"
-              : "md:col-span-7 md:col-start-6 md:row-start-1"
+              ? "md:col-span-5 md:col-start-1 md:row-start-1"
+              : "md:col-span-5 md:col-start-8 md:row-start-1"
           }`}
         >
           <div
-            className={`group relative aspect-[4/3] w-full overflow-hidden rounded-3xl border bg-muted shadow-window transition-colors duration-300 ${
+            className={`group relative mx-auto aspect-[4/3] w-full max-w-[300px] overflow-hidden rounded-2xl border bg-muted shadow-soft transition-colors duration-300 md:max-w-none ${
               isSelected ? "border-primary/70" : "border-border/80"
             }`}
           >
@@ -104,33 +104,33 @@ function FacultyProfileFrame({
           </div>
         </div>
 
-        {/* Prominent Faculty Details (5 cols on desktop/tablet) */}
+        {/* Compact Faculty Details (7 cols on desktop/tablet) */}
         <div
-          className={`fac-profile-reveal flex min-w-0 flex-col justify-center space-y-5 ${
+          className={`fac-profile-reveal flex min-w-0 flex-col justify-center space-y-3 ${
             isImageLeft
-              ? "md:col-span-5 md:col-start-8 md:row-start-1"
-              : "md:col-span-5 md:col-start-1 md:row-start-1"
+              ? "md:col-span-7 md:col-start-6 md:row-start-1"
+              : "md:col-span-7 md:col-start-1 md:row-start-1"
           }`}
         >
-          <div className="space-y-3">
-            <h3 className="break-words text-[32px] leading-[1.08] tracking-normal text-foreground sm:text-[52px] lg:text-[68px]">
+          <div className="space-y-1.5">
+            <h3 className="break-words text-2xl leading-[1.12] tracking-normal text-foreground sm:text-3xl lg:text-[36px]">
               {member.name}
             </h3>
-            <p className="acm-subheading text-[22px] leading-[1.2] text-primary sm:text-[30px] lg:text-[34px]">
+            <p className="acm-subheading text-base leading-[1.25] text-primary sm:text-xl lg:text-2xl">
               {member.designation}
             </p>
-            <p className="text-base font-medium leading-[1.6] text-muted-foreground sm:text-lg">
+            <p className="text-xs font-medium leading-[1.55] text-muted-foreground sm:text-sm">
               {member.department} · Executive Committee
             </p>
           </div>
 
-          <div className="pt-2">
+          <div className="pt-1">
             <button
               type="button"
               onClick={() => onFeatureInQueue(index)}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-card hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-card hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm"
             >
-              <ArrowUp className="h-4 w-4 shrink-0" />
+              <ArrowUp className="h-3.5 w-3.5 shrink-0" />
               <span>Feature in 3D Queue</span>
             </button>
           </div>

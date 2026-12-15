@@ -46,6 +46,12 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       () =>
         ({
           setTransform: vi.fn(),
+          clearRect: vi.fn(),
+          save: vi.fn(),
+          restore: vi.fn(),
+          translate: vi.fn(),
+          rotate: vi.fn(),
+          scale: vi.fn(),
           createRadialGradient: () => ({ addColorStop: vi.fn() }),
           fillRect: vi.fn(),
           fillText: vi.fn(),
@@ -53,6 +59,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
           moveTo: vi.fn(),
           lineTo: vi.fn(),
           stroke: vi.fn(),
+          globalAlpha: 1,
           fillStyle: "",
           strokeStyle: "",
           font: "",
@@ -430,4 +437,78 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     unmount();
     expect(rafQueue).toHaveLength(0);
   }, 15000);
+
+  it("displays the centered award popup card with a visible × close button and dismisses it cleanly", () => {
+    const onDismissPopup = vi.fn();
+    render(
+      <HomeExperience
+        stats={STATS}
+        goals={GOALS}
+        onNavigate={vi.fn()}
+        onDismissPopup={onDismissPopup}
+      />,
+    );
+
+    const dialog = screen.getByRole("dialog", {
+      name: "ACM India Outstanding Chapter Activities Award 2025",
+    });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.className).toContain("fixed");
+    expect(dialog.className).toContain("items-center");
+    expect(dialog.className).toContain("justify-center");
+
+    const confettiCanvas = dialog.querySelector("canvas[data-popup-confetti]") as HTMLCanvasElement;
+    expect(confettiCanvas).toBeInTheDocument();
+
+    const card = dialog.lastElementChild as HTMLElement;
+    expect(card.className).toContain("acm-popup-pop");
+    expect(card.className).toContain("max-w-[min(94vw,1120px)]");
+
+    const layoutGrid = card.lastElementChild as HTMLElement;
+    expect(layoutGrid.className).toContain("sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)]");
+
+    const textImg = screen.getByAltText(
+      /Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025/i,
+    );
+    const photoImg = screen.getByAltText(
+      /ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage/i,
+    );
+    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.jpg");
+    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.jpg");
+    expect(textImg.className).toContain("object-contain");
+    expect(photoImg.className).toContain("object-contain");
+    expect(photoImg.className).toContain("sm:max-h-[80dvh]");
+    expect(photoImg.style.objectPosition).toBe("");
+    expect(photoImg.style.transform).toBe("");
+    expect(screen.queryByText(/Chapter Recognition/i)).not.toBeInTheDocument();
+
+    const closeBtn = screen.getByRole("button", { name: "Close popup" });
+    expect(closeBtn).toHaveTextContent("×");
+
+    fireEvent.click(closeBtn);
+    expect(onDismissPopup).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("dismisses the award popup on Escape key", () => {
+    render(<HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />);
+
+    expect(
+      screen.getByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(
+      screen.queryByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).not.toBeInTheDocument();
+  });
 });
