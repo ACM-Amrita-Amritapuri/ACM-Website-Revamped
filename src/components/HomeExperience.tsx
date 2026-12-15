@@ -596,61 +596,32 @@ export function HomeExperience({
       contrastModeRef.current[key] = next;
       el.setAttribute("data-blueprint-contrast", next);
 
-      const applyGradientInk = (el: HTMLElement | null, gradient: string, shadowFilter: string) => {
-        if (!el) return;
-        el.style.setProperty("--bp-gradient", gradient);
-        el.style.backgroundImage = gradient;
-        el.style.backgroundClip = "text";
-        el.style.setProperty("-webkit-background-clip", "text");
-        el.style.color = "transparent";
-        el.style.setProperty("-webkit-text-fill-color", "transparent");
-        el.style.filter = shadowFilter;
-      };
+      if (key === "acm" || !primary) return;
 
-      if (key === "acm") return;
-
-      if (next === "dark") {
-        // Over bright/white facade areas -> crisp cobalt-to-ice ink with strong dark halo for sharp readability
-        applyGradientInk(
-          primary,
-          key === "right"
-            ? "linear-gradient(120deg, #e0f2fe 0%, #7dd3fc 46%, #38bdf8 100%)"
-            : "linear-gradient(120deg, #bae6fd 0%, #f1f5f9 44%, #60a5fa 100%)",
-          "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.94)) drop-shadow(0 0 26px rgba(2, 6, 23, 0.84))",
-        );
-        applyGradientInk(
-          eyebrow,
-          "linear-gradient(90deg, #93c5fd 0%, #e0f2fe 52%, #3b82f6 100%)",
-          "drop-shadow(0 1px 8px rgba(2, 6, 23, 0.96))",
-        );
-      } else if (next === "blue") {
-        // Over glowing blue portico -> crisp white-to-ice gradient with clean halo
-        applyGradientInk(
-          primary,
-          key === "right"
-            ? "linear-gradient(120deg, #ffffff 0%, #e0f2fe 52%, #93c5fd 100%)"
-            : "linear-gradient(120deg, #e0f2fe 0%, #ffffff 48%, #bae6fd 100%)",
-          "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.92)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))",
-        );
-        applyGradientInk(
-          eyebrow,
-          "linear-gradient(90deg, #ffffff 0%, #bae6fd 58%, #7dd3fc 100%)",
-          "drop-shadow(0 1px 10px rgba(2, 6, 23, 0.94))",
-        );
+      if (key === "right") {
+        // First blueprint heading line: solid crisp white with strong dark backdrop halo
+        primary.style.color = "#ffffff";
+        primary.style.setProperty("-webkit-text-fill-color", "#ffffff");
+        primary.style.filter =
+          next === "dark"
+            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 28px rgba(2, 6, 23, 0.86))"
+            : next === "blue"
+              ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.9)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))"
+              : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.85))";
       } else {
-        // Over deep obsidian/navy blueprint background -> luminous ice-white to ACM sky-blue gradient
-        applyGradientInk(
-          primary,
-          key === "right"
-            ? "linear-gradient(120deg, #f8fafc 0%, #dbeafe 40%, #7dd3fc 75%, #3b82f6 100%)"
-            : "linear-gradient(120deg, #bae6fd 0%, #f1f5f9 45%, #93c5fd 78%, #60a5fa 100%)",
-          "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 20px rgba(2, 6, 23, 0.85))",
-        );
-        applyGradientInk(
-          eyebrow,
-          "linear-gradient(90deg, #93c5fd 0%, #e0f2fe 55%, #60a5fa 100%)",
-          "drop-shadow(0 1px 10px rgba(2, 6, 23, 0.9))",
-        );
+        // Second blueprint heading line: outlined text with high-contrast cyan/sky stroke
+        const strokeColor =
+          next === "blue" ? "#e0f2fe" : next === "dark" ? "#7dd3fc" : "#38bdf8";
+        primary.style.color = "transparent";
+        primary.style.setProperty("-webkit-text-fill-color", "transparent");
+        primary.style.setProperty("--bp-stroke-color", strokeColor);
+        primary.style.setProperty("-webkit-text-stroke-color", strokeColor);
+        primary.style.filter =
+          next === "dark"
+            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.94)) drop-shadow(0 0 26px rgba(2, 6, 23, 0.84))"
+            : next === "blue"
+              ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.92)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.76))"
+              : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.34))";
       }
     };
 
@@ -659,32 +630,23 @@ export function HomeExperience({
       const isStickyDiagonal = vp.width >= 640 && vp.height >= 520;
       const p = smoothProgressRef.current;
 
-      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Synchronized Center-Return Text
-      // Single shared timeline (`syncU` & `syncOpacity`) ensures BOTH lines start together, reach their
-      // center apex simultaneously at syncU = 0.5, begin returning together, and settle at tx = 0 together.
-      const startOffsetDist = vp.width + 80;
-      const centerApexDist =
-        vp.width >= 640
-          ? Math.max(40, Math.min(268, (vp.width - 660) * 0.44))
-          : Math.min(56, vp.width * 0.14);
-      const syncU = isReduced ? 1 : clamp((p - 0.5) / 0.4, 0, 1);
-      const syncOpacity = isReduced ? "1" : smoothstep(0.49, 0.6, p).toFixed(3);
-      const phaseOffset = isReduced
-        ? 0
-        : syncU <= 0.5
-          ? lerp(startOffsetDist, -centerApexDist, sineInOut(syncU / 0.5))
-          : lerp(-centerApexDist, 0, sineInOut((syncU - 0.5) / 0.5));
+      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Smooth Vertical Text Entrance
+      // Line 1 enters smoothly from above while Line 2 enters smoothly from below.
+      const verticalTravel = Math.min(128, Math.max(72, vp.height * 0.15));
+      const syncU = isReduced ? 1 : clamp((p - 0.5) / 0.36, 0, 1);
+      const syncEased = isReduced ? 1 : sineInOut(syncU);
+      const syncOpacity = isReduced ? "1" : smoothstep(0.49, 0.65, p).toFixed(3);
 
       if (blueprintRightLineRef.current) {
-        const tx = -phaseOffset;
-        blueprintRightLineRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        const ty = lerp(-verticalTravel, 0, syncEased);
+        blueprintRightLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
         blueprintRightLineRef.current.style.opacity = syncOpacity;
         applyAdaptiveContrast("right", blueprintRightLineRef.current);
       }
 
       if (blueprintLeftLineRef.current) {
-        const tx = phaseOffset;
-        blueprintLeftLineRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        const ty = lerp(verticalTravel, 0, syncEased);
+        blueprintLeftLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
         blueprintLeftLineRef.current.style.opacity = syncOpacity;
         applyAdaptiveContrast("left", blueprintLeftLineRef.current);
       }
@@ -1100,18 +1062,18 @@ export function HomeExperience({
             </div>
           </div>
 
-          {/* Upper architectural band: Line 1 (LEFT -> CENTRE -> returns LEFT, clear of top-right ACM logo) */}
+          {/* Upper architectural band: Line 1 enters from above (solid bold heading, clear of top-right ACM logo) */}
           <div className="pointer-events-none relative z-20 flex items-start justify-between gap-3 px-4 pt-3 sm:gap-8 sm:px-10 sm:pt-6">
             <div
               ref={blueprintRightLineRef}
               data-blueprint-line="right"
               data-blueprint-contrast="light"
-              className="min-w-0 max-w-[calc(100%-4.5rem)] text-left will-change-transform sm:max-w-md lg:max-w-xl"
+              className="min-w-0 max-w-[calc(100%-4.5rem)] text-left will-change-transform sm:max-w-[calc(100%-8rem)] lg:max-w-2xl xl:max-w-3xl"
             >
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-gradient-text mt-1 pb-1 text-xl leading-[1.12] tracking-normal sm:mt-2 sm:text-4xl lg:text-[2.95rem] xl:text-[3.35rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
               >
                 Built on campus. Driven by curiosity.
               </p>
@@ -1159,18 +1121,18 @@ export function HomeExperience({
 
           <div className="flex-1" />
 
-          {/* Lower Blueprint Line: Enters from RIGHT -> CENTRE -> returns RIGHT */}
+          {/* Lower Blueprint Line: Line 2 enters from below (outlined bold heading) */}
           <div className="pointer-events-none relative z-20 px-4 pb-3 sm:px-12 sm:pb-6">
             <div
               ref={blueprintLeftLineRef}
               data-blueprint-line="left"
               data-blueprint-contrast="light"
-              className="ml-auto max-w-2xl text-right will-change-transform"
+              className="ml-auto max-w-3xl text-right will-change-transform xl:max-w-4xl"
             >
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-gradient-text mt-1 pb-1 text-xl leading-[1.14] tracking-normal sm:mt-2 sm:text-4xl lg:text-[2.65rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-outline-line mt-1 pb-1 text-[1.35rem] font-bold leading-[1.08] sm:mt-2 sm:text-[2.3rem] lg:text-[3rem] xl:text-[3.55rem]"
               >
                 Self-education, group-based learning, and four Special Interest Groups.
               </p>
