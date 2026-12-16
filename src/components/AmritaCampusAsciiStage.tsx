@@ -282,7 +282,7 @@ function buildAmritaMainBlock(): { tris: Tri[]; edges: Edge[] } {
     const wx = dir * 4.75;
     pushBox(tris, edges, wx, 0, 0.45, 3.3, 4.35, 4.1, "facade", 4, 3);
     pushHippedRoof(tris, edges, wx, 4.35, 0.45, 3.65, 4.45, 1.1, 0.95, "roof");
-    pushFrontGable(tris, edges, wx, 3.6, 2.55, 1.5, 2.1, 0.72, "facade");
+    pushFrontGable(tris, edges, wx, 3.6, 2.5, 1.5, 2.1, 0.72, "facade");
   }
 
   // 4. Symmetrical Outer Stepped Wings (3 stories)
@@ -290,7 +290,7 @@ function buildAmritaMainBlock(): { tris: Tri[]; edges: Edge[] } {
     const ox = dir * 8.1;
     pushBox(tris, edges, ox, 0, -0.25, 3.4, 3.25, 3.2, "facade", 3, 3);
     pushHippedRoof(tris, edges, ox, 3.25, -0.25, 3.75, 3.55, 0.95, 0.9, "roof");
-    pushFrontGable(tris, edges, ox, 2.65, 1.38, 0.5, 1.9, 0.65, "facade");
+    pushFrontGable(tris, edges, ox, 2.65, 1.35, 0.5, 1.9, 0.65, "facade");
   }
 
   // 5. Rear Courtyard Cloister Wings
@@ -301,11 +301,11 @@ function buildAmritaMainBlock(): { tris: Tri[]; edges: Edge[] } {
   pushPyramid(tris, edges, -1.55, 0, 6.2, 2.1, 0.78, 1.75, "lawn");
   pushPyramid(tris, edges, 1.45, 0, 6.55, 2.45, 0.88, 2.0, "lawn");
 
-  // 7. Front Entrance Gatehouse Pavilion & Curved Balustrade
+  // 7. Front Entrance Gatehouse Pavilion & Connecting Balustrade
   pushBox(tris, edges, 6.45, 0, 8.6, 2.5, 1.55, 2.1, "portico");
   pushHippedRoof(tris, edges, 6.45, 1.55, 8.6, 2.95, 2.5, 0.95, 0.65, "roof");
   pushFrontGable(tris, edges, 6.45, 1.55, 9.85, 8.6, 1.65, 0.72, "roof");
-  pushBox(tris, edges, 2.4, 0, 9.8, 5.8, 0.55, 0.25, "portico");
+  pushBox(tris, edges, 2.25, 0, 9.65, 5.9, 0.55, 0.25, "portico");
 
   return { tris, edges };
 }
@@ -519,17 +519,17 @@ export function getCampusCameraForProgress(progress: number): CampusCameraPreset
   if (p < 0.5) {
     const t = smoothstep(0, 0.5, p);
     return {
-      pos: lerpVec3([7.6, 5.1, 15.6], [1.6, 4.7, 13.8], t),
-      target: lerpVec3([0.0, 2.35, 0.5], [0.0, 2.4, 0.5], t),
-      fovDeg: lerp(46, 47, t),
+      pos: lerpVec3([8.0, 5.2, 16.0], [1.8, 5.2, 16.4], t),
+      target: lerpVec3([0.0, 2.35, 0.5], [0.0, 2.38, 0.5], t),
+      fovDeg: lerp(46.5, 47, t),
       accentStrength: lerp(0.52, 0.98, t),
     };
   }
   const t = smoothstep(0.5, 1.0, p);
   return {
-    pos: lerpVec3([1.6, 4.7, 13.8], [-7.2, 5.4, 14.6], t),
-    target: lerpVec3([0.0, 2.4, 0.5], [-0.1, 2.4, 0.5], t),
-    fovDeg: lerp(47, 46, t),
+    pos: lerpVec3([1.8, 5.2, 16.4], [-7.5, 5.5, 14.9], t),
+    target: lerpVec3([0.0, 2.38, 0.5], [0.22, 2.38, 0.5], t),
+    fovDeg: lerp(47, 46.5, t),
     accentStrength: lerp(0.98, 0.85, t),
   };
 }
@@ -613,7 +613,7 @@ function getCampusSignageTextures(): CampusSignageTextures | null {
     }
 
     const cx = FACADE_SIGN_TEX_W * 0.5;
-    const line1 = "AMRITA VISHWA VIDYAPEETHAM";
+    const line1 = "AMRITA VISHWA VIDYAPEETHAM,";
     const line2 = "AMRITAPURI";
     const fontFamily = '"Abril Fatface", serif';
 
@@ -639,30 +639,30 @@ function getCampusSignageTextures(): CampusSignageTextures | null {
         const drawX = cursorX + cw * 0.5;
 
         if (variant === "shadow") {
-          ctx.strokeStyle = "rgba(4, 8, 18, 0.94)";
+          ctx.strokeStyle = "rgba(2, 10, 24, 0.95)";
           ctx.lineWidth = 10;
           ctx.strokeText(ch, drawX, y);
-          ctx.fillStyle = "#5c2107";
+          ctx.fillStyle = "#082442";
           ctx.fillText(ch, drawX, y);
         } else {
           ctx.save();
-          ctx.shadowColor = "rgba(255, 128, 24, 0.72)";
-          ctx.shadowBlur = 16;
-          ctx.fillStyle = "#ff8c24";
+          ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#d8f1ff";
           ctx.fillText(ch, drawX, y);
           ctx.restore();
 
-          ctx.fillStyle = "#ffa94d";
-          ctx.globalAlpha = 0.55;
-          ctx.fillText(ch, drawX, y - 1);
+          ctx.fillStyle = "#f0f9ff";
+          ctx.globalAlpha = 0.78;
+          ctx.fillText(ch, drawX, y - 0.6);
           ctx.globalAlpha = 1;
         }
         cursorX += cw + letterSpacingPx;
       }
     };
 
-    drawTrackedLine(line1, 88, `400 44px ${fontFamily}`, 4.5);
-    drawTrackedLine(line2, 186, `400 66px ${fontFamily}`, 9.5);
+    drawTrackedLine(line1, 88, `400 41px ${fontFamily}`, 3.8);
+    drawTrackedLine(line2, 186, `400 62px ${fontFamily}`, 8.5);
     return c;
   };
 
@@ -986,36 +986,53 @@ export function AmritaCampusAsciiCanvas({
 
       if (bgReveal > 0.005) {
         if (typeof ctx.createLinearGradient === "function") {
-          const linearBg = ctx.createLinearGradient(0, 0, w * 0.38, h);
-          linearBg.addColorStop(0, `rgba(2, 4, 9, ${bgReveal.toFixed(3)})`);
-          linearBg.addColorStop(0.38, `rgba(7, 17, 34, ${bgReveal.toFixed(3)})`);
-          linearBg.addColorStop(0.68, `rgba(11, 25, 48, ${bgReveal.toFixed(3)})`);
-          linearBg.addColorStop(1, `rgba(2, 4, 9, ${bgReveal.toFixed(3)})`);
+          const linearBg = ctx.createLinearGradient(0, 0, w * 0.42, h);
+          linearBg.addColorStop(0, `rgba(0, 8, 21, ${bgReveal.toFixed(3)})`);
+          linearBg.addColorStop(0.42, `rgba(4, 17, 34, ${bgReveal.toFixed(3)})`);
+          linearBg.addColorStop(0.74, `rgba(8, 25, 49, ${bgReveal.toFixed(3)})`);
+          linearBg.addColorStop(1, `rgba(2, 9, 22, ${bgReveal.toFixed(3)})`);
           ctx.fillStyle = linearBg;
         } else {
-          ctx.fillStyle = `rgba(3, 7, 16, ${bgReveal.toFixed(3)})`;
+          ctx.fillStyle = `rgba(2, 10, 24, ${bgReveal.toFixed(3)})`;
         }
         ctx.fillRect(0, 0, w, h);
 
         const blueAura = ctx.createRadialGradient(
           w * 0.5,
-          h * 0.5,
-          Math.min(w, h) * 0.05,
+          h * 0.54,
+          Math.min(w, h) * 0.04,
           w * 0.5,
-          h * 0.5,
-          Math.max(w, h) * 0.56,
+          h * 0.54,
+          Math.max(w, h) * 0.54,
         );
-        blueAura.addColorStop(0, `rgba(0, 133, 202, ${(0.18 * bgReveal).toFixed(3)})`);
-        blueAura.addColorStop(0.45, `rgba(37, 99, 235, ${(0.07 * bgReveal).toFixed(3)})`);
+        blueAura.addColorStop(0, `rgba(27, 72, 111, ${(0.44 * bgReveal).toFixed(3)})`);
+        blueAura.addColorStop(0.45, `rgba(14, 116, 178, ${(0.16 * bgReveal).toFixed(3)})`);
         blueAura.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = blueAura;
         ctx.fillRect(0, 0, w, h);
+
+        // Subtle architectural drafting grid matching the blueprint reference
+        if (typeof ctx.beginPath === "function" && typeof ctx.stroke === "function") {
+          const gridStep = 44;
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.032 * bgReveal).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let gx = gridStep * 0.5; gx < w; gx += gridStep) {
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, h);
+          }
+          for (let gy = gridStep * 0.5; gy < h; gy += gridStep) {
+            ctx.moveTo(0, gy);
+            ctx.lineTo(w, gy);
+          }
+          ctx.stroke();
+        }
       }
 
       const cellW = w < 640 ? 6.4 : 7.0;
       const cellH = w < 640 ? 10.2 : 11.0;
-      const cols = Math.max(40, Math.min(230, Math.floor(w / cellW)));
-      const rows = Math.max(24, Math.min(104, Math.floor(h / cellH)));
+      const cols = Math.max(40, Math.min(380, Math.floor(w / cellW)));
+      const rows = Math.max(24, Math.min(160, Math.floor(h / cellH)));
       const total = cols * rows;
 
       const zBuf = new Float32Array(total);
@@ -1045,8 +1062,8 @@ export function AmritaCampusAsciiCanvas({
 
       const cam = getCampusCameraForProgress(campusOrbitProgress);
       const aspect = (cols * cellW) / Math.max(1, rows * cellH);
-      // Keep full wings inside viewport on tablet/mobile while extending near edge-to-edge on wide displays
-      const aspectScale = Math.min(2.15, Math.max(1, 1.52 / Math.max(0.55, aspect)));
+      // Keep full campus wings and gatehouse cleanly framed on 16:9/16:10 desktops, tablets, and phones matching the widescreen reference
+      const aspectScale = Math.min(2.85, Math.max(1, 2.06 / Math.max(0.55, aspect)));
       const camPos: Vec3 = add(cam.target, scale(sub(cam.pos, cam.target), aspectScale));
       const { forward, right, up } = buildCameraBasis(camPos, cam.target);
       const f = 1 / Math.tan((cam.fovDeg * Math.PI) / 360);
@@ -1142,12 +1159,44 @@ export function AmritaCampusAsciiCanvas({
               let lum = baseLum;
               if (tri.kind === "facade" && (tri.floors ?? 0) > 0 && wy > 0.25) {
                 const floorBand = (wy * 0.92) % 1;
-                const bayCoord = Math.abs(tri.n[2]) > 0.5 ? wx : wz;
-                const bayBand = Math.abs((bayCoord * 1.15 + 10) % 1);
+                const absX = Math.abs(wx);
+                let localCoord: number;
+                let maxHalfSpan: number;
+                if (Math.abs(tri.n[2]) > 0.5) {
+                  if (absX < 3.12) {
+                    localCoord = wx;
+                    maxHalfSpan = 2.72;
+                  } else if (absX < 6.42) {
+                    localCoord = absX - 4.75;
+                    maxHalfSpan = 1.32;
+                  } else {
+                    localCoord = absX - 8.1;
+                    maxHalfSpan = 1.36;
+                  }
+                } else {
+                  if (absX < 3.2) {
+                    localCoord = wz;
+                    maxHalfSpan = 1.5;
+                  } else if (absX < 6.5) {
+                    localCoord = wz - 0.45;
+                    maxHalfSpan = 1.65;
+                  } else {
+                    localCoord = wz + 0.25;
+                    maxHalfSpan = 1.25;
+                  }
+                }
+
+                const inSignageFrieze = absX < 2.95 && wy > 3.45 && wy < 5.05 && wz > 1.65;
+                const bayPhase = ((localCoord * 0.96 + 0.5) % 1 + 1) % 1;
                 const isWindow =
-                  floorBand > 0.26 && floorBand < 0.72 && bayBand > 0.22 && bayBand < 0.78;
+                  !inSignageFrieze &&
+                  Math.abs(localCoord) < maxHalfSpan &&
+                  floorBand > 0.26 &&
+                  floorBand < 0.72 &&
+                  bayPhase > 0.22 &&
+                  bayPhase < 0.78;
                 if (isWindow) {
-                  lum *= 0.48;
+                  lum *= 0.14;
                 } else if (floorBand < 0.12) {
                   lum = Math.min(1, lum + 0.16);
                 }
@@ -1183,9 +1232,6 @@ export function AmritaCampusAsciiCanvas({
             const idx = py * cols + px;
             const kind = kindBuf[idx]!;
             if (kind === 0) {
-              if (py > rows * 0.6 && (px + py * 3) % 7 === 0 && py % 2 === 0) {
-                buckets.dim!.push({ x: px * cellW, y: py * cellH, ch: "·" });
-              }
               continue;
             }
 
@@ -1255,37 +1301,78 @@ export function AmritaCampusAsciiCanvas({
           }
         };
 
-        paintBucket(148, 163, 184, 0.34, buckets.dim!);
-        paintBucket(203, 213, 225, 0.64, buckets.mid!);
-        paintBucket(248, 250, 252, 0.92, buckets.bright!);
-        paintBucket(96, 165, 250, 0.84, buckets.accentSoft!);
-        paintBucket(147, 197, 253, 1.0, buckets.accentBright!);
+        paintBucket(68, 142, 208, 0.32, buckets.dim!);
+        paintBucket(112, 192, 238, 0.62, buckets.mid!);
+        paintBucket(178, 232, 255, 0.92, buckets.bright!);
+        paintBucket(72, 158, 238, 0.84, buckets.accentSoft!);
+        paintBucket(125, 211, 252, 0.98, buckets.accentBright!);
 
+        ctx.save();
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
+        const EDGE_SEGS = 14;
+        const isCellVisible = (cx: number, cy: number, cz: number): boolean => {
+          const gx = Math.floor(cx);
+          const gy = Math.floor(cy);
+          if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) return true;
+          return cz <= zBuf[gy * cols + gx]! + 0.65;
+        };
+
         for (const [a, b, kind] of CAMPUS_MODEL.edges) {
-          const pa = projectWorldPx(a);
-          const pb = projectWorldPx(b);
-          if (!pa || !pb) continue;
+          const ca = projectCell(a);
+          const cb = projectCell(b);
+          if (!ca || !cb) continue;
 
           if (kind === "accent") {
-            ctx.strokeStyle = `rgba(96, 165, 250, ${((0.48 + cam.accentStrength * 0.42) * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 2.05;
+            ctx.strokeStyle = `rgba(88, 178, 252, ${((0.55 + cam.accentStrength * 0.4) * buildingReveal).toFixed(3)})`;
+            ctx.lineWidth = 1.95;
+            ctx.shadowColor = `rgba(56, 189, 248, ${(0.55 * buildingReveal).toFixed(3)})`;
+            ctx.shadowBlur = 6;
           } else if (kind === "roof") {
-            ctx.strokeStyle = `rgba(241, 245, 249, ${(0.58 * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.85;
+            ctx.strokeStyle = `rgba(162, 228, 255, ${(0.78 * buildingReveal).toFixed(3)})`;
+            ctx.lineWidth = 1.75;
+            ctx.shadowColor = `rgba(56, 189, 248, ${(0.58 * buildingReveal).toFixed(3)})`;
+            ctx.shadowBlur = 8;
           } else if (kind === "ground" || kind === "lawn") {
-            ctx.strokeStyle = `rgba(148, 163, 184, ${(0.36 * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = `rgba(82, 152, 216, ${(0.36 * buildingReveal).toFixed(3)})`;
+            ctx.lineWidth = 1.15;
+            ctx.shadowColor = "transparent";
+            ctx.shadowBlur = 0;
           } else {
-            ctx.strokeStyle = `rgba(226, 232, 240, ${(0.48 * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.65;
+            ctx.strokeStyle = `rgba(116, 200, 248, ${(0.58 * buildingReveal).toFixed(3)})`;
+            ctx.lineWidth = 1.45;
+            ctx.shadowColor = `rgba(56, 189, 248, ${(0.35 * buildingReveal).toFixed(3)})`;
+            ctx.shadowBlur = 4;
           }
+
           ctx.beginPath();
-          ctx.moveTo(pa[0], pa[1]);
-          ctx.lineTo(pb[0], pb[1]);
+          let drawing = false;
+          for (let s = 0; s < EDGE_SEGS; s++) {
+            const t0 = s / EDGE_SEGS;
+            const t1 = (s + 1) / EDGE_SEGS;
+            const tMid = (s + 0.5) / EDGE_SEGS;
+            const vis = isCellVisible(
+              lerp(ca[0], cb[0], tMid),
+              lerp(ca[1], cb[1], tMid),
+              lerp(ca[2], cb[2], tMid),
+            );
+            if (!vis) {
+              drawing = false;
+              continue;
+            }
+            const x0 = lerp(ca[0], cb[0], t0) * cellW;
+            const y0 = lerp(ca[1], cb[1], t0) * cellH;
+            const x1 = lerp(ca[0], cb[0], t1) * cellW;
+            const y1 = lerp(ca[1], cb[1], t1) * cellH;
+            if (!drawing) {
+              ctx.moveTo(x0, y0);
+              drawing = true;
+            }
+            ctx.lineTo(x1, y1);
+          }
           ctx.stroke();
         }
+        ctx.restore();
 
         // 3D Surface-Mounted Architectural Signage drawn on its own bright un-dimmed canvas layer
         // using the exact same 3D building world-space projection (`projectWorldPx`).
@@ -1351,7 +1438,7 @@ export function AmritaCampusAsciiCanvas({
 
       // Scroll-driven particle swarm: emerges from solid logo -> scatters -> forms Amrita building
       if (particleReveal > 0.004) {
-        const particleAlphaBase = particleReveal * lerp(0.96, 0.34, smoothstep(0.84, 0.99, morph));
+        const particleAlphaBase = particleReveal * lerp(0.96, 0.0, smoothstep(0.84, 0.98, morph));
         const chevPts: Array<{ x: number; y: number; s: number }> = [];
         const letterPts: Array<{ x: number; y: number; s: number }> = [];
         const blueDust: Array<{ x: number; y: number; s: number }> = [];
@@ -1432,9 +1519,9 @@ export function AmritaCampusAsciiCanvas({
 
         drawParticleBatch(`rgba(0, 133, 202, ${particleAlphaBase.toFixed(2)})`, chevPts);
         drawParticleBatch(letterColor, letterPts);
-        drawParticleBatch(`rgba(96, 165, 250, ${(particleAlphaBase * 0.88).toFixed(2)})`, blueDust);
+        drawParticleBatch(`rgba(96, 185, 250, ${(particleAlphaBase * 0.88).toFixed(2)})`, blueDust);
         drawParticleBatch(
-          `rgba(210, 222, 235, ${(particleAlphaBase * 0.52).toFixed(2)})`,
+          `rgba(178, 232, 255, ${(particleAlphaBase * 0.56).toFixed(2)})`,
           crispDust,
         );
       }

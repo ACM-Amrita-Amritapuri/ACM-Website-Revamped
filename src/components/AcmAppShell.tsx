@@ -39,7 +39,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type PageId =
+export type PageId = 
   | "home"
   | "about"
   | "events"
