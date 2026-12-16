@@ -1011,15 +1011,15 @@ function Page({
       return <EventGallery events={EVENTS} />;
     case "team":
       return (
-        <>
+        <div className="team-page flex h-full min-h-[440px] flex-col overflow-hidden">
           <RecordWall
             people={CORE.map((p) => ({ ...p, photo: img(p.photo) }))}
             socials={CLUB_SOCIALS}
           />
-          <p className="px-6 py-10 text-center text-muted-foreground">
+          <p className="shrink-0 px-6 py-5 text-center text-muted-foreground">
             Guided by our <L to="faculty">faculty</L>, inspired by our <L to="alumni">alumni</L>.
           </p>
-        </>
+        </div>
       );
     case "faculty":
       return <FacultyExperience />;
