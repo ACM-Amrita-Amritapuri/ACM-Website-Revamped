@@ -30,7 +30,7 @@ const R = 18,
   RIN = 12.2,
   H = 6.2,
   PW = 2,
-  PY = 1.95,
+  PY = 2.45,
   OUT = 36,
   INN = 24,
   STEP = (2 * Math.PI) / OUT;
@@ -216,8 +216,8 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
       renderer.toneMapping = THREE.NoToneMapping;
       host.prepend(renderer.domElement);
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color("#FFF9EC");
-      scene.fog = new THREE.Fog("#FFF9EC", 10, 46);
+      scene.background = new THREE.Color("#030b13");
+      scene.fog = new THREE.Fog("#030b13", 10, 46);
       const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
       const disposables: { dispose: () => void }[] = [];
       const keep = <T extends { dispose: () => void }>(x: T) => {
@@ -236,10 +236,13 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
       };
-      const vGrad = (stops: [number, string][]) =>
+      const galleryWall = () =>
         canvasTex(4, 256, (g) => {
           const gr = g.createLinearGradient(0, 0, 0, 256);
-          stops.forEach(([o, c]) => gr.addColorStop(o, c));
+          gr.addColorStop(0, "#111a22");
+          gr.addColorStop(0.2, "#0b1219");
+          gr.addColorStop(0.75, "#0b1219");
+          gr.addColorStop(1, "#101923");
           g.fillStyle = gr;
           g.fillRect(0, 0, 4, 256);
         });
@@ -250,6 +253,109 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           g.fillStyle = gr;
           g.fillRect(0, 0, size, size);
         });
+      const floorTexture = (() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const context = canvas.getContext("2d");
+        if (context) {
+          context.fillStyle = "#f6f3ed";
+          context.fillRect(0, 0, 1024, 1024);
+        }
+        const texture = keep(new THREE.CanvasTexture(canvas));
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const marble = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+            <defs>
+              <filter id="cloud" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency=".006 .012" numOctaves="4" seed="18" result="noise"/>
+                <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+                <feComponentTransfer in="mono">
+                  <feFuncR type="table" tableValues=".43 .55 .66 .76 .86 .94 1 .98 .9 .79 .67"/>
+                  <feFuncG type="table" tableValues=".43 .55 .66 .76 .86 .94 1 .98 .9 .79 .67"/>
+                  <feFuncB type="table" tableValues=".43 .55 .66 .76 .86 .94 1 .98 .9 .79 .67"/>
+                </feComponentTransfer>
+              </filter>
+              <filter id="softVeins" x="-6%" y="-6%" width="112%" height="112%">
+                <feTurbulence type="fractalNoise" baseFrequency=".009 .017" numOctaves="3" seed="7" result="warp"/>
+                <feDisplacementMap in="SourceGraphic" in2="warp" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+                <feGaussianBlur stdDeviation=".6"/>
+              </filter>
+              <filter id="mineralBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="12"/>
+              </filter>
+            </defs>
+            <rect width="1024" height="1024" fill="#f7f5ef"/>
+            <rect width="1024" height="1024" filter="url(#cloud)" opacity=".62"/>
+            <g fill="#aaa69e" opacity=".18">
+              <path d="M40 120 C125 65 194 115 235 170 C281 230 235 275 171 292 C95 313 35 274 10 222 C-8 182 4 145 40 120Z"/>
+              <path d="M337 74 C404 27 495 42 528 95 C560 145 520 184 452 195 C384 205 315 177 304 132 C297 109 311 91 337 74Z"/>
+              <path d="M673 119 C745 73 829 87 864 136 C899 185 869 218 808 236 C737 256 675 229 654 186 C640 157 648 135 673 119Z"/>
+              <path d="M95 398 C160 348 244 367 273 420 C300 469 273 518 212 537 C146 557 82 526 68 476 C60 446 70 417 95 398Z"/>
+              <path d="M432 347 C494 302 572 316 602 365 C635 418 603 461 541 480 C475 499 414 472 401 426 C393 395 405 367 432 347Z"/>
+              <path d="M767 390 C825 347 906 361 930 408 C957 460 926 500 871 519 C811 538 752 510 738 467 C728 438 742 408 767 390Z"/>
+              <path d="M272 694 C339 643 417 661 449 711 C482 762 451 806 390 829 C327 852 264 820 249 774 C239 744 247 713 272 694Z"/>
+              <path d="M603 697 C662 649 748 665 774 715 C801 767 775 806 713 826 C649 846 590 817 575 771 C566 744 580 715 603 697Z"/>
+              <path d="M56 856 C120 812 199 825 226 876 C254 927 224 972 165 989 C102 1007 42 979 29 934 C20 903 31 875 56 856Z"/>
+              <path d="M810 856 C873 810 950 827 980 877 C1008 925 979 969 917 990 C854 1010 793 978 780 934 C770 904 784 875 810 856Z"/>
+              <path d="M520 91 C577 55 642 72 660 111 C679 150 651 181 603 191 C559 200 513 179 503 145 C496 123 501 103 520 91Z"/>
+              <path d="M91 724 C145 681 212 690 239 730 C264 767 243 804 196 821 C148 838 94 816 81 781 C73 758 75 738 91 724Z"/>
+              <path d="M703 877 C742 846 794 849 819 879 C842 907 828 941 792 956 C751 972 710 953 697 928 C687 907 688 889 703 877Z"/>
+            </g>
+            <g fill="none" stroke="#77746f" stroke-linecap="round" stroke-linejoin="round" filter="url(#softVeins)">
+              <g stroke-width="3.2" stroke-opacity=".23">
+                <path d="M-40 150 C65 185 90 255 188 268 C286 281 320 203 407 232 C490 259 486 355 601 344 C716 333 754 255 843 283 C906 303 945 390 1065 362"/>
+                <path d="M70 525 C164 468 219 496 287 542 C361 591 397 647 497 623 C598 599 627 510 734 527 C846 545 861 638 982 663"/>
+                <path d="M-22 825 C92 774 153 809 244 852 C340 897 389 943 496 906 C594 872 641 799 731 823 C826 848 889 940 1054 905"/>
+                <path d="M254 -30 C223 83 307 135 349 213 C395 299 373 355 312 421 C251 486 248 553 319 617 C389 680 476 716 477 805 C478 891 418 940 399 1055"/>
+                <path d="M758 -25 C706 77 735 145 803 211 C871 278 890 335 836 406 C782 477 731 516 775 596 C821 678 915 712 926 801 C936 883 880 953 846 1050"/>
+              </g>
+              <g stroke-width="1.7" stroke-opacity=".42">
+                <path d="M188 268 C169 328 113 347 81 393 C52 436 63 475 104 501"/>
+                <path d="M287 542 C252 589 208 606 192 653 C176 702 201 739 251 759"/>
+                <path d="M497 623 C531 673 584 697 591 743 C598 783 573 817 538 840"/>
+                <path d="M734 527 C699 470 694 422 723 382 C750 343 800 336 843 352"/>
+                <path d="M244 852 C228 790 274 744 326 721 C374 700 402 663 397 623"/>
+                <path d="M836 406 C888 430 930 421 965 393 C991 373 1007 343 1026 322"/>
+                <path d="M349 213 C405 181 462 178 508 204 C547 226 562 267 555 309"/>
+                <path d="M803 211 C750 241 702 255 654 239 C612 225 588 190 590 151"/>
+                <path d="M-15 345 C60 321 97 352 129 386 C163 423 198 444 235 435 C270 427 297 393 338 386"/>
+                <path d="M105 615 C155 573 196 564 239 581 C278 596 308 632 351 641 C393 650 421 635 452 604"/>
+                <path d="M380 504 C423 461 468 450 507 469 C546 488 559 525 599 541 C636 555 669 544 704 512"/>
+                <path d="M555 879 C608 831 651 825 693 848 C728 868 750 900 796 906 C841 912 873 890 903 857"/>
+                <path d="M902 547 C940 520 981 519 1045 554 M36 714 C80 685 117 687 149 710 C181 733 201 763 238 767"/>
+                <path d="M640 60 C684 97 699 131 690 165 C682 197 654 217 622 228 M474 760 C517 782 544 812 544 845 C543 876 527 898 501 922"/>
+              </g>
+              <g stroke-width=".9" stroke-opacity=".4">
+                <path d="M104 501 C133 519 150 540 162 572 M251 759 C296 771 326 800 331 833"/>
+                <path d="M591 743 C633 724 665 725 699 744 M538 840 C501 863 478 886 470 918"/>
+                <path d="M843 352 C866 322 887 303 919 294 M555 309 C520 340 500 371 497 404"/>
+                <path d="M104 501 C82 526 70 554 81 583 C91 610 114 627 132 650 M162 572 C151 601 154 627 173 649"/>
+                <path d="M239 581 C224 550 230 519 253 491 C276 465 308 455 333 430 M351 641 C371 667 376 695 361 721"/>
+                <path d="M452 604 C466 579 469 553 455 530 C442 508 421 497 403 481 M507 469 C525 449 534 423 528 397"/>
+                <path d="M704 512 C719 488 740 470 769 461 C797 452 819 457 842 472 M723 382 C700 360 672 350 641 354"/>
+                <path d="M965 393 C940 368 933 340 944 311 C955 284 978 268 1002 251 M919 294 C930 268 926 244 910 224"/>
+                <path d="M149 710 C136 683 137 658 151 638 C165 618 184 609 205 600 M238 767 C262 789 276 815 271 842"/>
+                <path d="M326 721 C311 694 308 669 324 645 C340 620 365 608 397 603 M397 623 C418 594 426 565 417 538"/>
+                <path d="M699 744 C715 718 740 700 770 696 C800 693 827 704 848 722 M693 848 C682 878 685 903 703 923"/>
+                <path d="M796 906 C812 936 836 954 868 960 C897 965 922 956 945 939 M903 857 C926 835 954 827 984 834"/>
+                <path d="M622 228 C597 247 583 272 585 297 C588 322 604 340 627 351 M654 239 C636 267 634 291 649 312"/>
+                <path d="M338 386 C358 363 371 337 369 310 C367 285 356 264 339 247 M235 435 C220 461 217 486 230 508"/>
+                <path d="M501 922 C478 947 467 975 470 1006 M470 918 C442 937 423 962 419 989"/>
+                <path d="M331 833 C354 857 363 884 358 911 C354 935 340 954 321 971 M699 744 C680 765 670 790 675 814"/>
+                <path d="M81 393 C101 372 108 346 102 320 C96 296 79 279 57 268 M129 386 C143 357 166 340 193 334"/>
+              </g>
+            </g>
+          </svg>`;
+        const image = new Image();
+        image.onload = () => {
+          if (dead || !context) return;
+          context.drawImage(image, 0, 0, 1024, 1024);
+          texture.needsUpdate = true;
+        };
+        image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(marble)}`;
+        return texture;
+      })();
       const basic = (o: ConstructorParameters<typeof THREE.MeshBasicMaterial>[0]) =>
         keep(new THREE.MeshBasicMaterial(o));
       const add = (
@@ -262,44 +368,17 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         return m;
       };
 
-      // Walls, floor, ceiling.
-      add(
-        new THREE.CylinderGeometry(R, R, H, 160, 1, true),
-        basic({
-          side: THREE.BackSide,
-          map: vGrad([
-            [0, "#F5EBD8"],
-            [0.2, "#FBF3E3"],
-            [0.6, "#FBF3E3"],
-            [0.86, "#F8EDD9"],
-            [1, "#EFDFC4"],
-          ]),
-        }),
-      ).position.y = H / 2;
+      // A patterned, paneled gallery shell and a warm stone floor.
+      const wallMat = basic({ side: THREE.BackSide, map: galleryWall() });
+      add(new THREE.CylinderGeometry(R, R, H, 160, 1, true), wallMat).position.y = H / 2;
       add(
         new THREE.CylinderGeometry(RIN, RIN, H, 120, 1, true),
-        basic({
-          map: vGrad([
-            [0, "#F7EEDD"],
-            [0.3, "#FFFAF0"],
-            [0.8, "#FDF5E6"],
-            [1, "#F1E1C6"],
-          ]),
-        }),
+        basic({ map: galleryWall() }),
       ).position.y = H / 2;
-      add(
-        new THREE.CircleGeometry(R, 160),
-        basic({
-          map: rGrad(1024, (512 * RIN) / R, [
-            [0, "#EDD6B0"],
-            [0.55, "#F3E1C3"],
-            [1, "#EFDAB8"],
-          ]),
-        }),
-      ).rotation.x = -Math.PI / 2;
+      add(new THREE.CircleGeometry(R, 160), basic({ map: floorTexture })).rotation.x = -Math.PI / 2;
       const ceil = add(
         new THREE.CircleGeometry(R, 160),
-        basic({ color: "#FAF1E0", side: THREE.BackSide }),
+        basic({ color: "#030b13", side: THREE.BackSide }),
       );
       ceil.rotation.x = -Math.PI / 2;
       ceil.position.y = H;
@@ -347,17 +426,30 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
       });
       const labelMats = events.map((e) =>
         basic({
-          transparent: true,
-          depthWrite: false,
           map: canvasTex(640, 260, (g) => {
-            g.fillStyle = "#3A3550";
-            fitFont(g, e.title, (px) => `500 ${px}px "Newsreader", Georgia, serif`, 58, 590);
+            const plate = g.createLinearGradient(0, 0, 0, 260);
+            plate.addColorStop(0, "#efb64f");
+            plate.addColorStop(0.55, "#d39a34");
+            plate.addColorStop(1, "#b77a1f");
+            g.fillStyle = plate;
+            g.fillRect(0, 0, 640, 260);
+            g.strokeStyle = "rgba(255,248,225,.92)";
+            g.lineWidth = 5;
+            g.strokeRect(8, 8, 624, 244);
+            g.strokeStyle = "rgba(255,255,255,.78)";
+            g.lineWidth = 2;
+            g.strokeRect(17, 17, 606, 226);
+            g.fillStyle = "#ffffff";
+            g.shadowColor = "rgba(70,42,10,.45)";
+            g.shadowBlur = 3;
+            fitFont(g, e.title, (px) => `700 ${px}px "Newsreader", Georgia, serif`, 38, 580);
             g.fillText(e.title, 30, 82);
-            fitFont(g, e.type, (px) => `italic 400 ${px}px "Newsreader", Georgia, serif`, 54, 590);
-            g.fillText(e.type, 30, 150);
-            g.globalAlpha = 0.7;
-            g.font = '400 30px "DM Mono", monospace';
-            g.fillText(`${e.year} · EVENT`, 30, 215);
+            g.shadowBlur = 2;
+            fitFont(g, e.type, (px) => `italic 700 ${px}px "Newsreader", Georgia, serif`, 34, 580);
+            g.fillText(e.type, 30, 147);
+            g.globalAlpha = 0.82;
+            g.font = '400 25px "DM Mono", monospace';
+            g.fillText(`${e.year} · EVENT`, 30, 210);
           }),
         }),
       );
@@ -365,18 +457,18 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         transparent: true,
         depthWrite: false,
         map: rGrad(256, 0, [
-          [0, "rgba(255,255,255,.95)"],
-          [0.35, "rgba(255,255,255,.95)"],
-          [1, "rgba(255,255,255,0)"],
+          [0, "rgba(255,190,95,.26)"],
+          [0.22, "rgba(255,190,95,.16)"],
+          [1, "rgba(255,190,95,0)"],
         ]),
       });
       const shadowMat = basic({
         transparent: true,
         depthWrite: false,
         map: rGrad(256, 0, [
-          [0, "rgba(120,90,50,.28)"],
-          [0.25, "rgba(120,90,50,.28)"],
-          [1, "rgba(120,90,50,0)"],
+          [0, "rgba(129,89,41,.2)"],
+          [0.25, "rgba(129,89,41,.14)"],
+          [1, "rgba(129,89,41,0)"],
         ]),
       });
       const frameMat = basic({ color: "#D3AA72" });
@@ -425,7 +517,9 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         scene.add(grp);
       };
       for (let s = 0; s < OUT; s++) hang(s * STEP, true, s % n);
-      for (let k = 0; k < INN; k++) hang(((k + 0.5) * 2 * Math.PI) / INN, false, (k + 4) % n);
+      for (let k = 0; k < INN; k++) {
+        hang(((k + 0.5) * 2 * Math.PI) / INN, false, (k + 4) % n);
+      }
       scene.updateMatrixWorld(true);
 
       // Camera.
@@ -773,25 +867,10 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
       </div>
 
       <div className="eg-gui">
-        <div className="eg-arrows">
-          <button aria-label="Previous event" onClick={() => api.current?.step(-1)}>
-            <svg viewBox="0 0 24 24">
-              <path d="M19 12H5M11 6l-6 6 6 6" />
-            </svg>
-          </button>
-          <button aria-label="Next event" onClick={() => api.current?.step(1)}>
-            <svg viewBox="0 0 24 24">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
         <Toggle />
         <div className="eg-caption">
           <div className="eg-headrow">
             <h1 className="eg-cond">{line(3, "ACM Events")}</h1>
-            <button className="eg-enter eg-mono" onClick={() => setView("list")}>
-              {line(4, "See every event →")}
-            </button>
           </div>
         </div>
       </div>
