@@ -427,6 +427,7 @@ export function HomeExperience({
   }, [isPopupVisible, onDismissPopup]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const blueprintCosmicRef = useRef<HTMLDivElement>(null);
   const blueprintCanvasWrapRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
   const vignetteRef = useRef<HTMLDivElement>(null);
@@ -665,6 +666,11 @@ export function HomeExperience({
       }
 
       // Keep the 3D college blueprint sharp, clear, and un-dimmed throughout the entire animation.
+      if (blueprintCosmicRef.current) {
+        const cosmicReveal = isReduced ? 1 : smoothstep(0.04, 0.28, p);
+        blueprintCosmicRef.current.style.opacity = cosmicReveal.toFixed(3);
+        blueprintCosmicRef.current.style.setProperty("--cosmic-p", (p * 0.25).toFixed(4));
+      }
       if (blueprintCanvasWrapRef.current) {
         blueprintCanvasWrapRef.current.style.opacity = "1";
         blueprintCanvasWrapRef.current.style.filter = "none";
@@ -1017,6 +1023,17 @@ export function HomeExperience({
         >
           {/* Full-bleed Carried Logo -> 3D Particle Scatter -> Amrita Amritapuri Main Block Blueprint */}
           <div className="absolute inset-0">
+            <div
+              ref={blueprintCosmicRef}
+              style={{ opacity: 0 }}
+              className="dark pointer-events-none absolute inset-0"
+            >
+              <CosmicAtmosphereBackground
+                progressRef={smoothProgressRef}
+                reducedMotion={reducedMotion}
+                forceDark
+              />
+            </div>
             <AmritaCampusAsciiCanvas
               progress={scrollProgress}
               carriedLogoSnapshot={carriedLogoSnapshot}

@@ -975,58 +975,9 @@ export function AmritaCampusAsciiCanvas({
       const isDarkDoc =
         typeof document !== "undefined" && document.documentElement.classList.contains("dark");
 
-      // Keep canvas transparent over parent theme background at p=0 for seamless intro handoff,
-      // then transition into pure black with subtle ACM blue architectural aura.
+      // Keep canvas transparent so the shared CosmicAtmosphereBackground renders cleanly behind the 3D blueprint.
       if (typeof ctx.clearRect === "function") {
         ctx.clearRect(0, 0, w, h);
-      } else if (bgReveal < 0.995) {
-        ctx.fillStyle = isDarkDoc ? "#0b1120" : "#f8fafc";
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      if (bgReveal > 0.005) {
-        if (typeof ctx.createLinearGradient === "function") {
-          const linearBg = ctx.createLinearGradient(0, 0, w * 0.42, h);
-          linearBg.addColorStop(0, `rgba(0, 8, 21, ${bgReveal.toFixed(3)})`);
-          linearBg.addColorStop(0.42, `rgba(4, 17, 34, ${bgReveal.toFixed(3)})`);
-          linearBg.addColorStop(0.74, `rgba(8, 25, 49, ${bgReveal.toFixed(3)})`);
-          linearBg.addColorStop(1, `rgba(2, 9, 22, ${bgReveal.toFixed(3)})`);
-          ctx.fillStyle = linearBg;
-        } else {
-          ctx.fillStyle = `rgba(2, 10, 24, ${bgReveal.toFixed(3)})`;
-        }
-        ctx.fillRect(0, 0, w, h);
-
-        const blueAura = ctx.createRadialGradient(
-          w * 0.5,
-          h * 0.54,
-          Math.min(w, h) * 0.04,
-          w * 0.5,
-          h * 0.54,
-          Math.max(w, h) * 0.54,
-        );
-        blueAura.addColorStop(0, `rgba(27, 72, 111, ${(0.44 * bgReveal).toFixed(3)})`);
-        blueAura.addColorStop(0.45, `rgba(14, 116, 178, ${(0.16 * bgReveal).toFixed(3)})`);
-        blueAura.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = blueAura;
-        ctx.fillRect(0, 0, w, h);
-
-        // Subtle architectural drafting grid matching the blueprint reference
-        if (typeof ctx.beginPath === "function" && typeof ctx.stroke === "function") {
-          const gridStep = 44;
-          ctx.strokeStyle = `rgba(56, 189, 248, ${(0.032 * bgReveal).toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          for (let gx = gridStep * 0.5; gx < w; gx += gridStep) {
-            ctx.moveTo(gx, 0);
-            ctx.lineTo(gx, h);
-          }
-          for (let gy = gridStep * 0.5; gy < h; gy += gridStep) {
-            ctx.moveTo(0, gy);
-            ctx.lineTo(w, gy);
-          }
-          ctx.stroke();
-        }
       }
 
       const cellW = w < 640 ? 6.4 : 7.0;

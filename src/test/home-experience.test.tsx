@@ -384,8 +384,12 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(Number(scenes[2]!.style.opacity)).toBe(1);
     expect(parseTranslateXY(scenes[2]!.style.transform)).toEqual({ x: 0, y: 0 });
 
-    // Stage 2 cosmic atmosphere renders inside diagonal showcase (not Stage 1) and tracks scroll both down and up
-    expect(blueprintRunway.querySelector("[data-cosmic-atmosphere]")).toBeNull();
+    // Both Stage 1 blueprint and Stage 2 diagonal showcase share the space-themed cosmic atmosphere and track scroll both down and up
+    const blueprintCosmic = blueprintRunway.querySelector(
+      "[data-cosmic-atmosphere]",
+    ) as HTMLElement;
+    expect(blueprintCosmic).toBeInTheDocument();
+    expect(blueprintCosmic.querySelector("canvas")).toBeInTheDocument();
     const cosmicBackdrop = diagShowcase.querySelector("[data-cosmic-atmosphere]") as HTMLElement;
     expect(cosmicBackdrop).toBeInTheDocument();
     expect(cosmicBackdrop.querySelector("canvas")).toBeInTheDocument();

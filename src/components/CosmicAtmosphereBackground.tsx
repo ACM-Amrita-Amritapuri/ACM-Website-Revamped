@@ -84,9 +84,11 @@ const LIGHT_TONES: Record<StarParticle["tone"], readonly [number, number, number
 export function CosmicAtmosphereBackground({
   progressRef,
   reducedMotion,
+  forceDark = false,
 }: {
   progressRef: MutableRefObject<number>;
   reducedMotion: boolean;
+  forceDark?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -108,7 +110,10 @@ export function CosmicAtmosphereBackground({
     let height = 800;
     let stars: StarParticle[] = [];
     let isDark =
-      typeof document === "undefined" ? true : document.documentElement.classList.contains("dark");
+      forceDark ||
+      (typeof document === "undefined"
+        ? true
+        : document.documentElement.classList.contains("dark"));
     let rafId = 0;
 
     const syncDimensions = () => {
@@ -211,7 +216,7 @@ export function CosmicAtmosphereBackground({
     const mo =
       typeof MutationObserver !== "undefined"
         ? new MutationObserver(() => {
-            isDark = document.documentElement.classList.contains("dark");
+            isDark = forceDark || document.documentElement.classList.contains("dark");
             if (reducedMotion) {
               drawFrame(performance.now());
             }
@@ -225,7 +230,7 @@ export function CosmicAtmosphereBackground({
       mo?.disconnect();
       window.removeEventListener("resize", onResize);
     };
-  }, [progressRef, reducedMotion]);
+  }, [forceDark, progressRef, reducedMotion]);
 
   return (
     <div
