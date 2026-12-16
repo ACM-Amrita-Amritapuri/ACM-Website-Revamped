@@ -6,6 +6,9 @@ export type WallPerson = {
   role: string;
   area?: string;
   photo: string;
+  photoPosition?: string;
+  photoScale?: number;
+  photoOrigin?: string;
   instagram?: string;
   linkedin?: string;
   github?: string;
@@ -169,6 +172,307 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
   const bannerWidth = coverLeft + (narrow ? 44 : 88);
   const bannerTextMaxW = Math.max(160, coverLeft - (narrow ? 28 : 48));
 
+  const photoStyle = (p: WallPerson, fallbackPos: string) => ({
+    objectPosition: p.photoPosition ?? fallbackPos,
+    transform: p.photoScale ? `scale(${p.photoScale})` : undefined,
+    transformOrigin: p.photoOrigin ?? "center center",
+  });
+
+  if (isMobile) {
+    const mCover = clamp(Math.round(box.w * 0.36), 124, 176);
+    const mVinyl = Math.round(mCover * 0.9);
+    const mVinylShift = Math.round(mCover * 0.44);
+    const mCoverLeft = Math.round(box.w * 0.41);
+    return (
+      <div
+        ref={root}
+        tabIndex={0}
+        aria-label="Core team record shelf"
+        className="rw relative flex h-full min-h-[520px] flex-col justify-between overflow-hidden bg-[#07090f] outline-none"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            step(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            step(1);
+          }
+        }}
+      >
+        <div className="relative z-20 flex items-start justify-between px-5 pt-4">
+          <div>
+            <div className="text-[16px] font-medium leading-tight text-white/95">Core Team</div>
+            <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
+          </div>
+          <div className="rw-mono text-white/55">
+            {String(activeIdx + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+          </div>
+        </div>
+
+        <div
+          className="relative z-10 my-auto flex w-full flex-col justify-center py-6 touch-pan-y"
+          style={{ minHeight: mCover + 92 }}
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest("button, a")) return;
+            drag.current = { x: e.clientX, from: activeIdx, moved: false };
+          }}
+          onPointerMove={(e) => {
+            const d = drag.current;
+            if (!d) return;
+            const dx = e.clientX - d.x;
+            if (Math.abs(dx) > 6) d.moved = true;
+            const next = clamp(d.from - Math.round(dx / 90), 0, Math.max(0, n - 1));
+            if (next !== activeIdx) setActiveIdx(next);
+          }}
+          onPointerUp={() => {
+            drag.current = null;
+          }}
+          onPointerLeave={() => {
+            drag.current = null;
+          }}
+        >
+          {exitingPerson && (
+            <div
+              key={`m-portrait-out-${exitingIdx}`}
+              aria-hidden="true"
+              className="rw-portrait-wrap rw-portrait-out pointer-events-none absolute -top-6 right-[-10px] h-[280px] w-[66%]"
+            >
+              <img
+                src={exitingPerson.photo}
+                alt=""
+                draggable={false}
+                className="rw-portrait-img h-full w-full object-cover"
+                style={photoStyle(exitingPerson, "50% 15%")}
+              />
+            </div>
+          )}
+          {activePerson && (
+            <div
+              key={`m-portrait-in-${activeIdx}`}
+              aria-hidden="true"
+              className="rw-portrait-wrap rw-portrait-in pointer-events-none absolute -top-6 right-[-10px] h-[280px] w-[66%]"
+            >
+              <img
+                src={activePerson.photo}
+                alt=""
+                draggable={false}
+                className="rw-portrait-img h-full w-full object-cover"
+                style={photoStyle(activePerson, "50% 15%")}
+              />
+            </div>
+          )}
+
+          <div className="relative w-full" style={{ height: mCover }}>
+            {exitingPerson && (
+              <div
+                key={`m-banner-out-${exitingIdx}`}
+                aria-hidden="true"
+                className="rw-banner rw-banner-out pointer-events-none absolute left-0 z-[2]"
+                style={{
+                  top: Math.round(mCover * 0.24),
+                  width: mCoverLeft + 24,
+                  padding: "10px 26px 10px 16px",
+                  background: exitColor,
+                  color: exitFg,
+                  border: isDark(exitColor) ? "1px solid rgba(255,255,255,0.16)" : undefined,
+                }}
+              >
+                <div style={{ maxWidth: Math.max(116, mCoverLeft - 20) }}>
+                  <div className="text-lg font-extrabold uppercase leading-[0.98] tracking-tight">
+                    {exitingPerson.name}
+                  </div>
+                  <div className="rw-mono mt-1 truncate" style={{ color: exitSubFg }}>
+                    {exitingPerson.role}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activePerson && (
+              <div
+                key={`m-banner-in-${activeIdx}`}
+                className="rw-banner rw-banner-in absolute left-0 z-[2]"
+                style={{
+                  top: Math.round(mCover * 0.24),
+                  width: mCoverLeft + 24,
+                  padding: "10px 26px 10px 16px",
+                  background: activeColor,
+                  color: bannerFg,
+                  border: isDark(activeColor) ? "1px solid rgba(255,255,255,0.16)" : undefined,
+                }}
+              >
+                <div style={{ maxWidth: Math.max(116, mCoverLeft - 20) }}>
+                  <h2
+                    className="text-lg font-extrabold uppercase leading-[0.98] tracking-tight"
+                    style={{ overflowWrap: "anywhere" }}
+                  >
+                    <span>{fullName.slice(0, typedCount)}</span>
+                    {typedCount < fullName.length && (
+                      <span
+                        className="rw-caret ml-0.5 inline-block h-[0.82em] w-[2px] align-baseline"
+                        style={{ background: bannerFg }}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </h2>
+                  <div className="rw-mono mt-1 truncate" style={{ color: bannerSubFg }}>
+                    {activePerson.role}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              aria-label={playing ? "Pause vinyl spin" : "Spin vinyl record"}
+              onClick={() => setPlaying((p) => !p)}
+              className="rw-disc-wrap absolute z-[3] rounded-full"
+              style={{
+                left: mCoverLeft + Math.round((mCover - mVinyl) / 2),
+                top: Math.round((mCover - mVinyl) / 2),
+                width: mVinyl,
+                height: mVinyl,
+                transform: `translateX(${mVinylShift}px)`,
+              }}
+            >
+              <span
+                className="rw-disc"
+                style={{ animationPlayState: playing ? "running" : "paused" }}
+              >
+                <span className="rw-label" style={{ background: activeColor }} />
+              </span>
+            </button>
+
+            {exitingPerson && (
+              <div
+                key={`m-album-out-${exitingIdx}`}
+                aria-hidden="true"
+                className="rw-album-cover rw-album-out pointer-events-none absolute top-0 z-[4] overflow-hidden"
+                style={{
+                  left: mCoverLeft,
+                  width: mCover,
+                  height: mCover,
+                  border: "1px solid rgba(255,255,255,0.18)",
+                  boxShadow: "0 18px 34px -16px rgba(0,0,0,0.72)",
+                }}
+              >
+                <img
+                  src={exitingPerson.photo}
+                  alt=""
+                  draggable={false}
+                  className="h-full w-full object-cover"
+                  style={photoStyle(exitingPerson, "50% 18%")}
+                />
+              </div>
+            )}
+
+            {activePerson && (
+              <button
+                key={`m-album-in-${activeIdx}`}
+                type="button"
+                aria-label={
+                  playing
+                    ? `Pause ${activePerson.name}'s record`
+                    : `Play ${activePerson.name}'s record`
+                }
+                onClick={() => setPlaying((p) => !p)}
+                className="rw-album-cover rw-album-in absolute top-0 z-[4] overflow-hidden"
+                style={{
+                  left: mCoverLeft,
+                  width: mCover,
+                  height: mCover,
+                  border: "1px solid rgba(255,255,255,0.22)",
+                  boxShadow: "0 18px 34px -16px rgba(0,0,0,0.74)",
+                }}
+              >
+                <img
+                  src={activePerson.photo}
+                  alt={activePerson.name}
+                  draggable={false}
+                  className="h-full w-full object-cover"
+                  style={photoStyle(activePerson, "50% 18%")}
+                />
+              </button>
+            )}
+          </div>
+
+          {activePerson && (
+            <div className="relative z-20 mt-6 flex flex-wrap items-center gap-2 px-4">
+              <button
+                type="button"
+                aria-label="Previous member"
+                onClick={() => step(-1)}
+                className="rw-social !h-9 !w-9"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next member"
+                onClick={() => step(1)}
+                className="rw-social !h-9 !w-9"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <div className="mx-1 h-4 w-px bg-white/15" aria-hidden="true" />
+              {links.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${activePerson.name} on ${label}`}
+                  title={label}
+                  className="rw-social !h-9 !w-9"
+                  style={{
+                    borderColor: `color-mix(in srgb, ${activeColor} 40%, rgba(255,255,255,0.22))`,
+                  }}
+                >
+                  <Icon className="h-[16px] w-[16px]" strokeWidth={1.75} />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="relative z-20 w-full overflow-x-auto px-3 pt-5 pb-3">
+          <div className="mx-auto flex w-max items-end gap-[2px]">
+            {people.map((p, i) => {
+              const c = spineColor(i);
+              const h = Math.round(spineHeight(i) * 0.84);
+              const isSelected = activeIdx === i;
+              return (
+                <button
+                  key={p.name}
+                  type="button"
+                  aria-label={`${p.name}, ${p.role}`}
+                  aria-pressed={isSelected}
+                  className="rw-spine shrink-0"
+                  onClick={() => selectMember(i)}
+                  style={{
+                    width: 26,
+                    height: h,
+                    background: c,
+                    color: isDark(c) ? "var(--rw-cream)" : "var(--rw-ink)",
+                    transform: `translateY(${isSelected ? -16 : 0}px) rotate(${spineTilt(i)}deg)`,
+                    outline: isSelected ? "1.5px solid rgba(255,255,255,0.75)" : undefined,
+                    zIndex: isSelected ? 4 : 1,
+                  }}
+                >
+                  <span className="rw-spine-text">
+                    <b>{p.name}</b>
+                    <span>{p.role}</span>
+                  </span>
+                  <span className="rw-ring" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={root}
@@ -256,7 +560,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                   src={exitingPerson.photo}
                   alt=""
                   draggable={false}
-                  className="rw-portrait-img h-full w-full object-cover object-[50%_15%]"
+                  className="rw-portrait-img h-full w-full object-cover"
+                  style={photoStyle(exitingPerson, "50% 15%")}
                 />
               </div>
             )}
@@ -271,7 +576,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                   src={activePerson.photo}
                   alt=""
                   draggable={false}
-                  className="rw-portrait-img h-full w-full object-cover object-[50%_15%]"
+                  className="rw-portrait-img h-full w-full object-cover"
+                  style={photoStyle(activePerson, "50% 15%")}
                 />
               </div>
             )}
@@ -437,7 +743,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                   src={exitingPerson.photo}
                   alt=""
                   draggable={false}
-                  className="h-full w-full object-cover object-[50%_18%]"
+                  className="h-full w-full object-cover"
+                  style={photoStyle(exitingPerson, "50% 18%")}
                 />
               </div>
             )}
@@ -467,7 +774,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                   src={activePerson.photo}
                   alt={activePerson.name}
                   draggable={false}
-                  className="h-full w-full object-cover object-[50%_18%]"
+                  className="h-full w-full object-cover"
+                  style={photoStyle(activePerson, "50% 18%")}
                 />
               </button>
             )}

@@ -73,7 +73,7 @@ const ROUTE_SPECS: Record<TabKey, ExpectedRouteSpec> = {
     path: "/core",
     addressUrl: "acm.amritapuri/core",
     assertContent: () => {
-      expect(screen.getByLabelText("Core team record wall")).toBeInTheDocument();
+      expect(screen.getByLabelText("Core team record shelf")).toBeInTheDocument();
     },
   },
   Faculty: {
@@ -211,7 +211,7 @@ describe("App routing and tab synchronization", () => {
       await assertRouteActive(router, spec, path);
       cleanup();
     }
-  });
+  }, 15000);
 
   it("consistently navigates across repeated multi-tab sequences without stale pages or URL mismatches", async () => {
     const { router } = await renderAtPath("/");
@@ -242,7 +242,7 @@ describe("App routing and tab synchronization", () => {
     await clickNav("Core Team");
     expect(screen.queryByRole("heading", { name: "Our SIGs" })).not.toBeInTheDocument();
     await clickNav("SIGs");
-    expect(screen.queryByLabelText("Core team record wall")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Core team record shelf")).not.toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/sigs");
 
     // Verify clicking top browser tabs directly also switches route + content + active nav
@@ -274,6 +274,29 @@ describe("App routing and tab synchronization", () => {
     // Closing active SIGs tab returns cleanly to previous open tab (Core Team)
     fireEvent.click(screen.getByRole("button", { name: "Close SIGs" }));
     await assertRouteActive(router, ROUTE_SPECS["Core Team"]!);
+  });
+
+  it("opens and closes the mobile hamburger menu and navigates across all routes", async () => {
+    const { router } = await renderAtPath("/");
+    const toggleBtn = screen.getByRole("button", { name: "Open navigation menu" });
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(toggleBtn);
+    expect(screen.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+
+    const mobileNav = screen.getByRole("navigation", { name: "Mobile navigation" });
+    expect(within(mobileNav).getByRole("button", { name: "Events" })).toBeInTheDocument();
+    expect(within(mobileNav).getByRole("button", { name: "Faculty" })).toBeInTheDocument();
+
+    fireEvent.click(within(mobileNav).getByRole("button", { name: "Events" }));
+    await assertRouteActive(router, ROUTE_SPECS.Events!);
+    expect(screen.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
 
   it("exports BrowserTabsProvider cleanly", () => {

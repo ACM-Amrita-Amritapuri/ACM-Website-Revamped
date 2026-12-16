@@ -1351,7 +1351,7 @@ export function AmritaCampusAsciiCanvas({
 
       // Scroll-driven particle swarm: emerges from solid logo -> scatters -> forms Amrita building
       if (particleReveal > 0.004) {
-        const particleAlphaBase = particleReveal * (morph < 0.94 ? 0.96 : 0.34);
+        const particleAlphaBase = particleReveal * lerp(0.96, 0.34, smoothstep(0.84, 0.99, morph));
         const chevPts: Array<{ x: number; y: number; s: number }> = [];
         const letterPts: Array<{ x: number; y: number; s: number }> = [];
         const blueDust: Array<{ x: number; y: number; s: number }> = [];
@@ -1483,7 +1483,7 @@ export function AmritaCampusAsciiCanvas({
       <div
         ref={buildingWrapRef}
         data-blueprint-building-wrap
-        className="absolute inset-0 will-change-[opacity,filter]"
+        className="absolute inset-0"
       >
         <canvas
           ref={canvasRef}

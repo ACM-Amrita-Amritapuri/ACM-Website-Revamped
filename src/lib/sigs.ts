@@ -48,7 +48,7 @@ const TEAM_PHOTOS: Record<string, string> = {
   sreelaya: "/team/sreelaya.webp",
   "punit raveendran": "/team/punit.webp",
   punit: "/team/punit.webp",
-  "sai anand": "/team/sai-anand.webp",
+  "sai anand": "/team/sai-anand.jpg",
   semin: "/team/semin.webp",
   monish: "/team/mounish.webp",
   mounish: "/team/mounish.webp",

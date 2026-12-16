@@ -121,7 +121,7 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     expect(facultyRoot.className).toContain("acm-faculty-typography");
     expect(
       screen.getByRole("heading", { level: 1, name: /Mentors who make it possible\./i }).className,
-    ).toContain("text-[34px]");
+    ).toContain("text-[28px]");
 
     const detailsSection = screen.getByRole("region", {
       name: "Detailed faculty profiles",
@@ -133,6 +133,8 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
       expect(profile.getAttribute("data-layout")).toBe(
         index % 2 === 0 ? "image-left" : "details-left",
       );
+      const frame = profile.querySelector(".fac-profile-frame") as HTMLElement;
+      expect(frame.className).toContain("max-w-[860px]");
     });
 
     // Clicking "Feature in 3D Queue" on the last faculty profile updates the queue

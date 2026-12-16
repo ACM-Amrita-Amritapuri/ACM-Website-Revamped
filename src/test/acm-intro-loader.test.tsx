@@ -73,9 +73,10 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
   it("plays SearchAnimation first, transitions to AcmIntroLoader without search UI, then reveals homepage", async () => {
     await renderAppAtPath("/");
 
-    // Stage 1: Independent SearchAnimation appears first while homepage is mounted behind (no Skip button)
+    // Stage 1: Independent SearchAnimation appears first while homepage is mounted behind (no Skip button, popup hidden during intro)
     const searchStage = screen.getByTestId("acm-search-animation");
     expect(searchStage).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(searchStage.className).toContain("abril-fatface-regular");
     expect(searchStage.className).toContain("acm-loading-typography");
     expect(within(searchStage).getByText("ACM Amritapuri")).toBeInTheDocument();
@@ -92,6 +93,7 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
       expect(screen.queryByTestId("acm-search-animation")).not.toBeInTheDocument();
       expect(screen.getByTestId("acm-intro-loader")).toBeInTheDocument();
     });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     // Stage 2 (AcmIntroLoader) contains only the 3D ACM logo, no search elements and no Skip button
     const logoStage = screen.getByTestId("acm-intro-loader");
@@ -101,7 +103,7 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     expect(screen.queryByRole("button", { name: /skip/i })).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "ACM Student Chapter 3D logo" })).toBeInTheDocument();
 
-    // Complete Stage 2 -> enters Stage 3 (existing homepage)
+    // Complete Stage 2 -> enters Stage 3 (existing homepage) and shows the award popup
     act(() => {
       vi.advanceTimersByTime(4000);
     });
@@ -110,6 +112,11 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
       expect(screen.queryByTestId("acm-intro-loader")).not.toBeInTheDocument();
     });
     expect(screen.getByText(/Fueling curiosity\./i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).toBeInTheDocument();
   }, 15000);
 
   it("does not replay SearchAnimation or AcmIntroLoader when navigating between pages", async () => {
@@ -130,10 +137,13 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
       expect(screen.queryByTestId("acm-intro-loader")).not.toBeInTheDocument();
     });
 
+    fireEvent.click(screen.getByRole("button", { name: "Close popup" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
     fireEvent.click(within(nav).getByRole("button", { name: "Core Team" }));
     await waitFor(() => {
-      expect(screen.getByLabelText("Core team record wall")).toBeInTheDocument();
+      expect(screen.getByLabelText("Core team record shelf")).toBeInTheDocument();
     });
 
     fireEvent.click(within(nav).getByRole("button", { name: "Home" }));
@@ -142,6 +152,7 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     });
     expect(screen.queryByTestId("acm-search-animation")).not.toBeInTheDocument();
     expect(screen.queryByTestId("acm-intro-loader")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   }, 15000);
 
   it("opens non-home routes directly without blocking on Stage 1 or Stage 2 overlays", async () => {

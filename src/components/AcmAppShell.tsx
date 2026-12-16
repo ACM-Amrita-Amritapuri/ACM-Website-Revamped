@@ -426,6 +426,7 @@ function AppShellView({
     return saved ? saved === "dark" : true;
   });
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const navToolbarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -445,6 +446,7 @@ function AppShellView({
   );
   const [startParticleMorph, setStartParticleMorph] = useState(false);
   const [carriedLogoSnapshot, setCarriedLogoSnapshot] = useState<HTMLCanvasElement | null>(null);
+  const [homePopupDismissed, setHomePopupDismissed] = useState(false);
 
   // Preload homepage Abril Fatface display font during intro so animations begin without font shifts
   useEffect(() => {
@@ -477,7 +479,31 @@ function AppShellView({
 
   useEffect(() => {
     if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+    setMobileMenuOpen(false);
   }, [current.id, activePage, controller.reloadKey]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    const handlePointerDown = (e: PointerEvent) => {
+      if (navToolbarRef.current && !navToolbarRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [mobileMenuOpen]);
 
   const L = ({ to, children }: { to: PageId; children: ReactNode }) => (
     <button
@@ -506,13 +532,13 @@ function AppShellView({
       )}
       <div
         className={
-          "acm-app-shell flex h-[100dvh] w-full flex-col overflow-hidden bg-card " +
+          "flex h-screen w-full flex-col overflow-hidden bg-card " +
           (minimized ? "hidden" : "") +
           (expanded ? " fixed inset-0 z-50" : "")
         }
       >
-        <div className="flex items-center gap-2 border-b bg-chrome px-2 pt-2 backdrop-blur-xl sm:px-3">
-          <div className="mr-1 hidden gap-2 pb-2 sm:flex">
+        <div className="flex items-center gap-2 border-b bg-chrome px-3 pt-2 backdrop-blur-xl">
+          <div className="mr-2 flex gap-2 pb-2">
             <button
               type="button"
               aria-label="Close tab"
@@ -538,7 +564,7 @@ function AppShellView({
           <div
             role="tablist"
             aria-label="Open tabs"
-            className="flex flex-1 items-end gap-1 overflow-x-auto"
+            className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto"
           >
             {controller.tabs.map((t) => {
               const p = PAGES[t.page];
@@ -547,7 +573,7 @@ function AppShellView({
               return (
                 <div
                   key={t.id}
-                  className={`tab-enter group flex min-w-[112px] max-w-[140px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
+                  className={`tab-enter group flex min-w-[120px] max-w-[200px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors ${
                     on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
                   }`}
                 >
@@ -558,7 +584,7 @@ function AppShellView({
                     onClick={() => {
                       controller.switchTab(t.id);
                     }}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pl-3 text-left outline-none"
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
                   >
                     <I className="h-3.5 w-3.5 shrink-0" />
                     <span className="flex-1 truncate">{p.title}</span>
@@ -567,7 +593,9 @@ function AppShellView({
                     type="button"
                     aria-label={`Close ${p.title}`}
                     onClick={() => controller.closeTab(t.id)}
-                    className="rounded-full p-0.5 opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100 focus-visible:opacity-100"
+                    className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
+                      on ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100" : "opacity-0 group-hover:opacity-100"
+                    }`}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -578,14 +606,14 @@ function AppShellView({
               type="button"
               aria-label="New tab"
               onClick={controller.openNewTab}
-              className="mb-1 rounded-full p-1 text-chrome-foreground hover:bg-tab"
+              className="mb-1 shrink-0 rounded-full p-1 text-chrome-foreground hover:bg-tab"
             >
               <Plus className="h-4 w-4" />
             </button>
           </div>
         </div>
-        <div className="relative flex items-center gap-2 border-b bg-card px-2 py-2 text-sm sm:gap-3 sm:px-4">
-          <div className="hidden gap-1 text-muted-foreground sm:flex">
+        <div className="flex items-center gap-3 border-b bg-card px-4 py-2 text-sm">
+          <div className="flex gap-1 text-muted-foreground">
             <button
               type="button"
               aria-label="Back"
@@ -611,7 +639,7 @@ function AppShellView({
               <RotateCw className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="mx-auto flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-lg bg-secondary px-2 py-1 text-[11px] text-muted-foreground sm:max-w-md sm:px-4 sm:text-xs">
+          <div className="mx-auto flex w-full max-w-md items-center justify-center gap-1.5 truncate rounded-lg bg-secondary px-4 py-1 text-xs text-muted-foreground">
             <Lock className="h-3 w-3" /> {PAGES[activePage].url}
           </div>
           <nav aria-label="Primary navigation" className="hidden gap-1 md:flex">
@@ -638,15 +666,6 @@ function AppShellView({
           </nav>
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((value) => !value)}
-            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileMenuOpen}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-foreground md:hidden"
-          >
-            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-          <button
-            type="button"
             onClick={() => setDark((value) => !value)}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             title={dark ? "Switch to light mode" : "Switch to dark mode"}
@@ -654,36 +673,6 @@ function AppShellView({
           >
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          {mobileMenuOpen && (
-            <nav
-              aria-label="Mobile navigation"
-              className="absolute left-2 right-2 top-full z-[60] grid grid-cols-2 gap-1 rounded-b-xl border border-t-0 bg-card p-2 shadow-window md:hidden"
-            >
-              {(Object.keys(PAGES) as PageId[])
-                .filter((k) => !k.startsWith("sig-"))
-                .map((k) => {
-                  const isActive = activePage === k;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={() => {
-                        controller.openPage(k);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
-                        isActive
-                          ? "bg-secondary font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      {PAGES[k].title}
-                    </button>
-                  );
-                })}
-            </nav>
-          )}
         </div>
         <div
           ref={scrollerRef}
@@ -696,6 +685,8 @@ function AppShellView({
             open={controller.openPage}
             startParticleMorph={startParticleMorph}
             carriedLogoSnapshot={carriedLogoSnapshot}
+            showHomePopup={introStage === "done" && !homePopupDismissed}
+            onDismissHomePopup={() => setHomePopupDismissed(true)}
           />
         </div>
       </div>
@@ -920,9 +911,13 @@ const ALUMNI: Record<string, Person[]> = {
     P("Abhinav G Nair", "Glitch Lead", "abhinavglitch"),
     P("Aditi S", "Media Lead", "aditi"),
     {
-      ...P("ACM Alumnus", "2025–26 Batch", "/team/alumni-2025-26.jpg"),
+      ...P("Vignesh", "2025–26 Batch", "/team/alumni-2025-26.jpg"),
       photoPosition: "50% 12%",
       photoScale: 1.04,
+    },
+    {
+      ...P("Karthik Kishor", "Alumni Member", "/team/karthik-kishor.jpg"),
+      photoPosition: "55% 15%",
     },
   ],
   "2024-25": [
@@ -981,12 +976,16 @@ function Page({
   open,
   startParticleMorph = false,
   carriedLogoSnapshot = null,
+  showHomePopup = true,
+  onDismissHomePopup,
 }: {
   page: PageId;
   L: (p: { to: PageId; children: ReactNode }) => ReactNode;
   open: (p: PageId) => void;
-  startParticleMorph?: boolean;
-  carriedLogoSnapshot?: HTMLCanvasElement | null;
+  startParticleMorph?: boolean | undefined;
+  carriedLogoSnapshot?: HTMLCanvasElement | null | undefined;
+  showHomePopup?: boolean | undefined;
+  onDismissHomePopup?: (() => void) | undefined;
 }) {
   switch (page) {
     case "home":
@@ -997,6 +996,8 @@ function Page({
           stats={STATS}
           goals={GOALS}
           onNavigate={open}
+          showPopup={showHomePopup}
+          onDismissPopup={onDismissHomePopup}
         />
       );
     case "about":
@@ -1076,7 +1077,7 @@ function AlumniPage() {
   }
 
   return (
-    <div ref={containerRef} className="h-full min-h-[540px] w-full">
+    <div ref={containerRef} className="h-full min-h-[420px] w-full sm:min-h-[540px]">
       <AlumniYearReel cohorts={ALUMNI_COHORTS} onSelectYear={openYearGallery} />
     </div>
   );

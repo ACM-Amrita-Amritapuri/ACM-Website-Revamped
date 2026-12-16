@@ -46,6 +46,12 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       () =>
         ({
           setTransform: vi.fn(),
+          clearRect: vi.fn(),
+          save: vi.fn(),
+          restore: vi.fn(),
+          translate: vi.fn(),
+          rotate: vi.fn(),
+          scale: vi.fn(),
           createRadialGradient: () => ({ addColorStop: vi.fn() }),
           fillRect: vi.fn(),
           fillText: vi.fn(),
@@ -53,6 +59,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
           moveTo: vi.fn(),
           lineTo: vi.fn(),
           stroke: vi.fn(),
+          globalAlpha: 1,
           fillStyle: "",
           strokeStyle: "",
           font: "",
@@ -150,13 +157,13 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const slideshow = container.querySelector("[data-event-slideshow]") as HTMLElement;
     expect(slideshow).toBeInTheDocument();
     const galleryImgs = Array.from(slideshow.querySelectorAll("img"));
-    expect(galleryImgs[0]?.getAttribute("src")).toMatch(/^\/events\/gallery\/gallery-/);
+    expect(galleryImgs[0]?.getAttribute("src")).toMatch(/^\/home\/home-/);
     const activePhotoCard = galleryImgs[0]?.parentElement?.parentElement;
     expect(activePhotoCard?.getAttribute("data-event-photo-card")).toBe("current");
     expect(activePhotoCard?.style.transition).toContain("820ms");
     expect(slideshow.querySelectorAll("[data-event-photo-card]")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "Next event photo" }));
-    expect(screen.getByText("02 / 31")).toBeInTheDocument();
+    expect(screen.getByText("02 / 10")).toBeInTheDocument();
 
     Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
     Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
@@ -205,13 +212,15 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       return mockRect(755, 40, 20, 220);
     });
 
-    // At scrollTop = 0: carried-forward logo holds intact, top-right ACM logo is hidden, upper text starts offscreen LEFT and lower text starts offscreen RIGHT
+    // At scrollTop = 0: carried-forward logo holds intact, top-right ACM logo is hidden, upper text starts above (y < 0) and lower text starts below (y > 0) with no horizontal offset
     fireEvent(window, new Event("resize"));
     advanceFrames(10, 50);
     expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("logo");
     expect(Number(blueprintAcmLogo.style.opacity)).toBe(0);
-    expect(parseTranslateXY(blueprintRight.style.transform).x).toBeLessThan(-1280);
-    expect(parseTranslateXY(blueprintLeft.style.transform).x).toBeGreaterThan(1280);
+    expect(parseTranslateXY(blueprintRight.style.transform).x).toBe(0);
+    expect(parseTranslateXY(blueprintLeft.style.transform).x).toBe(0);
+    expect(parseTranslateXY(blueprintRight.style.transform).y).toBeLessThan(-20);
+    expect(parseTranslateXY(blueprintLeft.style.transform).y).toBeGreaterThan(20);
 
     // Starting to scroll scatters the ACM logo into particles promptly (p ~ 0.08)
     scrollTopSim = 112;
@@ -232,46 +241,42 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     advanceFrames(36, 50);
     expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("assemble");
 
-    // During Phase 1 (p ~ 0.60 -> scrollTopSim = 840), both lines enter in strict symmetry & identical opacity
+    // During vertical entrance (p ~ 0.60 -> scrollTopSim = 840), both lines enter from above/below in strict vertical symmetry & identical opacity
     scrollTopSim = 840;
     fireEvent.scroll(scroller);
     advanceFrames(36, 50);
-    const midInRight = parseTranslateXY(blueprintRight.style.transform).x;
-    const midInLeft = parseTranslateXY(blueprintLeft.style.transform).x;
-    expect(Math.abs(midInRight + midInLeft)).toBeLessThan(0.25);
+    const midInRight = parseTranslateXY(blueprintRight.style.transform);
+    const midInLeft = parseTranslateXY(blueprintLeft.style.transform);
+    expect(midInRight.x).toBe(0);
+    expect(midInLeft.x).toBe(0);
+    expect(midInRight.y).toBeLessThan(-10);
+    expect(midInLeft.y).toBeGreaterThan(10);
+    expect(Math.abs(midInRight.y + midInLeft.y)).toBeLessThan(0.25);
     expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
 
-    // At center apex (p = 0.70 -> scrollTopSim = 980, syncU = 0.5), both reach peak opposite center offsets simultaneously
-    scrollTopSim = 980;
-    fireEvent.scroll(scroller);
-    advanceFrames(38, 50);
-    const apexRight = parseTranslateXY(blueprintRight.style.transform).x;
-    const apexLeft = parseTranslateXY(blueprintLeft.style.transform).x;
-    expect(apexRight).toBeGreaterThan(200);
-    expect(apexLeft).toBeLessThan(-200);
-    expect(Math.abs(apexRight + apexLeft)).toBeLessThan(0.25);
-    expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
-
-    // Once building forms (p >= 0.56), adaptive 3-zone contrast, gradient text colors, synchronized return motion, and top-right ACM logo engage
+    // Once building forms (p >= 0.56), adaptive 3-zone contrast, solid/outlined heading styles, vertical entrance, and top-right ACM logo engage
     leftZone = "facade";
-    scrollTopSim = 1040; // p = 1040 / 1400 = 0.743 -> both lines return symmetrically together toward original sides
+    scrollTopSim = 1040; // p = 1040 / 1400 = 0.743 -> both lines glide smoothly toward 0px vertically
     fireEvent.scroll(scroller);
     advanceFrames(38, 50);
     expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("building");
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
     const rightPrimary = blueprintRight.querySelector("[data-blueprint-primary]") as HTMLElement;
     const leftPrimary = blueprintLeft.querySelector("[data-blueprint-primary]") as HTMLElement;
-    expect(rightPrimary.className).toContain("acm-blueprint-gradient-text");
-    expect(leftPrimary.className).toContain("acm-blueprint-gradient-text");
-    expect(rightPrimary.style.getPropertyValue("--bp-gradient")).toContain("linear-gradient(");
-    expect(leftPrimary.style.getPropertyValue("--bp-gradient")).toContain("linear-gradient(");
+    expect(rightPrimary.className).toContain("acm-blueprint-heading");
+    expect(rightPrimary.className).toContain("acm-blueprint-solid-line");
+    expect(leftPrimary.className).toContain("acm-blueprint-heading");
+    expect(leftPrimary.className).toContain("acm-blueprint-outline-line");
+    expect(rightPrimary.style.color).toBe("rgb(255, 255, 255)");
     expect(leftPrimary.style.color).toBe("transparent");
-    // Upper text moved past 0 toward center (+X), lower text moved past 0 toward center (-X) in strict lockstep
-    const retRight = parseTranslateXY(blueprintRight.style.transform).x;
-    const retLeft = parseTranslateXY(blueprintLeft.style.transform).x;
-    expect(retRight).toBeGreaterThan(50);
-    expect(retLeft).toBeLessThan(-50);
-    expect(Math.abs(retRight + retLeft)).toBeLessThan(0.25);
+    expect(leftPrimary.style.getPropertyValue("--bp-stroke-color")).toBe("#7dd3fc");
+    const retRight = parseTranslateXY(blueprintRight.style.transform);
+    const retLeft = parseTranslateXY(blueprintLeft.style.transform);
+    expect(retRight.x).toBe(0);
+    expect(retLeft.x).toBe(0);
+    expect(retRight.y).toBeLessThan(-5);
+    expect(retLeft.y).toBeGreaterThan(5);
+    expect(Math.abs(retRight.y + retLeft.y)).toBeLessThan(0.25);
     expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
     expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.5);
     // College name is physically anchored in 3D building space on its own bright un-dimmed signage canvas
@@ -285,8 +290,8 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const canvasWrap = canvas.parentElement as HTMLElement;
     expect(canvasWrap.getAttribute("data-blueprint-building-wrap")).not.toBeNull();
     expect(signageCanvas.parentElement).not.toBe(canvasWrap);
-    expect(Number(canvasWrap.style.opacity)).toBeLessThan(0.75);
-    expect(canvasWrap.style.filter).toContain("blur(");
+    expect(Number(canvasWrap.style.opacity)).toBe(1);
+    expect(canvasWrap.style.filter).toBe("none");
 
     // Over blue radial aura / portico glow -> Crisp white contrast mode ("blue")
     leftZone = "blue";
@@ -295,31 +300,34 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     advanceFrames(38, 50);
     expect(["blue", "dark"]).toContain(blueprintLeft.getAttribute("data-blueprint-contrast"));
 
-    // Scrolling upward across the facade restores dark ink as the text returns over bright geometry
+    // Scrolling upward across the facade restores dark ink as the text passes over bright geometry
     leftZone = "facade";
     scrollTopSim = 1100;
     fireEvent.scroll(scroller);
     advanceFrames(38, 50);
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
 
-    // Over black sky margins -> luminous gradient ink ("light") & both lines return to 0px on their original sides
+    // Over black sky margins -> luminous solid/outlined ink ("light") & both lines settle at 0px
     leftZone = "sky";
     scrollTopSim = 1400; // p = 1.0
     fireEvent.scroll(scroller);
     advanceFrames(40, 50);
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("light");
-    expect(leftPrimary.style.getPropertyValue("--bp-gradient")).toContain("linear-gradient(");
+    expect(rightPrimary.style.color).toBe("rgb(255, 255, 255)");
     expect(leftPrimary.style.color).toBe("transparent");
     expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.95);
     expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).x)).toBeLessThan(1);
+    expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).y)).toBeLessThan(1);
     expect(Math.abs(parseTranslateXY(blueprintLeft.style.transform).x)).toBeLessThan(1);
-    // Dull blueprint appearance is maintained throughout the remaining blueprint sequence (at p = 1.0 as well)
-    expect(Number(canvasWrap.style.opacity)).toBeLessThan(0.75);
-    expect(canvasWrap.style.filter).toContain("blur(");
+    expect(Math.abs(parseTranslateXY(blueprintLeft.style.transform).y)).toBeLessThan(1);
+    // Blueprint remains sharp, crisp, and full-opacity throughout the remaining sequence (at p = 1.0 as well)
+    expect(Number(canvasWrap.style.opacity)).toBe(1);
+    expect(canvasWrap.style.filter).toBe("none");
 
     // Entering Scene 0: "Fueling curiosity." and "Igniting ideas." settle flush at 0px
     const line1 = screen.getByText("Fueling curiosity.");
     const line2 = screen.getByText("Igniting ideas.");
+    expect(line2.className).toContain("text-gradient");
     scrollTopSim = 2200;
     fireEvent.scroll(scroller);
     advanceFrames(38, 50);
@@ -430,4 +438,78 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     unmount();
     expect(rafQueue).toHaveLength(0);
   }, 15000);
+
+  it("displays the centered award popup card with a visible × close button and dismisses it cleanly", () => {
+    const onDismissPopup = vi.fn();
+    render(
+      <HomeExperience
+        stats={STATS}
+        goals={GOALS}
+        onNavigate={vi.fn()}
+        onDismissPopup={onDismissPopup}
+      />,
+    );
+
+    const dialog = screen.getByRole("dialog", {
+      name: "ACM India Outstanding Chapter Activities Award 2025",
+    });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.className).toContain("fixed");
+    expect(dialog.className).toContain("items-center");
+    expect(dialog.className).toContain("justify-center");
+
+    const confettiCanvas = dialog.querySelector("canvas[data-popup-confetti]") as HTMLCanvasElement;
+    expect(confettiCanvas).toBeInTheDocument();
+
+    const card = dialog.lastElementChild as HTMLElement;
+    expect(card.className).toContain("acm-popup-pop");
+    expect(card.className).toContain("max-w-[min(94vw,1120px)]");
+
+    const layoutGrid = card.lastElementChild as HTMLElement;
+    expect(layoutGrid.className).toContain("sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)]");
+
+    const textImg = screen.getByAltText(
+      /Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025/i,
+    );
+    const photoImg = screen.getByAltText(
+      /ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage/i,
+    );
+    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.jpg");
+    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.jpg");
+    expect(textImg.className).toContain("object-contain");
+    expect(photoImg.className).toContain("object-contain");
+    expect(photoImg.className).toContain("sm:max-h-[80dvh]");
+    expect(photoImg.style.objectPosition).toBe("");
+    expect(photoImg.style.transform).toBe("");
+    expect(screen.queryByText(/Chapter Recognition/i)).not.toBeInTheDocument();
+
+    const closeBtn = screen.getByRole("button", { name: "Close popup" });
+    expect(closeBtn).toHaveTextContent("×");
+
+    fireEvent.click(closeBtn);
+    expect(onDismissPopup).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("dismisses the award popup on Escape key", () => {
+    render(<HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />);
+
+    expect(
+      screen.getByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(
+      screen.queryByRole("dialog", {
+        name: "ACM India Outstanding Chapter Activities Award 2025",
+      }),
+    ).not.toBeInTheDocument();
+  });
 });
