@@ -50,10 +50,10 @@ const SIG_THEME: Record<
     accentDeep: "#1c1204",
     accentSoft: "rgba(217, 119, 6, 0.16)",
     ghost: "rgba(217, 119, 6, 0.14)",
-    pathAccent: "#22d3ee",
-    pathGlow: "rgba(34, 211, 238, 0.36)",
-    pathGhost: "rgba(34, 211, 238, 0.14)",
-    glyphAccent: "#22d3ee",
+    pathAccent: "#ffbe0b",
+    pathGlow: "rgba(255, 190, 11, 0.56)",
+    pathGhost: "rgba(255, 190, 11, 0.2)",
+    glyphAccent: "#ffbe0b",
     statBig: "16+",
     statSub: "Industry & Research Internships",
   },
@@ -100,6 +100,7 @@ type TunnelMemberCard = {
   name: string;
   role: string;
   photo: string;
+  photoPosition?: string;
   x: number;
   y: number;
   zStart: number;
@@ -119,6 +120,7 @@ type PathGeometry = {
   height: number;
   d: string;
   nodeFractions: number[];
+  connectors: Array<{ x1: number; y1: number; x2: number; y2: number }>;
 };
 
 type PathPoint = { x: number; y: number };
@@ -135,7 +137,8 @@ type PathSection = {
 };
 
 /**
- * Builds a flowing cubic route through each node and behind its card.
+ * Builds a centered S-curve passing through each milestone node and dashed
+ * connector lines linking each node to its alternating left/right card.
  */
 function buildVideoCurve(
   container: HTMLElement,
@@ -175,98 +178,83 @@ function buildVideoCurve(
   if (sections.length === 0) return null;
 
   const first = sections[0]!;
+  const last = sections[sections.length - 1]!;
+  const swingX = isNarrow ? Math.min(W * 0.14, 72) : Math.min(W * 0.27, 300);
+
   const waypoints: PathPoint[] = [];
-  const sweepWaypointIndices = new Set<number>();
-  const start = {
-    x: -W * 0.08,
-    y: first.node.y - Math.max(isNarrow ? 160 : 180, W * 0.18),
+  const apexIndices = new Set<number>();
+
+  // Lead-in sweeping from top-center around the right side into node 01
+  const leadStart: PathPoint = {
+    x: isNarrow ? first.node.x : W * 0.5,
+    y: Math.max(0, first.node.y - Math.max(isNarrow ? 150 : 230, W * 0.17)),
   };
-  waypoints.push(start);
-  sweepWaypointIndices.add(waypoints.length);
-  waypoints.push({
-    x: start.x + (first.node.x - start.x) * 0.52,
-    y: start.y + (first.node.y - start.y) * 0.52 - Math.max(isNarrow ? 48 : 64, W * 0.04),
-  });
+  waypoints.push(leadStart);
+  if (!isNarrow) {
+    apexIndices.add(waypoints.length);
+    waypoints.push({
+      x: Math.min(W - 36, first.node.x + swingX),
+      y: leadStart.y + (first.node.y - leadStart.y) * 0.55,
+    });
+  }
   waypoints.push(first.node);
 
-  for (let i = 0; i < sections.length; i++) {
-    const current = sections[i]!;
-    const next = sections[i + 1];
-    const rightRoom = Math.max(12, W - current.card.right);
-    const runout = {
-      x: current.card.right + Math.min(W * 0.1, rightRoom * 0.4),
-      y: current.card.bottom + Math.max(64, W * 0.05),
-    };
-    waypoints.push(
-      { x: current.card.left, y: current.card.centerY },
-      { x: current.card.right, y: current.card.centerY },
-      runout,
-    );
+  // Smooth alternating S-curve arcs between consecutive nodes
+  for (let i = 0; i < sections.length - 1; i++) {
+    const curr = sections[i]!;
+    const next = sections[i + 1]!;
+    const midY = (curr.node.y + next.node.y) * 0.5;
+    const dir = i % 2 === 0 ? -1 : 1; // 01->02 swings left, 02->03 swings right, 03->04 swings left
+    const apexX = isNarrow
+      ? Math.max(18, curr.node.x + Math.abs(dir) * swingX * 0.5)
+      : Math.max(36, Math.min(W - 36, (curr.node.x + next.node.x) * 0.5 + dir * swingX));
 
-    if (!next) {
-      const tail = {
-        x: Math.min(W * 0.78, runout.x - W * (isNarrow ? 0.32 : 0.38)),
-        y: Math.max(rect.height + 40, runout.y + Math.max(100, W * 0.14)),
-      };
-      waypoints.push(tail);
-      continue;
-    }
-
-    const sweepY = runout.y + (next.node.y - runout.y) * 0.55;
-    // Keep the broad turn inside the canvas. Two distant sweep points made
-    // the spline overshoot the left edge and double back into a visible kink.
-    sweepWaypointIndices.add(waypoints.length);
-    waypoints.push(
-      {
-        x: Math.max(W * 0.06, next.node.x - W * (isNarrow ? 0.18 : 0.32)),
-        y: sweepY,
-      },
-      next.node,
-    );
+    apexIndices.add(waypoints.length);
+    waypoints.push({ x: apexX, y: midY }, next.node);
   }
 
-  // Convert one gently rounded spline through the layout waypoints into cubic
-  // segments. Shared, distance-limited tangents keep short joins from bulging.
-  const tension = 0.72;
+  // Tail sweep below the final node
+  const tailEnd: PathPoint = {
+    x: isNarrow ? last.node.x : Math.max(36, last.node.x - swingX * 0.55),
+    y: Math.max(rect.height + 24, last.node.y + Math.max(120, W * 0.1)),
+  };
+  waypoints.push(tailEnd);
+
   const tangents = waypoints.map((point, index) => {
     const previous = waypoints[Math.max(0, index - 1)]!;
     const following = waypoints[Math.min(waypoints.length - 1, index + 1)]!;
-    const incomingLength = Math.hypot(point.x - previous.x, point.y - previous.y);
-    const outgoingLength = Math.hypot(following.x - point.x, following.y - point.y);
-    const segmentLengths = [incomingLength, outgoingLength].filter((length) => length > 0);
-    const maxHandle = (segmentLengths.length > 0 ? Math.min(...segmentLengths) : 0) * 0.42;
+    const incomingLen = Math.hypot(point.x - previous.x, point.y - previous.y);
+    const outgoingLen = Math.hypot(following.x - point.x, following.y - point.y);
+    const validLens = [incomingLen, outgoingLen].filter((l) => l > 0);
+    const maxHandle = (validLens.length > 0 ? Math.min(...validLens) : 0) * 0.45;
 
-    if (sweepWaypointIndices.has(index)) {
-      const verticalDirection = Math.sign(following.y - previous.y) || 1;
-      return { x: 0, y: verticalDirection * Math.min(maxHandle, W * 0.12) };
+    if (apexIndices.has(index)) {
+      const verticalDir = Math.sign(following.y - previous.y) || 1;
+      return { x: 0, y: verticalDir * Math.min(maxHandle, Math.max(60, W * 0.11)) };
     }
 
-    let tangent = {
-      x: ((following.x - previous.x) / 6) * tension,
-      y: ((following.y - previous.y) / 6) * tension,
-    };
-    const tangentLength = Math.hypot(tangent.x, tangent.y);
-    if (tangentLength > maxHandle) {
-      const scale = maxHandle / tangentLength;
-      tangent = { x: tangent.x * scale, y: tangent.y * scale };
+    let tx = (following.x - previous.x) * 0.22;
+    let ty = (following.y - previous.y) * 0.22;
+    const len = Math.hypot(tx, ty);
+    if (len > maxHandle && len > 0) {
+      const scale = maxHandle / len;
+      tx *= scale;
+      ty *= scale;
     }
-    return tangent;
+    return { x: tx, y: ty };
   });
-  let d = `M ${start.x.toFixed(1)} ${start.y.toFixed(1)}`;
+
+  let d = `M ${leadStart.x.toFixed(1)} ${leadStart.y.toFixed(1)}`;
   for (let i = 0; i < waypoints.length - 1; i++) {
     const current = waypoints[i]!;
     const next = waypoints[i + 1]!;
-    const tangent = tangents[i]!;
-    const nextTangent = tangents[i + 1]!;
-    const control1 = {
-      x: current.x + tangent.x,
-      y: current.y + tangent.y,
-    };
-    const control2 = {
-      x: next.x - nextTangent.x,
-      y: next.y - nextTangent.y,
-    };
-    d += ` C ${control1.x.toFixed(1)} ${control1.y.toFixed(1)}, ${control2.x.toFixed(1)} ${control2.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+    const t0 = tangents[i]!;
+    const t1 = tangents[i + 1]!;
+    const c1x = current.x + t0.x;
+    const c1y = current.y + t0.y;
+    const c2x = next.x - t1.x;
+    const c2y = next.y - t1.y;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
   }
 
   const nodeFractions: number[] = [];
@@ -297,11 +285,22 @@ function buildVideoCurve(
     }
   }
 
+  const connectors = sections.map(({ node, card }) => {
+    const cardIsLeft = card.right < node.x;
+    return {
+      x1: node.x,
+      y1: node.y,
+      x2: cardIsLeft ? card.right : card.left,
+      y2: card.centerY,
+    };
+  });
+
   return {
     width: W,
     height: rect.height,
     d,
     nodeFractions,
+    connectors,
   };
 }
 
@@ -404,6 +403,7 @@ export function SigShowcase({
         name: member.name,
         role: member.role ?? member.tier,
         photo: (member.photo ?? getTeamPhoto(member.name))!,
+        photoPosition: member.photoPosition,
         x: quad.x,
         y: quad.y,
         zStart: -460 - idx * stepZ,
@@ -770,7 +770,11 @@ export function SigShowcase({
                   }}
                   className="sv-tcard sv-tcard-photo"
                 >
-                  <img src={member.photo} alt={member.name} />
+                  <img
+                    src={member.photo}
+                    alt={member.name}
+                    style={member.photoPosition ? { objectPosition: member.photoPosition } : undefined}
+                  />
                   <div className="sv-tcard-scrim" />
                   <div className="sv-tcard-text">
                     <strong>{member.name}</strong>
@@ -805,6 +809,16 @@ export function SigShowcase({
               <path d={pathGeo.d} className="sv-path-ghost" />
               <path d={pathGeo.d} className="sv-path-active" />
               <path d={pathGeo.d} pathLength={1000} className="sv-path-glint" />
+              {pathGeo.connectors.map((c, idx) => (
+                <line
+                  key={idx}
+                  x1={c.x1}
+                  y1={c.y1}
+                  x2={c.x2}
+                  y2={c.y2}
+                  className="sv-path-connector"
+                />
+              ))}
             </svg>
           )}
 

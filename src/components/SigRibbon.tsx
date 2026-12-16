@@ -351,15 +351,19 @@ export function SigDetail({
         <h1>{sig.title}</h1>
         <span>{sig.subtitle}</span>
       </header>
-      <video
-        className="sr-detail-image"
-        src={sig.video}
-        autoPlay
-        loop
-        muted
-        playsInline
-        aria-label={sig.subtitle}
-      />
+      {/\.(jpg|jpeg|png|webp)$/i.test(sig.video) ? (
+        <img className="sr-detail-image" src={sig.video} alt={sig.subtitle} />
+      ) : (
+        <video
+          className="sr-detail-image"
+          src={sig.video}
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-label={sig.subtitle}
+        />
+      )}
       <div className="sr-detail-copy">
         <p>{sig.desc}</p>
         <p className="sr-detail-sub">{sig.details}</p>

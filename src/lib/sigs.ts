@@ -1,8 +1,3 @@
-import ai from "@/assets/sig-ai.webp.asset.json";
-import cyber from "@/assets/sig-cyber.webp.asset.json";
-import web from "@/assets/sig-web.webp.asset.json";
-import gaming from "@/assets/sig-gaming.webp.asset.json";
-
 export type SigKey = "sig-ai" | "sig-web" | "sig-cyber" | "sig-glitch";
 
 export type SigDomain = {
@@ -43,6 +38,7 @@ export type SigMember = {
   role?: string;
   specialty?: string;
   photo?: string;
+  photoPosition?: string;
 };
 
 const TEAM_PHOTOS: Record<string, string> = {
@@ -177,8 +173,8 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "AI SIG - TRAIN THE SIGNAL - ",
     words: ["models", "datasets", "predictions", "neural nets", "agents"],
-    image: ai.url,
-    video: "/sigs/sig-ai.mp4",
+    image: "/sigs/sig-ai-card.png",
+    video: "/sigs/sig-ai-card.png",
     desc: "Explore machine learning from beginner-friendly notebooks to vision, NLP, and deployable AI tools.",
     details:
       "From first models to research-grade systems — experiment, break things, and understand how AI works under the hood.",
@@ -453,6 +449,10 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       { name: "Koushik", tier: "Member", photo: "/team/ai-koushik.jpg" },
       { name: "Govardhan", tier: "Member", photo: "/team/ai-govardhan.jpg" },
       { name: "Mehrin", tier: "Member", photo: "/team/ai-mehrin.jpg" },
+      { name: "Amrutha Tsavatapallo", tier: "Member", photo: "/team/ai-amrutha.jpg" },
+      { name: "S. Jayachandrahasan", tier: "Member", photo: "/team/ai-jayachandrahasan.jpg" },
+      { name: "Ragini Gupta", tier: "Member", photo: "/team/ai-ragini.jpg" },
+      { name: "Anusree", tier: "Member", photo: "/team/ai-anusree.jpg" },
     ],
     whyJoin: {
       eyebrow: "WHY JOIN AI",
@@ -540,8 +540,8 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "WEB SIG — SHIP THE SIGNAL — RENDER THE REAL — CARRY THE FUTURE — ",
     words: ["components", "APIs", "interfaces", "mobile apps", "smart contracts"],
-    image: web.url,
-    video: "/sigs/sig-web.mp4",
+    image: "/sigs/sig-web-card.png",
+    video: "/sigs/sig-web-card.png",
     desc: "Every app begins with an idea. Every website starts with a vision. We turn ideas into fast, impactful digital experiences.",
     details:
       "Design. Develop. Deploy. Spanning Full Stack Web, Mobile Apps, Blockchain smart contracts, and Cloud Engineering.",
@@ -810,8 +810,8 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "CYBER SECURITY SIG - BREACH DETECTED - ",
     words: ["CTFs", "forensics", "exploits", "defense", "red team"],
-    image: cyber.url,
-    video: "/sigs/sig-cyber.mp4",
+    image: "/sigs/sig-cyber-card.png",
+    video: "/sigs/sig-cyber-card.png",
     desc: "Learn ethical hacking, digital forensics, web security, and the mindset needed to protect real systems.",
     details:
       "ACM Cyber turns curiosity into capability — building practical offensive and defensive skills for CTFs, research, and industry.",
@@ -1143,8 +1143,8 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "GLITCH SIG - BUILD THE WORLD - ",
     words: ["engines", "shaders", "worlds", "npcs", "mechanics", "experiences"],
-    image: gaming.url,
-    video: "/sigs/sig-glitch.mp4",
+    image: "/sigs/sig-glitch-card.png",
+    video: "/sigs/sig-glitch-card.png",
     desc: "Go from your first game engine project to shipping playable worlds — gameplay, AI, graphics, multiplayer, and optimization.",
     details:
       "The world doesn't remember software — it remembers experiences. ACM Glitch is where creators become game & simulation engineers.",
@@ -1330,7 +1330,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     ],
     members: [
       { name: "Parth", tier: "Core", role: "Glitch Lead", specialty: "Lead", photo: "/team/parth-glitch-lead.jpg" },
-      { name: "Marella Jaswanth", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/marella-jaswanth.jpg" },
+      { name: "Marella Jaswanth", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/marella-jaswanth.jpg", photoPosition: "50% 82%" },
       { name: "Alandev JS", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/alandev-js.jpg" },
       { name: "Meera Krishna S", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/meera-krishna-s.jpg" },
     ],
@@ -1446,10 +1446,10 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
 ];
 
 const SIG_GROUP_ORDER: Record<SigKey, number> = {
-  "sig-cyber": 0,
+  "sig-ai": 0,
   "sig-web": 1,
-  "sig-glitch": 2,
-  "sig-ai": 3,
+  "sig-cyber": 2,
+  "sig-glitch": 3,
 };
 
 export const SIG_GROUPS = [...SIG_GROUPS_IN_SOURCE_ORDER].sort(

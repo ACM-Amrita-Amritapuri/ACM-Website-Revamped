@@ -3,6 +3,10 @@ import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 import { preloadNextbotScene } from "@/lib/splineNextbot";
+import {
+  createSigLiquidBackground,
+  type SigLiquidBackgroundController,
+} from "./sigLiquidBackground";
 
 const WORK = SIG_GROUPS.map((sig) => ({ id: sig.id, title: sig.title, src: sig.video }));
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -28,6 +32,8 @@ export function VanteRibbon({
 }) {
   const track = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null),
+    bgStatic = useRef<HTMLDivElement>(null),
+    bgCanvas = useRef<HTMLCanvasElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     ready = useRef(false);
   const onNavigateRef = useRef(onNavigate);
@@ -38,11 +44,13 @@ export function VanteRibbon({
     pager = useRef<HTMLDivElement>(null),
     glow = useRef<HTMLDivElement>(null),
     cross = useRef<HTMLDivElement>(null),
-    glyphCurtain = useRef<HTMLDivElement>(null),
+    landedTitle = useRef<HTMLDivElement>(null),
     labels = useRef<Array<HTMLButtonElement | null>>([]);
   useEffect(() => {
     const root = track.current,
       view = stage.current,
+      bgFallback = bgStatic.current,
+      bgGl = bgCanvas.current,
       gl = canvas.current;
     if (!root || !view || !gl) return;
     let dead = false,
@@ -51,14 +59,15 @@ export function VanteRibbon({
       p = 0.1,
       scrollProgress = 0,
       renderer: THREE.WebGLRenderer | undefined,
+      liquidBg: SigLiquidBackgroundController | null = null,
       scrollerResizeObserver: ResizeObserver | undefined;
     const scene = new THREE.Scene(),
       camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     const cards: Array<{
       i: number;
       title: string;
-      video: HTMLVideoElement;
-      texture: THREE.VideoTexture;
+      video?: HTMLVideoElement;
+      texture: THREE.Texture;
       geo: THREE.PlaneGeometry;
       mat: THREE.ShaderMaterial;
       mesh: THREE.Mesh;
@@ -90,21 +99,30 @@ export function VanteRibbon({
       tanH = 0.3153;
     const cursor = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
+    const mobileQuery = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    let isMobile = mobileQuery.matches;
+    const syncMobileState = () => {
+      isMobile = mobileQuery.matches;
+      if (bgGl) bgGl.style.display = isMobile ? "none" : "block";
+      if (bgFallback) bgFallback.style.display = isMobile ? "block" : "none";
+    };
+    syncMobileState();
+    const updatePointer = (event: PointerEvent) => {
       const rect = view.getBoundingClientRect();
-      cursor.targetX = Math.max(
-        -1,
-        Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2),
-      );
-      cursor.targetY = Math.max(
-        -1,
-        Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2),
-      );
+      const nx = (event.clientX - rect.left) / Math.max(1, rect.width);
+      const ny = (event.clientY - rect.top) / Math.max(1, rect.height);
+      liquidBg?.handlePointerMove(nx, 1 - ny);
+      if (event.pointerType === "touch") return;
+      cursor.targetX = Math.max(-1, Math.min(1, (nx - 0.5) * 2));
+      cursor.targetY = Math.max(-1, Math.min(1, (ny - 0.5) * 2));
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      updatePointer(event);
     };
     const onPointerLeave = () => {
       cursor.targetX = 0;
       cursor.targetY = 0;
+      liquidBg?.handlePointerLeave();
     };
     const scroller = root.parentElement;
     preloadNextbotScene();
@@ -115,7 +133,8 @@ export function VanteRibbon({
       if (now - lastPlayAttempt < 800) return;
       lastPlayAttempt = now;
       for (const c of cards)
-        if (c.video.paused && c.video.readyState >= 2) void c.video.play().catch(() => {});
+        if (c.video && c.video.paused && c.video.readyState >= 2)
+          void c.video.play().catch(() => {});
     };
     const read = () => {
       if (scroller) {
@@ -196,6 +215,8 @@ export function VanteRibbon({
       asp = W / H;
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(W, H, false);
+      syncMobileState();
+      if (!isMobile) liquidBg?.resize(W, H);
       camera.aspect = asp;
       camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : 35;
       camera.updateProjectionMatrix();
@@ -248,14 +269,15 @@ export function VanteRibbon({
         run = mix(-50, 76, span(p, 0, 0.58));
       if (line1.current) line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
       if (line2.current) line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
-      const revealProgress = reducedMotion.matches ? 1 : span(scrollProgress, 0, 0.12);
-      if (glyphCurtain.current) {
-        glyphCurtain.current.style.transform = `translate3d(0,${-revealProgress * 100}%,0)`;
-      }
       const intro = 1 - span(p, 0, 0.05);
       [hint.current, pager.current, cross.current, glow.current].forEach((el) => {
         if (el) el.style.opacity = String(intro);
       });
+      const landedReveal = out(span(p, 0.66, 0.78));
+      if (landedTitle.current) {
+        landedTitle.current.style.opacity = String(landedReveal);
+        landedTitle.current.style.transform = `translate3d(0,${(1 - landedReveal) * 14}px,0)`;
+      }
       const pr = span(p, 0.14, 0.63),
         head = mix(0, pathLength + cards.length * STEP, pr);
       for (const c of cards) {
@@ -279,6 +301,16 @@ export function VanteRibbon({
       const cursorY = reducedMotion.matches ? 0 : cursor.targetY;
       cursor.x += (cursorX - cursor.x) * 0.08;
       cursor.y += (cursorY - cursor.y) * 0.08;
+      const normScroll = clamp((p - 0.1) / 0.9);
+      if (isMobile) {
+        if (bgFallback) bgFallback.style.opacity = "1";
+      } else {
+        liquidBg?.update({
+          timeSec: performance.now() * 0.001,
+          scrollProgress: normScroll,
+          reducedMotion: reducedMotion.matches,
+        });
+      }
       camera.position.set(cursor.x * 0.3, -cursor.y * 0.2, 0);
       camera.rotation.set(-cursor.y * 0.025, cursor.x * 0.04, 0);
       camera.updateMatrixWorld();
@@ -345,7 +377,7 @@ export function VanteRibbon({
     const loop = () => {
       if (dead) return;
       for (const c of cards) {
-        if (c.video.readyState >= 2 && c.mat.uniforms["ready"]?.value === 0) {
+        if (c.video?.readyState && c.video.readyState >= 2 && c.mat.uniforms["ready"]?.value === 0) {
           const va = c.video.videoWidth / c.video.videoHeight,
             ca = CW / CH;
           if (va > 0) {
@@ -359,18 +391,57 @@ export function VanteRibbon({
       render();
       raf = requestAnimationFrame(loop);
     };
+    const onPointerDown = (event: PointerEvent) => {
+      playAll();
+      updatePointer(event);
+    };
     const init = async () => {
       try {
+        liquidBg = bgGl ? createSigLiquidBackground(bgGl) : null;
         renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
         renderer.setClearColor(0, 0);
         renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
         const vs =
           "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
-        const fs = `uniform sampler2D map;uniform vec2 cover;uniform float ready;varying vec2 vUv;void main(){vec2 q=(abs(vUv-.5)-.5)*vec2(1.59,1.)+.018;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.018;float px=fwidth(d),a=1.-smoothstep(-px,px,d);if(a<.01)discard;vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;vec3 col=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);float edge=smoothstep(-.012-px,-.012,d);gl_FragColor=vec4(mix(col,vec3(1.),edge*.1),a);}`;
+        const fs = `uniform sampler2D map;uniform vec2 cover;uniform float ready;varying vec2 vUv;void main(){vec2 q=(abs(vUv-.5)-.5)*vec2(1.59,1.)+.022;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.022;float px=fwidth(d),a=1.-smoothstep(-px,px,d);if(a<.01)discard;vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;vec3 col=mix(vec3(.075),texture2D(map,(uv-vec2(.5,.508))*(cover*.972)+.5).rgb,ready);float border=smoothstep(-.0055-px,-.0055+px,d);gl_FragColor=vec4(mix(col,vec3(.96),border*.92),a);}`;
         for (let i = 0; i < WORK.length; i++) {
           const item = WORK[i];
           if (!item) continue;
           const { title, src } = item;
+          const isImage = /\.(jpg|jpeg|png|webp)$/i.test(src);
+          if (isImage) {
+            const texture = await new Promise<THREE.Texture>((resolve, reject) => {
+              new THREE.TextureLoader().load(src, resolve, undefined, reject);
+            });
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.minFilter = THREE.LinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.generateMipmaps = false;
+            const image = texture.image as { width?: number; height?: number } | undefined;
+            const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
+            const mat = new THREE.ShaderMaterial({
+              vertexShader: vs,
+              fragmentShader: fs,
+              transparent: true,
+              side: THREE.DoubleSide,
+              uniforms: {
+                map: { value: texture },
+                cover: { value: new THREE.Vector2(1, 1) },
+                ready: { value: 0 },
+              },
+            });
+            if (image?.width && image.height) {
+              const va = image.width / image.height;
+              const ca = CW / CH;
+              mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+              mat.uniforms["ready"]!.value = 1;
+            }
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.frustumCulled = false;
+            scene.add(mesh);
+            cards.push({ i, title, texture, geo, mat, mesh, rect: null });
+            continue;
+          }
           const video = document.createElement("video");
           video.muted = true;
           video.defaultMuted = true;
@@ -419,7 +490,7 @@ export function VanteRibbon({
         resize();
         build();
         view.addEventListener("click", clickCard);
-        view.addEventListener("pointerdown", playAll, { passive: true });
+        view.addEventListener("pointerdown", onPointerDown, { passive: true });
         view.addEventListener("pointermove", onPointerMove, { passive: true });
         view.addEventListener("pointerleave", onPointerLeave, { passive: true });
         scroller?.addEventListener("scroll", read, { passive: true });
@@ -439,16 +510,19 @@ export function VanteRibbon({
       dead = true;
       cancelAnimationFrame(raf);
       view.removeEventListener("click", clickCard);
-      view.removeEventListener("pointerdown", playAll);
+      view.removeEventListener("pointerdown", onPointerDown);
       view.removeEventListener("pointermove", onPointerMove);
       view.removeEventListener("pointerleave", onPointerLeave);
       scroller?.removeEventListener("scroll", read);
       scrollerResizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
+      liquidBg?.dispose();
       cards.forEach((c) => {
-        c.video.pause();
-        c.video.removeAttribute("src");
-        c.video.load();
+        if (c.video) {
+          c.video.pause();
+          c.video.removeAttribute("src");
+          c.video.load();
+        }
         c.geo.dispose();
         c.mat.dispose();
         c.texture.dispose();
@@ -464,10 +538,8 @@ export function VanteRibbon({
       }}
     >
       <main className="vante-stage" ref={stage}>
-        <div className="vante-glyph-art" aria-hidden="true">
-          <img src="/sigs/sigs-glyph-art.png" alt="" />
-          <div className="vante-glyph-curtain" ref={glyphCurtain} />
-        </div>
+        <div className="vante-bg-static" ref={bgStatic} aria-hidden="true" />
+        <canvas className="vante-bg-canvas" ref={bgCanvas} aria-hidden="true" />
         <h1 className="vante-heading" aria-label="Our SIGs">
           <div className="vante-hl" ref={line1}>
             <span>OUR</span>
@@ -483,6 +555,9 @@ export function VanteRibbon({
         <canvas className="vante-canvas" ref={canvas} />
         <div className="vante-hint" ref={hint}>
           EXPLORE OUR SIGs &nbsp;→
+        </div>
+        <div className="vante-landed-title" ref={landedTitle}>
+          <span>SPECIAL INTEREST GROUPS</span>
         </div>
         <div className="vante-card-labels" aria-label="SIG navigation">
           {WORK.map((sig, i) => (

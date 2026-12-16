@@ -4,19 +4,21 @@ import { SIG_GROUPS } from "./sigs";
 describe("SIG ribbon collection", () => {
   it("contains the four requested groups, each with its own image", () => {
     expect(SIG_GROUPS.map((sig) => sig.id)).toEqual([
-      "sig-cyber",
-      "sig-web",
-      "sig-glitch",
       "sig-ai",
+      "sig-web",
+      "sig-cyber",
+      "sig-glitch",
     ]);
     expect(SIG_GROUPS.map((sig) => sig.id)).toEqual([
-      "sig-cyber",
-      "sig-web",
-      "sig-glitch",
       "sig-ai",
+      "sig-web",
+      "sig-cyber",
+      "sig-glitch",
     ]);
     expect(new Set(SIG_GROUPS.map((sig) => sig.image)).size).toBe(4);
-    expect(SIG_GROUPS.every((sig) => sig.image.startsWith("/__l5e/assets-v1/"))).toBe(true);
+    expect(
+      SIG_GROUPS.every((sig) => sig.image.startsWith("/sigs/") && sig.image.endsWith("-card.png")),
+    ).toBe(true);
   });
 
   it("lists the supplied Cyber portraits in the requested order", () => {

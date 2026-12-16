@@ -86,10 +86,14 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     }
   }, [activeIdx]);
 
-  // Scale canvas proportionally so full composition + shelf fit cleanly without unnecessary scrolling
-  const s = Math.max(box.w / CW, box.h / CH, Math.min(box.h / 690, box.w / 1045));
-  const ox = clamp(box.w / 2 - 800 * s, box.w - CW * s, 0);
-  const oy = clamp(box.h / 2 - 388 * s, box.h - CH * s, 0);
+  // Center the visible wall bounds and enlarge the focal composition inside the tab.
+  const wallScaleFit = Math.min(
+    (box.w - 96) / (WALL.x1 - WALL.x0),
+    (box.h - 96) / (WALL.bottom - WALL.top),
+  );
+  const s = Math.max(0.54, wallScaleFit * 1.12);
+  const ox = box.w / 2 - ((WALL.x0 + WALL.x1) / 2) * s;
+  const oy = box.h / 2 - ((WALL.top + WALL.bottom) / 2) * s;
   const vx0 = -ox / s,
     vx1 = (box.w - ox) / s;
   const wx0 = Math.max(WALL.x0, vx0 + 8),
@@ -156,7 +160,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     : [];
 
   // Album cover & vinyl geometry centered cleanly on wall stage
-  const coverSize = narrow ? 164 : 240;
+  const coverSize = narrow ? 210 : 320;
   const vinylSize = Math.round(coverSize * 0.92);
   const coverLeft = narrow ? Math.round(wallW * 0.45) : Math.round(wallW * 0.435);
   const coverTop = narrow ? 74 : 62;
@@ -170,7 +174,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
       ref={root}
       tabIndex={0}
       aria-label="Core team record shelf"
-      className="rw relative h-full min-h-[440px] overflow-hidden outline-none"
+      className="rw relative flex-1 min-h-0 overflow-hidden outline-none"
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") {
           e.preventDefault();
@@ -194,7 +198,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
         {/* Main stage projected above the shelf */}
         <div
           className="absolute"
-          style={{ left: wx0, top: WALL.top, width: wallW, height: WALL.bottom - WALL.top }}
+          style={{ left: wx0, top: WALL.top - 24, width: wallW, height: WALL.bottom - WALL.top }}
         >
           {/* Top Header Chrome */}
           <div className="relative z-20 flex items-start justify-between px-7 pt-[20px]">
@@ -352,7 +356,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                 className="absolute z-20 flex flex-wrap items-center gap-2"
                 style={{
                   left: narrow ? 20 : 32,
-                  top: coverTop + coverSize + (narrow ? 22 : 34),
+                top: coverTop + coverSize + (narrow ? 22 : 34) - 24,
                 }}
               >
                 <button
