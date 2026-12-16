@@ -527,10 +527,10 @@ export function AlumniYearReel({
 
       {/* Compact editorial header matching ACM site typography */}
       <header className="relative z-20 mx-auto w-full max-w-5xl px-4 pt-4 pb-0.5 text-center sm:px-6 sm:pt-6 sm:pb-1">
-        <h1 className="text-gradient mt-1 pb-1 text-[32px] leading-[1.08] tracking-normal sm:mt-2 sm:text-[56px] lg:text-[62px]">
+        <h1 className="mt-1 pb-1 text-[32px] leading-[1.08] tracking-normal text-foreground dark:text-white sm:mt-2 sm:text-[56px] lg:text-[62px]">
           Once ACM. Always ACM.
         </h1>
-        <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-[1.55] text-muted-foreground sm:mt-2 sm:text-lg">
+        <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-[1.55] text-foreground/80 dark:text-white sm:mt-2 sm:text-lg">
           The builders and leaders who shaped each chapter era and carried that energy into what
           came next.
         </p>
@@ -538,7 +538,7 @@ export function AlumniYearReel({
 
       {/* Short alumni community introduction between header and years reel */}
       <div className="relative z-20 mx-auto w-full max-w-3xl px-4 pt-1 pb-1.5 text-center sm:px-6 sm:pt-1.5 sm:pb-2">
-        <h2 className="text-[19px] leading-[1.25] tracking-[0.04em] text-primary sm:text-[26px]">
+        <h2 className="text-[19px] leading-[1.25] tracking-[0.04em] text-foreground dark:text-white sm:text-[26px]">
           A Living Legacy of Builders &amp; Mentors
         </h2>
         <div

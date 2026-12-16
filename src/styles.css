@@ -2082,7 +2082,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 3D college blueprint headings: bold Abril Fatface display with solid line 1 & high-contrast outlined line 2 */
+/* 3D college blueprint headings: bold Abril Fatface display with solid filled typography on both lines */
 .acm-home-typography .acm-blueprint-heading,
 .acm-home-typography .acm-blueprint-heading :is(span, b) {
   font-weight: 700;
@@ -2094,40 +2094,20 @@
   -webkit-text-fill-color: #ffffff;
   filter: drop-shadow(0 2px 12px rgba(2, 6, 23, 0.96));
 }
-.acm-blueprint-outline-line {
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: clamp(1.35px, 0.026em, 2.3px);
-  -webkit-text-stroke-color: var(--bp-stroke-color, #38bdf8);
-  paint-order: stroke fill;
-  filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 16px rgba(56, 189, 248, 0.3));
-}
-[data-blueprint-line="right"][data-blueprint-contrast="light"] [data-blueprint-primary] {
+:is([data-blueprint-line="right"], [data-blueprint-line="left"])[data-blueprint-contrast="light"] [data-blueprint-primary] {
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
   filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.85));
 }
-[data-blueprint-line="right"][data-blueprint-contrast="blue"] [data-blueprint-primary] {
+:is([data-blueprint-line="right"], [data-blueprint-line="left"])[data-blueprint-contrast="blue"] [data-blueprint-primary] {
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
   filter: drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.9)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78));
 }
-[data-blueprint-line="right"][data-blueprint-contrast="dark"] [data-blueprint-primary] {
+:is([data-blueprint-line="right"], [data-blueprint-line="left"])[data-blueprint-contrast="dark"] [data-blueprint-primary] {
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
   filter: drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 28px rgba(2, 6, 23, 0.86));
-}
-[data-blueprint-line="left"][data-blueprint-contrast="light"] [data-blueprint-primary] {
-  -webkit-text-stroke-color: #38bdf8;
-  filter: drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.34));
-}
-[data-blueprint-line="left"][data-blueprint-contrast="blue"] [data-blueprint-primary] {
-  -webkit-text-stroke-color: #e0f2fe;
-  filter: drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.92)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.76));
-}
-[data-blueprint-line="left"][data-blueprint-contrast="dark"] [data-blueprint-primary] {
-  -webkit-text-stroke-color: #7dd3fc;
-  filter: drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.94)) drop-shadow(0 0 26px rgba(2, 6, 23, 0.84));
 }
 .acm-blueprint-runway {
   height: clamp(3200px, 420dvh, 4500px);

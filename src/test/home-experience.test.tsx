@@ -263,13 +263,15 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
     const rightPrimary = blueprintRight.querySelector("[data-blueprint-primary]") as HTMLElement;
     const leftPrimary = blueprintLeft.querySelector("[data-blueprint-primary]") as HTMLElement;
+    expect(rightPrimary.textContent).toBe("Innovation Starts Here.");
+    expect(leftPrimary.textContent).toBe("Curiosity is the Culture");
     expect(rightPrimary.className).toContain("acm-blueprint-heading");
     expect(rightPrimary.className).toContain("acm-blueprint-solid-line");
     expect(leftPrimary.className).toContain("acm-blueprint-heading");
-    expect(leftPrimary.className).toContain("acm-blueprint-outline-line");
+    expect(leftPrimary.className).toContain("acm-blueprint-solid-line");
+    expect(leftPrimary.className).not.toContain("acm-blueprint-outline-line");
     expect(rightPrimary.style.color).toBe("rgb(255, 255, 255)");
-    expect(leftPrimary.style.color).toBe("transparent");
-    expect(leftPrimary.style.getPropertyValue("--bp-stroke-color")).toBe("#7dd3fc");
+    expect(leftPrimary.style.color).toBe("rgb(255, 255, 255)");
     const retRight = parseTranslateXY(blueprintRight.style.transform);
     const retLeft = parseTranslateXY(blueprintLeft.style.transform);
     expect(retRight.x).toBe(0);
@@ -314,7 +316,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     advanceFrames(40, 50);
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("light");
     expect(rightPrimary.style.color).toBe("rgb(255, 255, 255)");
-    expect(leftPrimary.style.color).toBe("transparent");
+    expect(leftPrimary.style.color).toBe("rgb(255, 255, 255)");
     expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.95);
     expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).x)).toBeLessThan(1);
     expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).y)).toBeLessThan(1);
@@ -327,7 +329,8 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     // Entering Scene 0: "Fueling curiosity." and "Igniting ideas." settle flush at 0px
     const line1 = screen.getByText("Fueling curiosity.");
     const line2 = screen.getByText("Igniting ideas.");
-    expect(line2.className).toContain("text-gradient");
+    expect(line2.className).not.toContain("text-gradient");
+    expect(line2.className).toContain("dark:text-white");
     scrollTopSim = 2200;
     fireEvent.scroll(scroller);
     advanceFrames(38, 50);

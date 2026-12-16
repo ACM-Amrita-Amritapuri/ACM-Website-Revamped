@@ -598,31 +598,15 @@ export function HomeExperience({
 
       if (key === "acm" || !primary) return;
 
-      if (key === "right") {
-        // First blueprint heading line: solid crisp white with strong dark backdrop halo
-        primary.style.color = "#ffffff";
-        primary.style.setProperty("-webkit-text-fill-color", "#ffffff");
-        primary.style.filter =
-          next === "dark"
-            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 28px rgba(2, 6, 23, 0.86))"
-            : next === "blue"
-              ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.9)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))"
-              : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.85))";
-      } else {
-        // Second blueprint heading line: outlined text with high-contrast cyan/sky stroke
-        const strokeColor =
-          next === "blue" ? "#e0f2fe" : next === "dark" ? "#7dd3fc" : "#38bdf8";
-        primary.style.color = "transparent";
-        primary.style.setProperty("-webkit-text-fill-color", "transparent");
-        primary.style.setProperty("--bp-stroke-color", strokeColor);
-        primary.style.setProperty("-webkit-text-stroke-color", strokeColor);
-        primary.style.filter =
-          next === "dark"
-            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.94)) drop-shadow(0 0 26px rgba(2, 6, 23, 0.84))"
-            : next === "blue"
-              ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.92)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.76))"
-              : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.34))";
-      }
+      // Both blueprint heading lines: solid crisp white with strong dark backdrop halo
+      primary.style.color = "#ffffff";
+      primary.style.setProperty("-webkit-text-fill-color", "#ffffff");
+      primary.style.filter =
+        next === "dark"
+          ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 28px rgba(2, 6, 23, 0.86))"
+          : next === "blue"
+            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.9)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))"
+            : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.85))";
     };
 
     const applyVisuals = (isReduced: boolean) => {
@@ -1075,7 +1059,7 @@ export function HomeExperience({
                 style={{ transition: "filter 320ms ease" }}
                 className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
               >
-                Built on campus. Driven by curiosity.
+                Innovation Starts Here.
               </p>
             </div>
 
@@ -1121,7 +1105,7 @@ export function HomeExperience({
 
           <div className="flex-1" />
 
-          {/* Lower Blueprint Line: Line 2 enters from below (outlined bold heading) */}
+          {/* Lower Blueprint Line: Line 2 enters from below (solid bold heading) */}
           <div className="pointer-events-none relative z-20 px-4 pb-3 sm:px-12 sm:pb-6">
             <div
               ref={blueprintLeftLineRef}
@@ -1132,9 +1116,9 @@ export function HomeExperience({
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-outline-line mt-1 pb-1 text-[1.35rem] font-bold leading-[1.08] sm:mt-2 sm:text-[2.3rem] lg:text-[3rem] xl:text-[3.55rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
               >
-                Self-education, group-based learning, and four Special Interest Groups.
+                Curiosity is the Culture
               </p>
             </div>
           </div>
@@ -1184,13 +1168,13 @@ export function HomeExperience({
             >
               <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:gap-14">
                 <div className="text-left">
-                  <h1 className="acm-home-heading text-3xl leading-[1.1] text-foreground sm:text-5xl xl:text-[4.5rem]">
+                  <h1 className="acm-home-heading text-3xl leading-[1.1] text-foreground dark:text-white sm:text-5xl xl:text-[4.5rem]">
                     <span ref={lineLeftRef} className="block pb-0.5 will-change-transform">
                       Fueling curiosity.
                     </span>
                     <span
                       ref={lineRightRef}
-                      className="text-gradient mt-1 block pb-1.5 will-change-transform"
+                      className="mt-1 block pb-1.5 text-foreground dark:text-white will-change-transform"
                     >
                       Igniting ideas.
                     </span>
@@ -1317,7 +1301,7 @@ export function HomeExperience({
                   <div key={label} data-stat-item={idx} className="pt-2 will-change-transform">
                     <div
                       data-stat-num={num}
-                      className="acm-home-numeral text-gradient pb-1 text-4xl tracking-tight sm:text-5xl lg:text-6xl"
+                      className="acm-home-numeral pb-1 text-4xl tracking-tight text-foreground dark:text-white sm:text-5xl lg:text-6xl"
                     >
                       {num}
                     </div>

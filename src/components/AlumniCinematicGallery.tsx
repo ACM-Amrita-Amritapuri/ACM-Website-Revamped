@@ -1030,7 +1030,7 @@ export function AlumniCinematicGallery({
             </div>
 
             <div className="alumni-caption-enter mt-3 max-w-[92vw] rounded-xl bg-card/85 px-4 py-2 shadow-soft backdrop-blur-md">
-              <div className="acm-subheading text-xl leading-[1.2] tracking-normal text-foreground sm:text-2xl">
+              <div className="acm-subheading text-xl leading-[1.2] tracking-normal text-foreground dark:text-white sm:text-2xl">
                 {currentSpotlightPerson.name}
               </div>
               <div className="mt-0.5 text-xs font-medium leading-[1.4] text-muted-foreground sm:text-sm">
@@ -1045,7 +1045,7 @@ export function AlumniCinematicGallery({
             style={{ transform: "translateY(-14px)" }}
             className="alumni-caption-enter flex flex-col items-center text-center"
           >
-            <div className="acm-subheading text-[40px] leading-[1.05] tracking-normal text-foreground sm:text-[58px]">
+            <div className="acm-subheading text-[40px] leading-[1.05] tracking-normal text-foreground dark:text-white sm:text-[58px]">
               {year}
             </div>
             <div className="mt-1.5 font-mono text-xs font-medium leading-[1.4] text-muted-foreground sm:text-sm">
