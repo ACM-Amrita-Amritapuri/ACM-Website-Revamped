@@ -103,7 +103,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     wx1 = Math.min(WALL.x1, vx1 - 8);
   const wallW = wx1 - wx0,
     cx = wallW / 2,
-    narrow = wallW < 700;
+    narrow = wallW < 700,
+    isMobile = box.w < 768;
   const lx0 = Math.max(LEDGE.x0, vx0 + 8),
     lx1 = Math.min(LEDGE.x1, vx1 - 8);
   const pitch = Math.min(31.5, (lx1 - lx0) / Math.max(1, n)),
