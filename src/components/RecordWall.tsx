@@ -89,8 +89,6 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     }
   }, [activeIdx]);
 
-  const isMobile = box.w < 640;
-
   // Center the visible wall bounds and enlarge the focal composition inside the tab.
   const wallScaleFit = Math.min(
     (box.w - 96) / (WALL.x1 - WALL.x0),

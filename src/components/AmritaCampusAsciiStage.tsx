@@ -519,7 +519,7 @@ export function getCampusCameraForProgress(progress: number): CampusCameraPreset
   if (p < 0.5) {
     const t = smoothstep(0, 0.5, p);
     return {
-      pos: lerpVec3([8.0, 5.2, 16.0], [1.8, 5.2, 16.4], t),
+      pos: lerpVec3([10.9, 6.2, 21.6], [2.45, 6.2, 22.1], t),
       target: lerpVec3([0.0, 2.35, 0.5], [0.0, 2.38, 0.5], t),
       fovDeg: lerp(46.5, 47, t),
       accentStrength: lerp(0.52, 0.98, t),
@@ -527,7 +527,7 @@ export function getCampusCameraForProgress(progress: number): CampusCameraPreset
   }
   const t = smoothstep(0.5, 1.0, p);
   return {
-    pos: lerpVec3([1.8, 5.2, 16.4], [-7.5, 5.5, 14.9], t),
+    pos: lerpVec3([2.45, 6.2, 22.1], [-10.3, 6.6, 20.1], t),
     target: lerpVec3([0.0, 2.38, 0.5], [0.22, 2.38, 0.5], t),
     fovDeg: lerp(47, 46.5, t),
     accentStrength: lerp(0.98, 0.85, t),
@@ -1155,7 +1155,7 @@ export function AmritaCampusAsciiCanvas({
                 }
               }
 
-              const distFade = Math.max(0.38, 1 - Math.max(0, z - 12) * 0.018);
+              const distFade = Math.max(0.38, 1 - Math.max(0, z - 18.0) * 0.018);
               lumBuf[idx] = Math.min(1, lum * distFade);
               kindBuf[idx] = kindCode;
 
