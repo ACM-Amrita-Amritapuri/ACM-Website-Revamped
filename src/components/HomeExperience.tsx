@@ -436,10 +436,12 @@ export function HomeExperience({
 
   // Blueprint overlay text & top-right progressive ACM logo refs
   const blueprintRightLineRef = useRef<HTMLDivElement>(null);
+  const topWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const blueprintAcmRef = useRef<HTMLDivElement>(null);
   const blueprintAcmImgRef = useRef<HTMLImageElement>(null);
   const blueprintAcmSvgRef = useRef<SVGSVGElement>(null);
   const blueprintLeftLineRef = useRef<HTMLDivElement>(null);
+  const bottomWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const samplerRef = useRef<BlueprintLuminanceSampler | null>(null);
   const syncContrastRef = useRef<(() => void) | null>(null);
   const contrastModeRef = useRef<Record<"right" | "acm" | "left", "light" | "blue" | "dark">>({
@@ -615,26 +617,62 @@ export function HomeExperience({
       const isStickyDiagonal = vp.width >= 640 && vp.height >= 520;
       const p = smoothProgressRef.current;
 
-      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Smooth Vertical Text Entrance
-      // Line 1 enters smoothly from above while Line 2 enters smoothly from below.
-      const verticalTravel = Math.min(128, Math.max(72, vp.height * 0.15));
-      const syncU = isReduced ? 1 : clamp((p - 0.5) / 0.36, 0, 1);
-      const syncEased = isReduced ? 1 : sineInOut(syncU);
-      const syncOpacity = isReduced ? "1" : smoothstep(0.49, 0.65, p).toFixed(3);
+      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Word-by-Word Scroll Reveal
+      // Top heading: "Innovation" enters from left, "Starts" follows immediately beside it, then "Here." enters from left below.
+      // Bottom line: "Curiosity is the Culture" waits until "Innovation Starts Here." settles, then enters word by word from right.
+      const wordTravelX = Math.min(260, Math.max(108, vp.width * 0.24));
+      const startsTravelX = wordTravelX * 0.72;
 
       if (blueprintRightLineRef.current) {
-        const ty = lerp(-verticalTravel, 0, syncEased);
-        blueprintRightLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        blueprintRightLineRef.current.style.opacity = syncOpacity;
+        blueprintRightLineRef.current.style.transform = "translate3d(0, 0, 0)";
+        blueprintRightLineRef.current.style.opacity = "1";
         applyAdaptiveContrast("right", blueprintRightLineRef.current);
       }
 
+      const [innovationEl, startsEl, hereEl] = topWordRefs.current;
+      if (innovationEl) {
+        const u = isReduced ? 1 : clamp((p - 0.42) / 0.1, 0, 1);
+        const eased = isReduced ? 1 : sineInOut(u);
+        const tx = isReduced ? 0 : lerp(-wordTravelX, 0, eased);
+        innovationEl.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        innovationEl.style.opacity = (isReduced ? 1 : smoothstep(0, 0.55, u)).toFixed(3);
+      }
+      if (startsEl) {
+        const u = isReduced ? 1 : clamp((p - 0.44) / 0.085, 0, 1);
+        const eased = isReduced ? 1 : sineInOut(u);
+        const tx = isReduced ? 0 : lerp(-startsTravelX, 0, eased);
+        startsEl.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        startsEl.style.opacity = (isReduced ? 1 : smoothstep(0, 0.55, u)).toFixed(3);
+      }
+      if (hereEl) {
+        const u = isReduced ? 1 : clamp((p - 0.62) / 0.1, 0, 1);
+        const eased = isReduced ? 1 : sineInOut(u);
+        const tx = isReduced ? 0 : lerp(-wordTravelX, 0, eased);
+        hereEl.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        hereEl.style.opacity = (isReduced ? 1 : smoothstep(0, 0.55, u)).toFixed(3);
+      }
+
       if (blueprintLeftLineRef.current) {
-        const ty = lerp(verticalTravel, 0, syncEased);
-        blueprintLeftLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        blueprintLeftLineRef.current.style.opacity = syncOpacity;
+        blueprintLeftLineRef.current.style.transform = "translate3d(0, 0, 0)";
+        blueprintLeftLineRef.current.style.opacity = "1";
         applyAdaptiveContrast("left", blueprintLeftLineRef.current);
       }
+
+      const bottomWindows: readonly [number, number][] = [
+        [0.73, 0.055],
+        [0.785, 0.055],
+        [0.84, 0.055],
+        [0.895, 0.055],
+      ];
+      bottomWordRefs.current.forEach((wordEl, idx) => {
+        if (!wordEl) return;
+        const [start, dur] = bottomWindows[idx] ?? [0.5, 0.12];
+        const u = isReduced ? 1 : clamp((p - start) / dur, 0, 1);
+        const eased = isReduced ? 1 : sineInOut(u);
+        const tx = isReduced ? 0 : lerp(wordTravelX, 0, eased);
+        wordEl.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+        wordEl.style.opacity = (isReduced ? 1 : smoothstep(0, 0.55, u)).toFixed(3);
+      });
 
       // 2. Top-Right ACM Logo: initially empty (p <= 0.56), then progressively draws & reveals over p=0.56..0.90
       if (blueprintAcmRef.current) {
@@ -1015,7 +1053,7 @@ export function HomeExperience({
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[calc(100dvh-56px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
+          className="sticky top-0 flex h-[calc(100dvh-88px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
           style={{
             backgroundImage:
               "radial-gradient(900px 520px at 50% 45%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%)",
@@ -1063,7 +1101,7 @@ export function HomeExperience({
             </div>
           </div>
 
-          {/* Upper architectural band: Line 1 enters from above (solid bold heading, clear of top-right ACM logo) */}
+          {/* Upper architectural band: Line 1 word-by-word scroll reveal, clear of top-right ACM logo */}
           <div className="pointer-events-none relative z-20 flex items-start justify-between gap-3 px-4 pt-3 sm:gap-8 sm:px-10 sm:pt-6">
             <div
               ref={blueprintRightLineRef}
@@ -1074,9 +1112,42 @@ export function HomeExperience({
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 overflow-visible pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
               >
-                Innovation Starts Here.
+                <span className="block">
+                  <span
+                    ref={(el) => {
+                      topWordRefs.current[0] = el;
+                    }}
+                    data-blueprint-word="innovation"
+                    className="inline-block will-change-transform"
+                    style={{ opacity: 0 }}
+                  >
+                    Innovation
+                  </span>{" "}
+                  <span
+                    ref={(el) => {
+                      topWordRefs.current[1] = el;
+                    }}
+                    data-blueprint-word="starts"
+                    className="acm-blueprint-accent-word inline-block will-change-transform"
+                    style={{ opacity: 0 }}
+                  >
+                    Starts
+                  </span>{" "}
+                </span>
+                <span className="mt-0.5 block sm:mt-1">
+                  <span
+                    ref={(el) => {
+                      topWordRefs.current[2] = el;
+                    }}
+                    data-blueprint-word="here"
+                    className="acm-blueprint-3d-outline inline-block pr-2 pb-1 text-[2.35rem] leading-[0.95] will-change-transform sm:text-[4.1rem] lg:text-[5.2rem] xl:text-[6.2rem]"
+                    style={{ opacity: 0 }}
+                  >
+                    Here.
+                  </span>
+                </span>
               </p>
             </div>
 
@@ -1122,7 +1193,7 @@ export function HomeExperience({
 
           <div className="flex-1" />
 
-          {/* Lower Blueprint Line: Line 2 enters from below (solid bold heading) */}
+          {/* Lower Blueprint Line: Words enter one by one from the right in one line */}
           <div className="pointer-events-none relative z-20 px-4 pb-3 sm:px-12 sm:pb-6">
             <div
               ref={blueprintLeftLineRef}
@@ -1133,9 +1204,23 @@ export function HomeExperience({
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 whitespace-nowrap pb-1 text-[clamp(1.2rem,5.2vw,1.55rem)] font-bold leading-[1.05] sm:mt-2 sm:text-[clamp(1.95rem,4.6vw,2.65rem)] lg:text-[3.45rem] xl:text-[4.15rem]"
               >
-                Curiosity is the Culture
+                {(["Curiosity", "is", "the", "Culture"] as const).map((word, idx, arr) => (
+                  <span key={word}>
+                    <span
+                      ref={(el) => {
+                        bottomWordRefs.current[idx] = el;
+                      }}
+                      data-blueprint-bottom-word={word.toLowerCase()}
+                      className={`inline-block will-change-transform${word === "Culture" ? " acm-blueprint-accent-word" : ""}`}
+                      style={{ opacity: 0 }}
+                    >
+                      {word}
+                    </span>
+                    {idx < arr.length - 1 ? " " : ""}
+                  </span>
+                ))}
               </p>
             </div>
           </div>
@@ -1154,7 +1239,7 @@ export function HomeExperience({
               ))}
             </div>
             <span className="hidden shrink-0 text-slate-300/75 lg:inline">
-              Amrita Vishwa Vidyapeetham · Amritapuri
+              <span className="text-orange-400">Amrita Vishwa Vidyapeetham</span> · Amritapuri
             </span>
           </div>
         </div>
@@ -1169,7 +1254,7 @@ export function HomeExperience({
       >
         <div
           ref={diagStickyRef}
-          className="sticky top-0 flex min-h-[420px] w-full items-center overflow-hidden px-5 py-8 sm:min-h-[520px] sm:px-10 sm:py-8 lg:px-16 lg:py-12"
+          className="acm-diag-sticky flex min-h-[420px] w-full items-center overflow-hidden px-5 py-6 sm:sticky sm:top-0 sm:min-h-[calc(100dvh-88px)] sm:px-10 sm:py-6 lg:px-16 lg:py-10"
         >
           <CosmicAtmosphereBackground progressRef={smoothDiagPRef} reducedMotion={reducedMotion} />
           <div className="relative z-10 mx-auto h-full w-full max-w-7xl">
@@ -1226,7 +1311,7 @@ export function HomeExperience({
                   </div>
                 </div>
 
-                <div className="mx-auto w-full max-w-[440px] lg:max-w-none">
+                <div className="mx-auto w-full max-w-[340px] sm:max-w-[380px] lg:max-w-none">
                   <EventEditorialSlideshow reducedMotion={reducedMotion} />
                 </div>
               </div>

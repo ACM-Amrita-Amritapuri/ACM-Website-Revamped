@@ -89,6 +89,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     }
   }, [activeIdx]);
 
+  const isMobile = box.w < 640;
+
   // Center the visible wall bounds and enlarge the focal composition inside the tab.
   const wallScaleFit = Math.min(
     (box.w - 96) / (WALL.x1 - WALL.x0),
@@ -188,7 +190,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
         ref={root}
         tabIndex={0}
         aria-label="Core team record shelf"
-        className="rw relative flex h-full min-h-[520px] flex-col justify-between overflow-hidden bg-[#07090f] outline-none"
+        className="rw relative flex flex-1 min-h-[440px] flex-col justify-between overflow-hidden bg-[#07090f] outline-none"
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") {
             e.preventDefault();
