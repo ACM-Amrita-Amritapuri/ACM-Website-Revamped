@@ -13,6 +13,17 @@ import {
 
 export type HomeNavTarget = "about" | "events" | "team" | "alumni";
 
+type BlueprintMotionVariant = "white" | "starts" | "culture" | "outline";
+
+const BLUEPRINT_WORD_PALETTES: Record<
+  Exclude<BlueprintMotionVariant, "outline">,
+  { fillRgb: string; strokeRgb: string }
+> = {
+  white: { fillRgb: "255, 255, 255", strokeRgb: "125, 211, 252" },
+  starts: { fillRgb: "236, 136, 72", strokeRgb: "253, 186, 116" },
+  culture: { fillRgb: "232, 142, 82", strokeRgb: "253, 186, 116" },
+};
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const sineInOut = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
@@ -20,6 +31,115 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
 };
+
+function clearCharWireframeStyles(charEl: HTMLElement) {
+  charEl.style.removeProperty("-webkit-text-fill-color");
+  charEl.style.removeProperty("-webkit-text-stroke-width");
+  charEl.style.removeProperty("-webkit-text-stroke-color");
+  charEl.style.filter = "";
+}
+
+/**
+ * Scroll-linked staggered wireframe-to-solid character reveal matching the blueprint reference video
+ * without adding underlines under culture-related words.
+ */
+function applyBlueprintWordMotion(
+  wordEl: HTMLElement | null | undefined,
+  rawProgress: number,
+  isReduced: boolean,
+  variant: BlueprintMotionVariant,
+) {
+  if (!wordEl) return;
+  const charEls = wordEl.querySelectorAll<HTMLElement>("[data-blueprint-char]");
+
+  if (isReduced) {
+    wordEl.style.opacity = "1";
+    wordEl.style.transform = "translate3d(0px, 0px, 0px)";
+    charEls.forEach((charEl) => {
+      charEl.style.opacity = "1";
+      charEl.style.transform = "translate3d(0px, 0px, 0px)";
+      clearCharWireframeStyles(charEl);
+    });
+    return;
+  }
+
+  const u = clamp(rawProgress, 0, 1);
+  if (u <= 0) {
+    wordEl.style.opacity = "0";
+    wordEl.style.transform = "translate3d(-12px, 6px, 0px)";
+    charEls.forEach((charEl) => {
+      charEl.style.opacity = "0";
+      charEl.style.transform = "translate3d(-6px, 10px, 0px) scale(0.86)";
+      clearCharWireframeStyles(charEl);
+    });
+    return;
+  }
+
+  if (u >= 1) {
+    wordEl.style.opacity = "1";
+    wordEl.style.transform = "translate3d(0px, 0px, 0px)";
+    charEls.forEach((charEl) => {
+      charEl.style.opacity = "1";
+      charEl.style.transform = "translate3d(0px, 0px, 0px)";
+      clearCharWireframeStyles(charEl);
+    });
+    return;
+  }
+
+  wordEl.style.opacity = smoothstep(0.0, 0.22, u).toFixed(3);
+  const wordX = lerp(-12, 0, sineInOut(u));
+  wordEl.style.transform = `translate3d(${wordX.toFixed(1)}px, 0px, 0px)`;
+
+  const total = charEls.length;
+  const span = total <= 1 ? 1 : Math.max(0.42, 1 / (total * 0.56));
+  const palette = variant === "outline" ? null : BLUEPRINT_WORD_PALETTES[variant];
+
+  charEls.forEach((charEl, idx) => {
+    const start = total <= 1 ? 0 : (idx / (total - 1)) * (1 - span);
+    const cu = clamp((u - start) / span, 0, 1);
+    const eased = sineInOut(cu);
+    const waveDir = idx % 2 === 0 ? -1 : 1;
+    const ty = (1 - eased) * (7 + waveDir * 6.5);
+    const tx = (1 - eased) * -8;
+    const rot = (1 - eased) * (waveDir * 6.5);
+    const sc = lerp(0.84, 1, eased);
+
+    charEl.style.opacity = smoothstep(0.0, 0.34, cu).toFixed(3);
+    charEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+
+    const glowAlpha = smoothstep(0.0, 0.25, cu) * (1 - smoothstep(0.48, 0.98, cu));
+    if (palette) {
+      const fillAlpha = smoothstep(0.32, 0.92, cu);
+      const strokeAlpha = smoothstep(0.0, 0.32, cu) * (1 - smoothstep(0.55, 0.96, cu));
+      charEl.style.setProperty(
+        "-webkit-text-fill-color",
+        `rgba(${palette.fillRgb}, ${fillAlpha.toFixed(3)})`,
+      );
+      charEl.style.setProperty("-webkit-text-stroke-width", strokeAlpha > 0.01 ? "1.6px" : "0px");
+      charEl.style.setProperty(
+        "-webkit-text-stroke-color",
+        `rgba(${palette.strokeRgb}, ${(strokeAlpha * 0.95).toFixed(3)})`,
+      );
+      charEl.style.filter =
+        glowAlpha > 0.02
+          ? `drop-shadow(0 0 8px rgba(${palette.strokeRgb}, ${(glowAlpha * 0.72).toFixed(3)}))`
+          : "";
+    } else {
+      charEl.style.filter =
+        glowAlpha > 0.02
+          ? `drop-shadow(0 0 9px rgba(147, 197, 253, ${(glowAlpha * 0.72).toFixed(3)}))`
+          : "";
+    }
+  });
+}
+
+function renderBlueprintChars(word: string) {
+  return Array.from(word).map((ch, idx) => (
+    <span key={`${word}-${idx}`} data-blueprint-char className="inline-block will-change-transform">
+      {ch}
+    </span>
+  ));
+}
 
 /** Formats counting statistics while preserving leading zeroes (e.g. "08") and suffixes (e.g. "+"). */
 function formatAnimatedStat(raw: string, progress: number): string {
@@ -436,10 +556,12 @@ export function HomeExperience({
 
   // Blueprint overlay text & top-right progressive ACM logo refs
   const blueprintRightLineRef = useRef<HTMLDivElement>(null);
+  const topWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const blueprintAcmRef = useRef<HTMLDivElement>(null);
   const blueprintAcmImgRef = useRef<HTMLImageElement>(null);
   const blueprintAcmSvgRef = useRef<SVGSVGElement>(null);
   const blueprintLeftLineRef = useRef<HTMLDivElement>(null);
+  const bottomWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const samplerRef = useRef<BlueprintLuminanceSampler | null>(null);
   const syncContrastRef = useRef<(() => void) | null>(null);
   const contrastModeRef = useRef<Record<"right" | "acm" | "left", "light" | "blue" | "dark">>({
@@ -615,26 +737,40 @@ export function HomeExperience({
       const isStickyDiagonal = vp.width >= 640 && vp.height >= 520;
       const p = smoothProgressRef.current;
 
-      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Smooth Vertical Text Entrance
-      // Line 1 enters smoothly from above while Line 2 enters smoothly from below.
-      const verticalTravel = Math.min(128, Math.max(72, vp.height * 0.15));
-      const syncU = isReduced ? 1 : clamp((p - 0.5) / 0.36, 0, 1);
-      const syncEased = isReduced ? 1 : sineInOut(syncU);
-      const syncOpacity = isReduced ? "1" : smoothstep(0.49, 0.65, p).toFixed(3);
-
+      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Staggered Character Scroll Reveal
+      // Top 3-line heading ("Innovation" / "Starts" / "Here") and bottom ("Curiosity is the Culture") animate character by character on scroll.
       if (blueprintRightLineRef.current) {
-        const ty = lerp(-verticalTravel, 0, syncEased);
-        blueprintRightLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        blueprintRightLineRef.current.style.opacity = syncOpacity;
+        blueprintRightLineRef.current.style.transform = "translate3d(0, 0, 0)";
+        blueprintRightLineRef.current.style.opacity = "1";
         applyAdaptiveContrast("right", blueprintRightLineRef.current);
       }
 
+      const [innovationEl, startsEl, hereEl] = topWordRefs.current;
+      applyBlueprintWordMotion(innovationEl, (p - 0.42) / 0.11, isReduced, "white");
+      applyBlueprintWordMotion(startsEl, (p - 0.51) / 0.11, isReduced, "starts");
+      applyBlueprintWordMotion(hereEl, (p - 0.61) / 0.11, isReduced, "outline");
+
       if (blueprintLeftLineRef.current) {
-        const ty = lerp(verticalTravel, 0, syncEased);
-        blueprintLeftLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        blueprintLeftLineRef.current.style.opacity = syncOpacity;
+        blueprintLeftLineRef.current.style.transform = "translate3d(0, 0, 0)";
+        blueprintLeftLineRef.current.style.opacity = "1";
         applyAdaptiveContrast("left", blueprintLeftLineRef.current);
       }
+
+      const bottomSpecs: readonly {
+        start: number;
+        dur: number;
+        variant: BlueprintMotionVariant;
+      }[] = [
+        { start: 0.73, dur: 0.07, variant: "white" },
+        { start: 0.79, dur: 0.045, variant: "white" },
+        { start: 0.83, dur: 0.045, variant: "white" },
+        { start: 0.87, dur: 0.08, variant: "culture" },
+      ];
+      bottomWordRefs.current.forEach((wordEl, idx) => {
+        const spec = bottomSpecs[idx];
+        if (!wordEl || !spec) return;
+        applyBlueprintWordMotion(wordEl, (p - spec.start) / spec.dur, isReduced, spec.variant);
+      });
 
       // 2. Top-Right ACM Logo: initially empty (p <= 0.56), then progressively draws & reveals over p=0.56..0.90
       if (blueprintAcmRef.current) {
@@ -1015,7 +1151,7 @@ export function HomeExperience({
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[calc(100dvh-56px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
+          className="sticky top-0 flex h-[calc(100dvh-88px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
           style={{
             backgroundImage:
               "radial-gradient(900px 520px at 50% 45%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%)",
@@ -1063,20 +1199,55 @@ export function HomeExperience({
             </div>
           </div>
 
-          {/* Upper architectural band: Line 1 enters from above (solid bold heading, clear of top-right ACM logo) */}
+          {/* Upper architectural band: Line 1 word-by-word scroll reveal, clear of top-right ACM logo */}
           <div className="pointer-events-none relative z-20 flex items-start justify-between gap-3 px-4 pt-3 sm:gap-8 sm:px-10 sm:pt-6">
             <div
               ref={blueprintRightLineRef}
               data-blueprint-line="right"
               data-blueprint-contrast="light"
-              className="min-w-0 max-w-[calc(100%-4.5rem)] text-left will-change-transform sm:max-w-[calc(100%-8rem)] lg:max-w-2xl xl:max-w-3xl"
+              className="min-w-0 max-w-[calc(100%-4.5rem)] text-left will-change-transform sm:max-w-[calc(100%-8rem)] lg:max-w-3xl xl:max-w-4xl"
             >
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 overflow-visible pb-1 text-[1.95rem] font-bold leading-[1.05] sm:mt-2 sm:text-[3.275rem] lg:text-[4.075rem] xl:text-[4.775rem]"
               >
-                Innovation Starts Here.
+                <span className="block">
+                  <span
+                    ref={(el) => {
+                      topWordRefs.current[0] = el;
+                    }}
+                    data-blueprint-word="innovation"
+                    className="inline-block will-change-transform"
+                    style={{ opacity: 0 }}
+                  >
+                    {renderBlueprintChars("Innovation")}
+                  </span>
+                </span>
+                <span className="mt-0.5 block sm:mt-1">
+                  <span
+                    ref={(el) => {
+                      topWordRefs.current[1] = el;
+                    }}
+                    data-blueprint-word="starts"
+                    className="acm-blueprint-starts-word inline-block will-change-transform"
+                    style={{ opacity: 0 }}
+                  >
+                    {renderBlueprintChars("Starts")}
+                  </span>
+                </span>
+                <span className="mt-0.5 block sm:mt-1">
+                  <span
+                    ref={(el) => {
+                      topWordRefs.current[2] = el;
+                    }}
+                    data-blueprint-word="here"
+                    className="acm-blueprint-3d-outline inline-block pr-2 pb-1 text-[2.75rem] leading-[0.95] will-change-transform sm:text-[4.725rem] lg:text-[5.825rem] xl:text-[6.825rem]"
+                    style={{ opacity: 0 }}
+                  >
+                    {renderBlueprintChars("Here")}
+                  </span>
+                </span>
               </p>
             </div>
 
@@ -1122,7 +1293,7 @@ export function HomeExperience({
 
           <div className="flex-1" />
 
-          {/* Lower Blueprint Line: Line 2 enters from below (solid bold heading) */}
+          {/* Lower Blueprint Line: Words enter one by one from the right in one line */}
           <div className="pointer-events-none relative z-20 px-4 pb-3 sm:px-12 sm:pb-6">
             <div
               ref={blueprintLeftLineRef}
@@ -1133,9 +1304,23 @@ export function HomeExperience({
               <p
                 data-blueprint-primary
                 style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
+                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 whitespace-nowrap pb-1 text-[clamp(1.2rem,5.2vw,1.55rem)] font-bold leading-[1.05] sm:mt-2 sm:text-[clamp(1.95rem,4.6vw,2.65rem)] lg:text-[3.45rem] xl:text-[4.15rem]"
               >
-                Curiosity is the Culture
+                {(["Curiosity", "is", "the", "Culture"] as const).map((word, idx, arr) => (
+                  <span key={word}>
+                    <span
+                      ref={(el) => {
+                        bottomWordRefs.current[idx] = el;
+                      }}
+                      data-blueprint-bottom-word={word.toLowerCase()}
+                      className={`inline-block will-change-transform${word === "Culture" ? " acm-blueprint-accent-word" : ""}`}
+                      style={{ opacity: 0 }}
+                    >
+                      {renderBlueprintChars(word)}
+                    </span>
+                    {idx < arr.length - 1 ? " " : ""}
+                  </span>
+                ))}
               </p>
             </div>
           </div>
@@ -1154,7 +1339,7 @@ export function HomeExperience({
               ))}
             </div>
             <span className="hidden shrink-0 text-slate-300/75 lg:inline">
-              Amrita Vishwa Vidyapeetham · Amritapuri
+              <span className="text-orange-400">Amrita Vishwa Vidyapeetham</span> · Amritapuri
             </span>
           </div>
         </div>
@@ -1169,7 +1354,7 @@ export function HomeExperience({
       >
         <div
           ref={diagStickyRef}
-          className="sticky top-0 flex min-h-[420px] w-full items-center overflow-hidden px-5 py-8 sm:min-h-[520px] sm:px-10 sm:py-8 lg:px-16 lg:py-12"
+          className="acm-diag-sticky flex min-h-[420px] w-full items-center overflow-hidden px-5 py-6 sm:sticky sm:top-0 sm:min-h-[calc(100dvh-88px)] sm:px-10 sm:py-6 lg:px-16 lg:py-10"
         >
           <CosmicAtmosphereBackground progressRef={smoothDiagPRef} reducedMotion={reducedMotion} />
           <div className="relative z-10 mx-auto h-full w-full max-w-7xl">
@@ -1226,7 +1411,7 @@ export function HomeExperience({
                   </div>
                 </div>
 
-                <div className="mx-auto w-full max-w-[440px] lg:max-w-none">
+                <div className="mx-auto w-full max-w-[340px] sm:max-w-[380px] lg:max-w-none">
                   <EventEditorialSlideshow reducedMotion={reducedMotion} />
                 </div>
               </div>

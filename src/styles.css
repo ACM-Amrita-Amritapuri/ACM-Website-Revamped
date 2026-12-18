@@ -2088,11 +2088,38 @@
   font-weight: 700;
   font-synthesis-weight: auto;
   letter-spacing: -0.015em;
+  text-decoration: none;
+}
+.acm-home-typography .acm-blueprint-heading [data-blueprint-char] {
+  paint-order: stroke fill;
 }
 .acm-blueprint-solid-line {
   color: #ffffff;
   -webkit-text-fill-color: #ffffff;
   filter: drop-shadow(0 2px 12px rgba(2, 6, 23, 0.96));
+}
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-accent-word,
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-accent-word span {
+  color: #e88e52;
+  -webkit-text-fill-color: #e88e52;
+  text-decoration: none;
+}
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-starts-word,
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-starts-word span {
+  color: #ec8848;
+  -webkit-text-fill-color: #ec8848;
+  text-decoration: none;
+}
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-3d-outline {
+  font-family: var(--font-body-sans);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke-width: clamp(2.2px, 0.045em, 4.5px);
+  -webkit-text-stroke-color: #93c5fd;
+  paint-order: stroke fill;
+  text-shadow: none;
 }
 :is([data-blueprint-line="right"], [data-blueprint-line="left"])[data-blueprint-contrast="light"] [data-blueprint-primary] {
   color: #ffffff;
@@ -2309,6 +2336,35 @@
   );
 }
 
+.acm-home-nav {
+  scrollbar-width: none;
+}
+
+.acm-home-nav::-webkit-scrollbar {
+  display: none;
+}
+
+/* Portrait & landscape phones (< 640px wide or < 520px tall): stack diagonal showcase scenes without sticky pinning */
+@media (max-width: 639px), (max-height: 519px) {
+  .acm-diag-runway {
+    height: auto;
+  }
+
+  .acm-diag-sticky {
+    position: static;
+    min-height: auto;
+  }
+
+  [data-diagonal-scene] {
+    position: static;
+    margin-top: 3rem;
+  }
+
+  [data-diagonal-scene="0"] {
+    margin-top: 0;
+  }
+}
+
 /* Mobile browser shell and touch-safe content sizing */
 @media (max-width: 767px) {
   .acm-app-shell {
@@ -2322,21 +2378,13 @@
   }
 
   .acm-blueprint-runway .sticky {
-    min-height: 460px;
+    min-height: 360px;
   }
 
   button,
   [role="button"],
   a {
     touch-action: manipulation;
-  }
-
-  .acm-home-nav {
-    scrollbar-width: none;
-  }
-
-  .acm-home-nav::-webkit-scrollbar {
-    display: none;
   }
 }
 

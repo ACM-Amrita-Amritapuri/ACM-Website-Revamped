@@ -519,7 +519,7 @@ export function getCampusCameraForProgress(progress: number): CampusCameraPreset
   if (p < 0.5) {
     const t = smoothstep(0, 0.5, p);
     return {
-      pos: lerpVec3([8.0, 5.2, 16.0], [1.8, 5.2, 16.4], t),
+      pos: lerpVec3([10.9, 6.2, 21.6], [2.45, 6.2, 22.1], t),
       target: lerpVec3([0.0, 2.35, 0.5], [0.0, 2.38, 0.5], t),
       fovDeg: lerp(46.5, 47, t),
       accentStrength: lerp(0.52, 0.98, t),
@@ -527,7 +527,7 @@ export function getCampusCameraForProgress(progress: number): CampusCameraPreset
   }
   const t = smoothstep(0.5, 1.0, p);
   return {
-    pos: lerpVec3([1.8, 5.2, 16.4], [-7.5, 5.5, 14.9], t),
+    pos: lerpVec3([2.45, 6.2, 22.1], [-10.3, 6.6, 20.1], t),
     target: lerpVec3([0.0, 2.38, 0.5], [0.22, 2.38, 0.5], t),
     fovDeg: lerp(47, 46.5, t),
     accentStrength: lerp(0.98, 0.85, t),
@@ -626,6 +626,7 @@ function getCampusSignageTextures(): CampusSignageTextures | null {
       y: number,
       fontSpec: string,
       letterSpacingPx: number,
+      tone: "orange" | "ice",
     ) => {
       ctx.font = fontSpec;
       const widths = Array.from(text).map((ch) => ctx.measureText(ch).width);
@@ -639,30 +640,31 @@ function getCampusSignageTextures(): CampusSignageTextures | null {
         const drawX = cursorX + cw * 0.5;
 
         if (variant === "shadow") {
-          ctx.strokeStyle = "rgba(2, 10, 24, 0.95)";
+          ctx.strokeStyle = tone === "orange" ? "rgba(4, 8, 18, 0.94)" : "rgba(2, 10, 24, 0.95)";
           ctx.lineWidth = 10;
           ctx.strokeText(ch, drawX, y);
-          ctx.fillStyle = "#082442";
+          ctx.fillStyle = tone === "orange" ? "#5c2107" : "#082442";
           ctx.fillText(ch, drawX, y);
         } else {
           ctx.save();
-          ctx.shadowColor = "rgba(56, 189, 248, 0.65)";
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = "#d8f1ff";
+          ctx.shadowColor =
+            tone === "orange" ? "rgba(255, 128, 24, 0.72)" : "rgba(56, 189, 248, 0.65)";
+          ctx.shadowBlur = tone === "orange" ? 16 : 14;
+          ctx.fillStyle = tone === "orange" ? "#ff8c24" : "#d8f1ff";
           ctx.fillText(ch, drawX, y);
           ctx.restore();
 
-          ctx.fillStyle = "#f0f9ff";
-          ctx.globalAlpha = 0.78;
-          ctx.fillText(ch, drawX, y - 0.6);
+          ctx.fillStyle = tone === "orange" ? "#ffa94d" : "#f0f9ff";
+          ctx.globalAlpha = tone === "orange" ? 0.55 : 0.78;
+          ctx.fillText(ch, drawX, y - (tone === "orange" ? 1 : 0.6));
           ctx.globalAlpha = 1;
         }
         cursorX += cw + letterSpacingPx;
       }
     };
 
-    drawTrackedLine(line1, 88, `400 41px ${fontFamily}`, 3.8);
-    drawTrackedLine(line2, 186, `400 62px ${fontFamily}`, 8.5);
+    drawTrackedLine(line1, 88, `400 41px ${fontFamily}`, 3.8, "orange");
+    drawTrackedLine(line2, 186, `400 62px ${fontFamily}`, 8.5, "ice");
     return c;
   };
 
@@ -1153,7 +1155,7 @@ export function AmritaCampusAsciiCanvas({
                 }
               }
 
-              const distFade = Math.max(0.38, 1 - Math.max(0, z - 12) * 0.018);
+              const distFade = Math.max(0.38, 1 - Math.max(0, z - 18.0) * 0.018);
               lumBuf[idx] = Math.min(1, lum * distFade);
               kindBuf[idx] = kindCode;
 
