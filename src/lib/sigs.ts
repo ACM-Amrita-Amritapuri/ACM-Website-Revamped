@@ -453,6 +453,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       { name: "S. Jayachandrahasan", tier: "Member", photo: "/team/ai-jayachandrahasan.jpg" },
       { name: "Ragini Gupta", tier: "Member", photo: "/team/ai-ragini.jpg" },
       { name: "Anusree", tier: "Member", photo: "/team/ai-anusree.jpg" },
+      { name: "Khyathi", tier: "Member", photo: "/team/ai-khyathi.jpg" },
     ],
     whyJoin: {
       eyebrow: "WHY JOIN AI",

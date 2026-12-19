@@ -515,15 +515,15 @@
 .eg {
   --u: 1px;
   --w: 1px;
-  --eg-wall: #030b13;
+  --eg-wall: #00233d;
   --eg-ink: #f8f5e9;
   --eg-ink-60: rgba(248, 245, 233, 0.68);
   --eg-ink-35: rgba(248, 245, 233, 0.32);
   --eg-ink-15: rgba(248, 245, 233, 0.16);
   --eg-chip: #efb64f;
-  --eg-page: #06111b;
-  --eg-mat: #101923;
-  --eg-band: #09141e;
+  --eg-page: #001b30;
+  --eg-mat: #002d4d;
+  --eg-band: #001f36;
   --eg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   position: relative;
   height: 100%;
@@ -579,7 +579,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   background: #efb64f;
-  color: #06111b;
+  color: #00233d;
   font-size: max(11px, calc(var(--u) * 10));
   letter-spacing: 0.14em;
   padding: 7px 13px;
@@ -706,16 +706,16 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: calc(var(--u) * 28);
+  gap: calc(var(--u) * 20);
 }
 .eg-headrow h1 {
   font-weight: 600;
-  font-size: calc(var(--u) * 150);
+  font-size: calc(var(--u) * 96);
   line-height: 0.82;
   letter-spacing: 0.005em;
   white-space: nowrap;
   margin: 0;
-  color: #f8f5e9;
+  color: #ffffff;
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.58));
 }
 .eg-headrow h1 .eg-mask {
@@ -723,8 +723,21 @@
 }
 .eg-headrow h1 .eg-mask > span {
   background: none;
-  color: #ffe5a3;
+  color: #ffffff;
   -webkit-text-fill-color: currentColor;
+}
+.eg-see-all {
+  font-size: max(11px, calc(var(--u) * 12));
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.88);
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--eg-chip);
+  white-space: nowrap;
+  margin-bottom: calc(var(--u) * 6);
+  transition: color 0.2s, border-color 0.2s;
+}
+.eg-see-all:hover {
+  color: var(--eg-chip);
 }
 .eg-page,
 .eg-list {
@@ -911,7 +924,7 @@
   height: 50px;
   margin-top: 34px;
   background: #efb64f;
-  color: #06111b;
+  color: #00233d;
   font-weight: 500;
   font-size: 16px;
   letter-spacing: 0.12em;
