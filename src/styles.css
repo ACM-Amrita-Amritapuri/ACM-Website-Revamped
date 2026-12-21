@@ -2384,14 +2384,12 @@
   display: none;
 }
 
-/* Portrait & landscape phones (< 640px wide or < 520px tall): stack diagonal showcase scenes without sticky pinning */
-@media (max-width: 639px), (max-height: 519px) {
-  .acm-diag-runway {
-    height: auto;
-  }
+/* Small, short or reduced-motion viewports: stack diagonal showcase scenes without sticky pinning */
+.acm-diag-runway[data-stacked] {
+  height: auto;
 
   .acm-diag-sticky {
-    position: static;
+    position: relative;
     min-height: auto;
   }
 

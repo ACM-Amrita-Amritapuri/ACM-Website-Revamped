@@ -106,6 +106,29 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     runBatch(1);
   };
 
+  it.each([
+    ["a tall, wide viewport", 1280, 800, false, false],
+    ["the shortest pinned viewport", 640, 520, false, false],
+    ["a zoomed viewport just under the height limit", 1280, 519, false, true],
+    ["a narrow viewport", 639, 800, false, true],
+    ["reduced motion", 1280, 800, true, true],
+  ])("stacks the story scenes only when needed: %s", (_, width, height, reduce, stacked) => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(height);
+    vi.stubGlobal("matchMedia", () => ({
+      matches: reduce,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const { container } = render(
+      <div className="overflow-y-auto">
+        <HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />
+      </div>,
+    );
+    const showcase = container.querySelector("[data-diagonal-showcase]") as HTMLElement;
+    expect(showcase.hasAttribute("data-stacked")).toBe(stacked);
+  });
+
   it("morphs ACM logo particles into Amritapuri CAD building, reveals top-right logo on scroll, shows event slideshow, and alternates diagonal exits", () => {
     const onNavigate = vi.fn();
     const { container, unmount } = render(
