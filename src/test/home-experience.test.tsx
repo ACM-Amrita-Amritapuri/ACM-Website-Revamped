@@ -1,5 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  getCampusAspectScale,
+  getCampusCameraForProgress,
+} from "@/components/AmritaCampusAsciiStage";
 import { HomeExperience } from "@/components/HomeExperience";
 import DecryptedText from "@/components/DecryptedText";
 
@@ -163,8 +167,12 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(activePhotoCard?.getAttribute("data-event-photo-card")).toBe("current");
     expect(activePhotoCard?.style.transition).toContain("820ms");
     expect(slideshow.querySelectorAll("[data-event-photo-card]")).toHaveLength(3);
-    fireEvent.click(screen.getByRole("button", { name: "Next event photo" }));
-    expect(screen.getByText("02 / 10")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Previous event photo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next event photo" })).not.toBeInTheDocument();
+    expect(screen.queryByText("01 / 10")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Amritapuri chapter members and award showcase"),
+    ).not.toBeInTheDocument();
 
     Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
     Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
@@ -235,7 +243,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(startsWord.className).toContain("acm-blueprint-starts-word");
     expect(startsWord.textContent).toBe("Starts");
     expect(innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]").length).toBe(
-      "Innovation".length,
+      "INNOVATION".length,
     );
     for (const ch of Array.from(
       innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
@@ -342,17 +350,26 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
     const rightPrimary = blueprintRight.querySelector("[data-blueprint-primary]") as HTMLElement;
     const leftPrimary = blueprintLeft.querySelector("[data-blueprint-primary]") as HTMLElement;
-    expect(innovationWord.textContent?.trim()).toBe("Innovation");
+    expect(innovationWord.textContent?.trim()).toBe("INNOVATION");
     expect(startsWord.textContent).toBe("Starts");
     expect(Number(startsWord.style.opacity)).toBe(1);
     expect(Math.abs(parseTranslateXY(startsWord.style.transform).x)).toBeLessThan(0.5);
     expect(leftPrimary.textContent).toBe("Curiosity is the Culture");
-    expect(hereWord.parentElement?.textContent?.trim()).toBe("Here");
+    expect(hereWord.parentElement?.textContent?.trim()).toBe("HERE");
     expect(startsWord.parentElement).not.toBe(innovationWord.parentElement);
     expect(hereWord.parentElement).not.toBe(startsWord.parentElement);
     expect(hereWord.parentElement).not.toBe(innovationWord.parentElement);
-    expect(hereWord.className).toContain("acm-blueprint-3d-outline");
-    expect(hereWord.className).toContain("xl:text-[6.825rem]");
+    expect(hereWord.className).toContain("acm-blueprint-outline-word");
+    expect(hereWord.className).toContain("xl:text-[6.75rem]");
+    expect(hereWord.className).not.toContain("acm-blueprint-3d-outline");
+    expect(hereWord.className).not.toContain("acm-blueprint-accent-word");
+    expect(blueprintAcmLogo.className).toContain("lg:h-40");
+    expect(blueprintAcmLogo.className).toContain("xl:h-44");
+    expect(blueprintAcmLogo.parentElement?.parentElement?.className).not.toContain(
+      "max-w-[1360px]",
+    );
+    expect(blueprintAcmLogo.parentElement?.parentElement?.className).not.toContain("my-auto");
+    expect(innovationWord.className).toContain("acm-blueprint-outline-word");
     expect(innovationWord.className).not.toContain("acm-blueprint-3d-outline");
     expect(innovationWord.className).not.toContain("acm-blueprint-accent-word");
     expect(startsWord.className).not.toContain("acm-blueprint-3d-outline");
@@ -394,6 +411,18 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(screen.getByText("AMRITA VISHWA VIDYAPEETHAM, AMRITAPURI")).toBeInTheDocument();
     const bottomCollegeLabel = screen.getByText("Amrita Vishwa Vidyapeetham");
     expect(bottomCollegeLabel.className).toContain("text-orange-400");
+    expect(bottomCollegeLabel.className).toContain("acm-vivid-orange-text");
+    expect(startsWord.getAttribute("data-blueprint-settled")).toBe("true");
+    expect(bottomWords[3]!.getAttribute("data-blueprint-settled")).toBe("true");
+    expect(getCampusCameraForProgress(0).scrollZoom).toBe(1);
+    expect(getCampusCameraForProgress(0.5).scrollZoom).toBeGreaterThan(1.1);
+    expect(getCampusCameraForProgress(1).scrollZoom).toBeGreaterThan(
+      getCampusCameraForProgress(0.5).scrollZoom,
+    );
+    // Mobile portrait screens stay closely framed (prominent building) while preserving desktop scale
+    expect(getCampusAspectScale(390 / 756, 1)).toBeLessThan(1.6);
+    expect(getCampusAspectScale(390 / 756, 1.32)).toBeLessThan(getCampusAspectScale(390 / 756, 1));
+    expect(getCampusAspectScale(1280 / 800, 1)).toBeCloseTo(1.94 / (1280 / 800), 4);
     const canvasWrap = canvas.parentElement as HTMLElement;
     expect(canvasWrap.getAttribute("data-blueprint-building-wrap")).not.toBeNull();
     expect(signageCanvas.parentElement).not.toBe(canvasWrap);

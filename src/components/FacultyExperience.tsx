@@ -125,14 +125,7 @@ function FacultyProfileFrame({
           </div>
 
           <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => onFeatureInQueue(index)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-card hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm"
-            >
-              <ArrowUp className="h-3.5 w-3.5 shrink-0" />
-              <span>Feature in 3D Queue</span>
-            </button>
+            
           </div>
         </div>
       </div>
