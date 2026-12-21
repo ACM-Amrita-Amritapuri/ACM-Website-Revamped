@@ -22,6 +22,7 @@ export type CampusCameraPreset = {
   target: Vec3;
   fovDeg: number;
   accentStrength: number;
+  scrollZoom: number;
 };
 
 const ASCII_RAMP = " .:-=+*#%@";
@@ -63,6 +64,10 @@ function lerpVec3(a: Vec3, b: Vec3, t: number): Vec3 {
 function smoothstep(e0: number, e1: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - e0) / Math.max(1e-5, e1 - e0)));
   return t * t * (3 - 2 * t);
+}
+
+function clamp01(v: number): number {
+  return Math.min(1, Math.max(0, v));
 }
 
 function makeTri(a: Vec3, b: Vec3, c: Vec3, kind: SurfaceKind, floors = 0, bays = 0): Tri {
@@ -510,27 +515,45 @@ function buildLogoToCampusParticles(totalCount = 2400): MorphParticle[] {
 const MORPH_PARTICLES = buildLogoToCampusParticles(2400);
 
 /**
+ * Computes responsive camera scale for the campus canvas: preserves desktop framing
+ * (aspect >= 1.2) while zooming portrait mobile/tablet screens closer so the campus stays prominent.
+ */
+export function getCampusAspectScale(aspect: number, scrollZoom = 1): number {
+  const safeAspect = Math.max(0.45, aspect);
+  const rawAspectScale = Math.max(1, 1.94 / safeAspect);
+  const portraitCap = lerp(1.46, 1.78, clamp01((safeAspect - 0.45) / 0.75));
+  const baseAspectScale = safeAspect < 1.2 ? Math.min(portraitCap, rawAspectScale) : rawAspectScale;
+  const aspectMaxScrollZoom = Math.min(1.32, Math.max(1.18, 1.1 + safeAspect * 0.14));
+  const growProgress = clamp01((scrollZoom - 1.0) / 0.32);
+  const effectiveScrollZoom = lerp(1.0, aspectMaxScrollZoom, growProgress);
+  return baseAspectScale / effectiveScrollZoom;
+}
+
+/**
  * Smooth continuous architectural orbit scaled to fill nearly the full viewport width
- * with minimal balanced side margins while maintaining architectural proportions.
+ * with minimal balanced side margins while gradually enlarging the campus during scroll.
  */
 export function getCampusCameraForProgress(progress: number): CampusCameraPreset {
   const p = Math.min(1, Math.max(0, progress));
+  const scrollZoom = lerp(1.0, 1.32, smoothstep(0, 1, p));
 
   if (p < 0.5) {
     const t = smoothstep(0, 0.5, p);
     return {
       pos: lerpVec3([10.9, 6.2, 21.6], [2.45, 6.2, 22.1], t),
-      target: lerpVec3([0.0, 2.35, 0.5], [0.0, 2.38, 0.5], t),
+      target: lerpVec3([0.0, 2.55, 0.5], [0.0, 2.58, 0.5], t),
       fovDeg: lerp(46.5, 47, t),
       accentStrength: lerp(0.52, 0.98, t),
+      scrollZoom,
     };
   }
   const t = smoothstep(0.5, 1.0, p);
   return {
     pos: lerpVec3([2.45, 6.2, 22.1], [-10.3, 6.6, 20.1], t),
-    target: lerpVec3([0.0, 2.38, 0.5], [0.22, 2.38, 0.5], t),
+    target: lerpVec3([0.0, 2.58, 0.5], [0.22, 2.58, 0.5], t),
     fovDeg: lerp(47, 46.5, t),
     accentStrength: lerp(0.98, 0.85, t),
+    scrollZoom,
   };
 }
 
@@ -648,15 +671,25 @@ function getCampusSignageTextures(): CampusSignageTextures | null {
         } else {
           ctx.save();
           ctx.shadowColor =
-            tone === "orange" ? "rgba(255, 128, 24, 0.72)" : "rgba(56, 189, 248, 0.65)";
-          ctx.shadowBlur = tone === "orange" ? 16 : 14;
-          ctx.fillStyle = tone === "orange" ? "#ff8c24" : "#d8f1ff";
+            tone === "orange" ? "rgba(255, 68, 16, 0.78)" : "rgba(56, 189, 248, 0.65)";
+          ctx.shadowBlur = tone === "orange" ? 18 : 14;
+          if (tone === "orange" && typeof ctx.createLinearGradient === "function") {
+            const grad = ctx.createLinearGradient(0, y - 22, 0, y + 22);
+            grad.addColorStop(0, "#ff1e1e");
+            grad.addColorStop(0.36, "#ff4800");
+            grad.addColorStop(0.68, "#ff7d0a");
+            grad.addColorStop(0.84, "#ffc15e");
+            grad.addColorStop(1, "#ff6b00");
+            ctx.fillStyle = grad;
+          } else {
+            ctx.fillStyle = tone === "orange" ? "#ff5a14" : "#d8f1ff";
+          }
           ctx.fillText(ch, drawX, y);
           ctx.restore();
 
-          ctx.fillStyle = tone === "orange" ? "#ffa94d" : "#f0f9ff";
-          ctx.globalAlpha = tone === "orange" ? 0.55 : 0.78;
-          ctx.fillText(ch, drawX, y - (tone === "orange" ? 1 : 0.6));
+          ctx.fillStyle = tone === "orange" ? "#ffd28a" : "#f0f9ff";
+          ctx.globalAlpha = tone === "orange" ? 0.36 : 0.78;
+          ctx.fillText(ch, drawX, y - (tone === "orange" ? 1.1 : 0.6));
           ctx.globalAlpha = 1;
         }
         cursorX += cw + letterSpacingPx;
@@ -982,10 +1015,10 @@ export function AmritaCampusAsciiCanvas({
         ctx.clearRect(0, 0, w, h);
       }
 
-      const cellW = w < 640 ? 6.4 : 7.0;
-      const cellH = w < 640 ? 10.2 : 11.0;
+      const cellW = w < 480 ? 4.2 : w < 640 ? 4.8 : 7.0;
+      const cellH = w < 480 ? 6.8 : w < 640 ? 7.8 : 11.0;
       const cols = Math.max(40, Math.min(380, Math.floor(w / cellW)));
-      const rows = Math.max(24, Math.min(160, Math.floor(h / cellH)));
+      const rows = Math.max(24, Math.min(180, Math.floor(h / cellH)));
       const total = cols * rows;
 
       const zBuf = new Float32Array(total);
@@ -1015,8 +1048,7 @@ export function AmritaCampusAsciiCanvas({
 
       const cam = getCampusCameraForProgress(campusOrbitProgress);
       const aspect = (cols * cellW) / Math.max(1, rows * cellH);
-      // Keep full campus wings and gatehouse cleanly framed on 16:9/16:10 desktops, tablets, and phones matching the widescreen reference
-      const aspectScale = Math.min(2.85, Math.max(1, 2.06 / Math.max(0.55, aspect)));
+      const aspectScale = getCampusAspectScale(aspect, cam.scrollZoom);
       const camPos: Vec3 = add(cam.target, scale(sub(cam.pos, cam.target), aspectScale));
       const { forward, right, up } = buildCameraBasis(camPos, cam.target);
       const f = 1 / Math.tan((cam.fovDeg * Math.PI) / 360);

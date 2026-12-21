@@ -791,7 +791,7 @@ export function AlumniCinematicGallery({
         />
       </div>
 
-      {/* Top HUD: Back Arrow + Cohort Counter */}
+      {/* Top HUD: Back Arrow */}
       <header className="relative z-40 flex items-center justify-between gap-4 px-5 py-5 sm:px-11 sm:py-10">
         <button
           type="button"
@@ -802,16 +802,6 @@ export function AlumniCinematicGallery({
           <ArrowLeft className="h-4 w-4 shrink-0 text-primary" />
           <span>Back to Years</span>
         </button>
-
-        <div className="flex items-center gap-2 rounded-full border border-border bg-card/85 px-3.5 py-1.5 font-mono text-xs tracking-wider text-muted-foreground shadow-soft backdrop-blur-md">
-          <span className="font-semibold text-primary">{year}</span>
-          <span>·</span>
-          <span>
-            {isComplete
-              ? `${people.length} / ${people.length}`
-              : `${revealIndex + 1} / ${people.length}`}
-          </span>
-        </div>
       </header>
 
       {/* Pinned Video Reference (`ashmation`): Kinetic Photo-Masked Cohort Display Typography */}

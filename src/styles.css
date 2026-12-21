@@ -2100,26 +2100,53 @@
 }
 .acm-home-typography .acm-blueprint-heading .acm-blueprint-accent-word,
 .acm-home-typography .acm-blueprint-heading .acm-blueprint-accent-word span {
-  color: #e88e52;
-  -webkit-text-fill-color: #e88e52;
+  color: #ff5a14;
+  -webkit-text-fill-color: #ff5a14;
   text-decoration: none;
 }
 .acm-home-typography .acm-blueprint-heading .acm-blueprint-starts-word,
 .acm-home-typography .acm-blueprint-heading .acm-blueprint-starts-word span {
-  color: #ec8848;
-  -webkit-text-fill-color: #ec8848;
+  color: #ff4e16;
+  -webkit-text-fill-color: #ff4e16;
   text-decoration: none;
 }
-.acm-home-typography .acm-blueprint-heading .acm-blueprint-3d-outline {
-  font-family: var(--font-body-sans);
-  font-weight: 800;
-  letter-spacing: 0.015em;
+.acm-home-typography
+  .acm-blueprint-heading
+  :is(.acm-blueprint-starts-word, .acm-blueprint-accent-word)[data-blueprint-settled="true"]
+  [data-blueprint-char],
+.acm-vivid-orange-text {
+  background-image: linear-gradient(
+    168deg,
+    #ff1818 0%,
+    #ff4200 32%,
+    #ff7400 58%,
+    #ffbe55 76%,
+    #ff7800 90%,
+    #ff4d00 100%
+  );
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: clamp(2.2px, 0.045em, 4.5px);
-  -webkit-text-stroke-color: #93c5fd;
+  filter: drop-shadow(0 1px 0 rgba(255, 224, 178, 0.35))
+    drop-shadow(0 2px 10px rgba(255, 62, 0, 0.55))
+    drop-shadow(0 4px 16px rgba(2, 6, 23, 0.9));
+}
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-outline-word,
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-outline-word span {
+  font-family: var(--font-body-sans);
+  font-weight: 900;
+  font-synthesis-weight: auto;
+  letter-spacing: 0.03em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke-width: clamp(1.3px, 0.024em, 2.4px);
+  -webkit-text-stroke-color: #ffffff;
   paint-order: stroke fill;
-  text-shadow: none;
+}
+.acm-home-typography .acm-blueprint-heading .acm-blueprint-outline-word {
+  filter: drop-shadow(0 2px 8px rgba(2, 6, 23, 0.92));
 }
 :is([data-blueprint-line="right"], [data-blueprint-line="left"])[data-blueprint-contrast="light"] [data-blueprint-primary] {
   color: #ffffff;
