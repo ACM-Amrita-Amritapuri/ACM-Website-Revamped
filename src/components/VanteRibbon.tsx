@@ -40,11 +40,6 @@ export function VanteRibbon({
   onNavigateRef.current = onNavigate;
   const line1 = useRef<HTMLDivElement>(null),
     line2 = useRef<HTMLDivElement>(null),
-    hint = useRef<HTMLDivElement>(null),
-    pager = useRef<HTMLDivElement>(null),
-    glow = useRef<HTMLDivElement>(null),
-    cross = useRef<HTMLDivElement>(null),
-    landedTitle = useRef<HTMLDivElement>(null),
     labels = useRef<Array<HTMLButtonElement | null>>([]);
   useEffect(() => {
     const root = track.current,
@@ -269,15 +264,6 @@ export function VanteRibbon({
         run = mix(-50, 76, span(p, 0, 0.58));
       if (line1.current) line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
       if (line2.current) line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
-      const intro = 1 - span(p, 0, 0.05);
-      [hint.current, pager.current, cross.current, glow.current].forEach((el) => {
-        if (el) el.style.opacity = String(intro);
-      });
-      const landedReveal = out(span(p, 0.66, 0.78));
-      if (landedTitle.current) {
-        landedTitle.current.style.opacity = String(landedReveal);
-        landedTitle.current.style.transform = `translate3d(0,${(1 - landedReveal) * 14}px,0)`;
-      }
       const pr = span(p, 0.14, 0.63),
         head = mix(0, pathLength + cards.length * STEP, pr);
       for (const c of cards) {
@@ -410,14 +396,6 @@ export function VanteRibbon({
           const { title, src } = item;
           const isImage = /\.(jpg|jpeg|png|webp)$/i.test(src);
           if (isImage) {
-            const texture = await new Promise<THREE.Texture>((resolve, reject) => {
-              new THREE.TextureLoader().load(src, resolve, undefined, reject);
-            });
-            texture.colorSpace = THREE.SRGBColorSpace;
-            texture.minFilter = THREE.LinearFilter;
-            texture.magFilter = THREE.LinearFilter;
-            texture.generateMipmaps = false;
-            const image = texture.image as { width?: number; height?: number } | undefined;
             const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
             const mat = new THREE.ShaderMaterial({
               vertexShader: vs,
@@ -425,17 +403,31 @@ export function VanteRibbon({
               transparent: true,
               side: THREE.DoubleSide,
               uniforms: {
-                map: { value: texture },
+                map: { value: null },
                 cover: { value: new THREE.Vector2(1, 1) },
                 ready: { value: 0 },
               },
             });
-            if (image?.width && image.height) {
-              const va = image.width / image.height;
-              const ca = CW / CH;
-              mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-              mat.uniforms["ready"]!.value = 1;
-            }
+            const texture = new THREE.TextureLoader().load(src, (loadedTex) => {
+              if (dead) {
+                loadedTex.dispose();
+                return;
+              }
+              const image = (loadedTex ?? texture).image as
+                | { width?: number; height?: number }
+                | undefined;
+              if (image?.width && image.height) {
+                const va = image.width / image.height;
+                const ca = CW / CH;
+                mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+                mat.uniforms["ready"]!.value = 1;
+              }
+            });
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.minFilter = THREE.LinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            texture.generateMipmaps = false;
+            mat.uniforms["map"]!.value = texture;
             const mesh = new THREE.Mesh(geo, mat);
             mesh.frustumCulled = false;
             scene.add(mesh);
@@ -541,24 +533,22 @@ export function VanteRibbon({
         <div className="vante-bg-static" ref={bgStatic} aria-hidden="true" />
         <canvas className="vante-bg-canvas" ref={bgCanvas} aria-hidden="true" />
         <h1 className="vante-heading" aria-label="Our SIGs">
-          <div className="vante-hl" ref={line1}>
+          <div
+            className="vante-hl"
+            ref={line1}
+            style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
+          >
             <span>OUR</span>
           </div>
-          <div className="vante-hl" ref={line2}>
+          <div
+            className="vante-hl"
+            ref={line2}
+            style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
+          >
             <span>SIGS</span>
           </div>
         </h1>
-        <div className="vante-glow" ref={glow} />
-        <div className="vante-cross" ref={cross}>
-          <i>+</i>
-        </div>
         <canvas className="vante-canvas" ref={canvas} />
-        <div className="vante-hint" ref={hint}>
-          EXPLORE OUR SIGs &nbsp;→
-        </div>
-        <div className="vante-landed-title" ref={landedTitle}>
-          <span>SPECIAL INTEREST GROUPS</span>
-        </div>
         <div className="vante-card-labels" aria-label="SIG navigation">
           {WORK.map((sig, i) => (
             <button

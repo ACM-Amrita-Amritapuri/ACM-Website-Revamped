@@ -1,6 +1,4 @@
 import {
-  Suspense,
-  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -12,11 +10,10 @@ import { ArrowLeft, Code2, Cpu, Gamepad2, Shield } from "lucide-react";
 import { getTeamPhoto, SIG_GROUPS, type SigKey } from "@/lib/sigs";
 import { CyberLock3D } from "./CyberLock3D";
 import { GlitchConsole3D, type ConsoleMotionState } from "./GlitchConsole3D";
+import { NextbotSlot } from "./NextbotWarmHost";
 import { WebPhone3D } from "./WebPhone3D";
 import { preloadNextbotScene } from "@/lib/splineNextbot";
 import "./SigShowcase.css";
-
-const LazySplineNextbot = lazy(() => import("./SplineNextbot"));
 
 function warmNextbot() {
   preloadNextbotScene();
@@ -734,15 +731,7 @@ export function SigShowcase({
               ) : sig.id === "sig-web" ? (
                 <WebPhone3D motionRef={consoleMotionRef} />
               ) : (
-                <Suspense
-                  fallback={
-                    <div className="sv-nextbot-loading" role="status">
-                      Loading NEXBOT...
-                    </div>
-                  }
-                >
-                  <LazySplineNextbot />
-                </Suspense>
+                <NextbotSlot />
               )}
             </div>
             <button

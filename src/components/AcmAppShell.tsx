@@ -11,6 +11,7 @@ import {
 } from "react";
 import { RecordWall } from "@/components/RecordWall";
 import { EventGallery, type GalleryEvent } from "@/components/EventGallery";
+import { NextbotWarmProvider } from "@/components/NextbotWarmHost";
 import { SigShowcase } from "@/components/SigShowcase";
 import { VanteRibbon } from "@/components/VanteRibbon";
 import { AlumniCinematicGallery } from "@/components/AlumniCinematicGallery";
@@ -479,7 +480,11 @@ function AppShellView({
 
   useEffect(() => {
     if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+    const rafId = window.requestAnimationFrame(() => {
+      if (scrollerRef.current) scrollerRef.current.scrollTop = 0;
+    });
     setMobileMenuOpen(false);
+    return () => window.cancelAnimationFrame(rafId);
   }, [current.id, activePage, controller.reloadKey]);
 
   useEffect(() => {
@@ -516,7 +521,8 @@ function AppShellView({
   );
 
   return (
-    <main className="min-h-screen w-full p-0">
+    <NextbotWarmProvider>
+      <main className="min-h-screen w-full p-0">
       {introStage === "search" && <SearchAnimation onComplete={handleSearchComplete} />}
       {introStage === "logo" && (
         <AcmIntroLoader onComplete={handleLogoComplete} onLogoCapture={handleLogoCapture} />
@@ -691,6 +697,7 @@ function AppShellView({
         </div>
       </div>
     </main>
+    </NextbotWarmProvider>
   );
 }
 
