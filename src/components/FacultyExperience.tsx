@@ -113,10 +113,10 @@ function FacultyProfileFrame({
           }`}
         >
           <div className="space-y-1.5">
-            <h3 className="break-words text-2xl leading-[1.12] tracking-normal text-foreground sm:text-3xl lg:text-[36px]">
+            <h3 className="break-words text-2xl leading-[1.12] tracking-normal text-foreground dark:text-white sm:text-3xl lg:text-[36px]">
               {member.name}
             </h3>
-            <p className="acm-subheading text-base leading-[1.25] text-primary sm:text-xl lg:text-2xl">
+            <p className="acm-subheading text-base leading-[1.25] text-foreground dark:text-white sm:text-xl lg:text-2xl">
               {member.designation}
             </p>
             <p className="text-xs font-medium leading-[1.55] text-muted-foreground sm:text-sm">
@@ -125,14 +125,7 @@ function FacultyProfileFrame({
           </div>
 
           <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => onFeatureInQueue(index)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-4 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-card hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:text-sm"
-            >
-              <ArrowUp className="h-3.5 w-3.5 shrink-0" />
-              <span>Feature in 3D Queue</span>
-            </button>
+            
           </div>
         </div>
       </div>
@@ -575,10 +568,10 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
           <header className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="text-gradient mt-0.5 text-[28px] leading-[1.08] tracking-normal sm:text-[46px]">
+              <h1 className="mt-0.5 text-[28px] leading-[1.08] tracking-normal text-foreground dark:text-white sm:text-[46px]">
                 Mentors who make it possible.
               </h1>
-              <p className="mt-1 text-xs leading-[1.55] text-muted-foreground sm:mt-1.5 sm:text-base">
+              <p className="mt-1 text-xs leading-[1.55] text-foreground/80 dark:text-white sm:mt-1.5 sm:text-base">
                 The executive committee guiding ACM Amritapuri.
               </p>
             </div>
@@ -644,10 +637,10 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-2.5 text-center sm:gap-4">
             <div key={featuredMember.id} aria-live="polite" className="fac-detail-rise space-y-1">
-              <h2 className="text-[28px] leading-[1.08] tracking-normal text-foreground sm:text-[52px] lg:text-[68px]">
+              <h2 className="text-[28px] leading-[1.08] tracking-normal text-foreground dark:text-white sm:text-[52px] lg:text-[68px]">
                 {featuredMember.name}
               </h2>
-              <p className="acm-subheading text-[19px] leading-[1.2] text-primary sm:text-[28px]">
+              <p className="acm-subheading text-[19px] leading-[1.2] text-foreground dark:text-white sm:text-[28px]">
                 {featuredMember.designation}
               </p>
               <p className="text-sm font-medium leading-[1.5] text-muted-foreground sm:text-base">

@@ -54,7 +54,7 @@ describe("AlumniCinematicGallery", () => {
     // Card 0 at center spotlight (0..1000ms) -> blurred ambient backdrop reflects Alice
     advanceTo(200);
     expect(screen.getByText("Alice")).toBeInTheDocument();
-    expect(screen.getByText(/1 \/ 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/1 \/ 3/)).not.toBeInTheDocument();
     const galleryEl = screen.getByRole("region", { name: "2025-26 Alumni 3D Gallery" });
     expect(galleryEl.querySelector("[data-cosmic-atmosphere]")).toBeInTheDocument();
     expect(
@@ -66,7 +66,7 @@ describe("AlumniCinematicGallery", () => {
     // Card 1 at center spotlight (1000..2000ms); Card 0 joins background ring -> backdrop transitions to Bob
     advanceTo(1100);
     expect(screen.getByText("Bob")).toBeInTheDocument();
-    expect(screen.getByText(/2 \/ 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/2 \/ 3/)).not.toBeInTheDocument();
     expect(
       galleryEl
         .querySelector("[data-alumni-ambient-backdrop]")
@@ -76,7 +76,7 @@ describe("AlumniCinematicGallery", () => {
     // Card 2 at center spotlight (2000..3000ms); Cards 0 and 1 in background ring -> backdrop transitions to Charlie
     advanceTo(2100);
     expect(screen.getByText("Charlie")).toBeInTheDocument();
-    expect(screen.getByText(/3 \/ 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/3 \/ 3/)).not.toBeInTheDocument();
     expect(
       galleryEl
         .querySelector("[data-alumni-ambient-backdrop]")
@@ -381,7 +381,7 @@ describe("AlumniPage integration across all four year tabs", () => {
 
       const gallery = screen.getByRole("region", { name: `${year} Alumni 3D Gallery` });
       expect(gallery).toBeInTheDocument();
-      expect(screen.getByText(new RegExp(`1 / ${expectedCount}`))).toBeInTheDocument();
+      expect(screen.queryByText(new RegExp(`1 / ${expectedCount}`))).not.toBeInTheDocument();
       expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();
       if (year === "2025-26") {
         expect(gallery.querySelector('image[href="/team/alumni-2025-26.jpg"]')).toBeNull();

@@ -1,6 +1,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  getCampusAspectScale,
+  getCampusCameraForProgress,
+} from "@/components/AmritaCampusAsciiStage";
 import { HomeExperience } from "@/components/HomeExperience";
+import DecryptedText from "@/components/DecryptedText";
 
 const STATS = [
   ["08", "Hackathon awards"],
@@ -162,8 +167,12 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(activePhotoCard?.getAttribute("data-event-photo-card")).toBe("current");
     expect(activePhotoCard?.style.transition).toContain("820ms");
     expect(slideshow.querySelectorAll("[data-event-photo-card]")).toHaveLength(3);
-    fireEvent.click(screen.getByRole("button", { name: "Next event photo" }));
-    expect(screen.getByText("02 / 10")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Previous event photo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next event photo" })).not.toBeInTheDocument();
+    expect(screen.queryByText("01 / 10")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Amritapuri chapter members and award showcase"),
+    ).not.toBeInTheDocument();
 
     Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
     Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
@@ -212,15 +221,39 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       return mockRect(755, 40, 20, 220);
     });
 
-    // At scrollTop = 0: carried-forward logo holds intact, top-right ACM logo is hidden, upper text starts above (y < 0) and lower text starts below (y > 0) with no horizontal offset
+    const innovationWord = blueprintRight.querySelector(
+      '[data-blueprint-word="innovation"]',
+    ) as HTMLElement;
+    const startsWord = blueprintRight.querySelector(
+      '[data-blueprint-word="starts"]',
+    ) as HTMLElement;
+    const hereWord = blueprintRight.querySelector('[data-blueprint-word="here"]') as HTMLElement;
+    const bottomWords = Array.from(
+      blueprintLeft.querySelectorAll<HTMLElement>("[data-blueprint-bottom-word]"),
+    );
+
+    // At scrollTop = 0: carried-forward logo holds intact, top-right ACM logo is hidden, and all blueprint words + chars wait at opacity 0
     fireEvent(window, new Event("resize"));
     advanceFrames(10, 50);
     expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("logo");
     expect(Number(blueprintAcmLogo.style.opacity)).toBe(0);
-    expect(parseTranslateXY(blueprintRight.style.transform).x).toBe(0);
-    expect(parseTranslateXY(blueprintLeft.style.transform).x).toBe(0);
-    expect(parseTranslateXY(blueprintRight.style.transform).y).toBeLessThan(-20);
-    expect(parseTranslateXY(blueprintLeft.style.transform).y).toBeGreaterThan(20);
+    expect(Number(innovationWord.style.opacity)).toBe(0);
+    expect(Number(startsWord.style.opacity)).toBe(0);
+    expect(Number(hereWord.style.opacity)).toBe(0);
+    expect(startsWord.className).toContain("acm-blueprint-starts-word");
+    expect(startsWord.textContent).toBe("Starts");
+    expect(innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]").length).toBe(
+      "INNOVATION".length,
+    );
+    for (const ch of Array.from(
+      innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
+    )) {
+      expect(Number(ch.style.opacity)).toBe(0);
+    }
+    expect(bottomWords).toHaveLength(4);
+    for (const bw of bottomWords) {
+      expect(Number(bw.style.opacity)).toBe(0);
+    }
 
     // Starting to scroll scatters the ACM logo into particles promptly (p ~ 0.08)
     scrollTopSim = 112;
@@ -241,44 +274,133 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     advanceFrames(36, 50);
     expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("assemble");
 
-    // During vertical entrance (p ~ 0.60 -> scrollTopSim = 840), both lines enter from above/below in strict vertical symmetry & identical opacity
-    scrollTopSim = 840;
+    // Stage 1 word reveal (p ~ 0.435 -> scrollTopSim = 609): "Innovation" begins staggered character reveal while "Starts" and "Here" wait
+    scrollTopSim = 609;
     fireEvent.scroll(scroller);
     advanceFrames(36, 50);
-    const midInRight = parseTranslateXY(blueprintRight.style.transform);
-    const midInLeft = parseTranslateXY(blueprintLeft.style.transform);
-    expect(midInRight.x).toBe(0);
-    expect(midInLeft.x).toBe(0);
-    expect(midInRight.y).toBeLessThan(-10);
-    expect(midInLeft.y).toBeGreaterThan(10);
-    expect(Math.abs(midInRight.y + midInLeft.y)).toBeLessThan(0.25);
-    expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
+    const innovationChars = Array.from(
+      innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
+    );
+    expect(Number(innovationWord.style.opacity)).toBeGreaterThan(0.05);
+    expect(Number(innovationChars[0]!.style.opacity)).toBeGreaterThan(0.1);
+    expect(Number(innovationChars[innovationChars.length - 1]!.style.opacity)).toBe(0);
+    expect(Number(startsWord.style.opacity)).toBe(0);
+    expect(Number(hereWord.style.opacity)).toBe(0);
 
-    // Once building forms (p >= 0.56), adaptive 3-zone contrast, solid/outlined heading styles, vertical entrance, and top-right ACM logo engage
+    // Stage 1b word reveal (p ~ 0.47 -> scrollTopSim = 658): "Innovation" continues sequential char reveal while "Starts", "Here", and bottom words wait
+    scrollTopSim = 658;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    expect(Number(innovationWord.style.opacity)).toBe(1);
+    expect(Number(innovationChars[0]!.style.opacity)).toBe(1);
+    expect(Number(innovationChars[innovationChars.length - 1]!.style.opacity)).toBe(0);
+    expect(Number(startsWord.style.opacity)).toBe(0);
+    expect(Number(hereWord.style.opacity)).toBe(0);
+    for (const bw of bottomWords) {
+      expect(Number(bw.style.opacity)).toBe(0);
+    }
+
+    // Stage 2 word reveal (p ~ 0.58 -> scrollTopSim = 812): "Innovation" settled, "Starts" mid-reveal, while "Here" + bottom words wait
+    scrollTopSim = 812;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    const startsChars = Array.from(
+      startsWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
+    );
+    expect(Math.abs(parseTranslateXY(innovationWord.style.transform).x)).toBeLessThan(0.5);
+    expect(Number(innovationWord.style.opacity)).toBe(1);
+    expect(Number(startsWord.style.opacity)).toBe(1);
+    expect(Number(startsChars[0]!.style.opacity)).toBe(1);
+    expect(Number(startsChars[startsChars.length - 1]!.style.opacity)).toBeLessThan(1);
+    expect(Number(hereWord.style.opacity)).toBe(0);
+    for (const bw of bottomWords) {
+      expect(Number(bw.style.opacity)).toBe(0);
+    }
+
+    // Stage 3 word reveal (p ~ 0.67 -> scrollTopSim = 938): "Here" reveals sequentially while bottom line still waits
+    scrollTopSim = 938;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    const hereChars = Array.from(hereWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"));
+    expect(Number(hereWord.style.opacity)).toBe(1);
+    expect(Number(hereChars[0]!.style.opacity)).toBe(1);
+    expect(Number(hereChars[hereChars.length - 1]!.style.opacity)).toBeLessThan(1);
+    for (const bw of bottomWords) {
+      expect(Number(bw.style.opacity)).toBe(0);
+    }
+
+    // At p = 0.72 (scrollTopSim = 1008): "Innovation", "Starts", and "Here" have settled before "Curiosity is the Culture" starts
+    scrollTopSim = 1008;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    for (const tw of [innovationWord, startsWord, hereWord]) {
+      expect(Number(tw.style.opacity)).toBe(1);
+      expect(Math.abs(parseTranslateXY(tw.style.transform).x)).toBeLessThan(0.5);
+    }
+    for (const bw of bottomWords) {
+      expect(Number(bw.style.opacity)).toBe(0);
+    }
+
+    // Once building forms (p >= 0.56), adaptive 3-zone contrast, 3-line "Innovation / Starts / Here", staggered bottom character motion without underlines, and top-right ACM logo engage
     leftZone = "facade";
-    scrollTopSim = 1040; // p = 1040 / 1400 = 0.743 -> both lines glide smoothly toward 0px vertically
+    scrollTopSim = 1120; // p = 1120 / 1400 = 0.80 -> "Curiosity" settled, "is" actively revealing, "Culture" still waiting
     fireEvent.scroll(scroller);
     advanceFrames(38, 50);
     expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("building");
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
     const rightPrimary = blueprintRight.querySelector("[data-blueprint-primary]") as HTMLElement;
     const leftPrimary = blueprintLeft.querySelector("[data-blueprint-primary]") as HTMLElement;
+    expect(innovationWord.textContent?.trim()).toBe("INNOVATION");
+    expect(startsWord.textContent).toBe("Starts");
+    expect(Number(startsWord.style.opacity)).toBe(1);
+    expect(Math.abs(parseTranslateXY(startsWord.style.transform).x)).toBeLessThan(0.5);
+    expect(leftPrimary.textContent).toBe("Curiosity is the Culture");
+    expect(hereWord.parentElement?.textContent?.trim()).toBe("HERE");
+    expect(startsWord.parentElement).not.toBe(innovationWord.parentElement);
+    expect(hereWord.parentElement).not.toBe(startsWord.parentElement);
+    expect(hereWord.parentElement).not.toBe(innovationWord.parentElement);
+    expect(hereWord.className).toContain("acm-blueprint-outline-word");
+    expect(hereWord.className).toContain("xl:text-[6.75rem]");
+    expect(hereWord.className).not.toContain("acm-blueprint-3d-outline");
+    expect(hereWord.className).not.toContain("acm-blueprint-accent-word");
+    expect(blueprintAcmLogo.className).toContain("lg:h-40");
+    expect(blueprintAcmLogo.className).toContain("xl:h-44");
+    expect(blueprintAcmLogo.parentElement?.parentElement?.className).not.toContain(
+      "max-w-[1360px]",
+    );
+    expect(blueprintAcmLogo.parentElement?.parentElement?.className).not.toContain("my-auto");
+    expect(innovationWord.className).toContain("acm-blueprint-outline-word");
+    expect(innovationWord.className).not.toContain("acm-blueprint-3d-outline");
+    expect(innovationWord.className).not.toContain("acm-blueprint-accent-word");
+    expect(startsWord.className).not.toContain("acm-blueprint-3d-outline");
+    expect(bottomWords[0]!.className).not.toContain("acm-blueprint-accent-word");
+    expect(bottomWords[3]!.className).toContain("acm-blueprint-accent-word");
+    expect(bottomWords[3]!.style.textDecoration).not.toContain("underline");
     expect(rightPrimary.className).toContain("acm-blueprint-heading");
     expect(rightPrimary.className).toContain("acm-blueprint-solid-line");
     expect(leftPrimary.className).toContain("acm-blueprint-heading");
-    expect(leftPrimary.className).toContain("acm-blueprint-outline-line");
+    expect(leftPrimary.className).toContain("acm-blueprint-solid-line");
+    expect(leftPrimary.className).toContain("whitespace-nowrap");
     expect(rightPrimary.style.color).toBe("rgb(255, 255, 255)");
-    expect(leftPrimary.style.color).toBe("transparent");
-    expect(leftPrimary.style.getPropertyValue("--bp-stroke-color")).toBe("#7dd3fc");
-    const retRight = parseTranslateXY(blueprintRight.style.transform);
-    const retLeft = parseTranslateXY(blueprintLeft.style.transform);
-    expect(retRight.x).toBe(0);
-    expect(retLeft.x).toBe(0);
-    expect(retRight.y).toBeLessThan(-5);
-    expect(retLeft.y).toBeGreaterThan(5);
-    expect(Math.abs(retRight.y + retLeft.y)).toBeLessThan(0.25);
-    expect(blueprintRight.style.opacity).toBe(blueprintLeft.style.opacity);
+    expect(leftPrimary.style.color).toBe("rgb(255, 255, 255)");
+    expect(Math.abs(parseTranslateXY(bottomWords[0]!.style.transform).x)).toBeLessThan(0.5);
+    expect(Number(bottomWords[0]!.style.opacity)).toBe(1);
+    expect(Number(bottomWords[1]!.style.opacity)).toBeGreaterThan(0.5);
+    expect(Number(bottomWords[3]!.style.opacity)).toBe(0);
     expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.5);
+
+    // At p = 0.96 (scrollTopSim = 1344): "Culture" and all culture-line words finish settling cleanly with no underlines
+    scrollTopSim = 1344;
+    fireEvent.scroll(scroller);
+    advanceFrames(36, 50);
+    expect(Number(bottomWords[3]!.style.opacity)).toBe(1);
+    expect(Math.abs(parseTranslateXY(bottomWords[3]!.style.transform).x)).toBeLessThan(0.5);
+    for (const ch of Array.from(
+      bottomWords[3]!.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
+    )) {
+      expect(Number(ch.style.opacity)).toBe(1);
+      expect(ch.style.textDecoration).not.toContain("underline");
+    }
     // College name is physically anchored in 3D building space on its own bright un-dimmed signage canvas
     expect(container.querySelector("[data-campus-title]")).toBeNull();
     expect(canvas.getAttribute("data-campus-signage")).toBe("attached");
@@ -287,6 +409,20 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     ) as HTMLCanvasElement;
     expect(signageCanvas).toBeInTheDocument();
     expect(screen.getByText("AMRITA VISHWA VIDYAPEETHAM, AMRITAPURI")).toBeInTheDocument();
+    const bottomCollegeLabel = screen.getByText("Amrita Vishwa Vidyapeetham");
+    expect(bottomCollegeLabel.className).toContain("text-orange-400");
+    expect(bottomCollegeLabel.className).toContain("acm-vivid-orange-text");
+    expect(startsWord.getAttribute("data-blueprint-settled")).toBe("true");
+    expect(bottomWords[3]!.getAttribute("data-blueprint-settled")).toBe("true");
+    expect(getCampusCameraForProgress(0).scrollZoom).toBe(1);
+    expect(getCampusCameraForProgress(0.5).scrollZoom).toBeGreaterThan(1.1);
+    expect(getCampusCameraForProgress(1).scrollZoom).toBeGreaterThan(
+      getCampusCameraForProgress(0.5).scrollZoom,
+    );
+    // Mobile portrait screens stay closely framed (prominent building) while preserving desktop scale
+    expect(getCampusAspectScale(390 / 756, 1)).toBeLessThan(1.6);
+    expect(getCampusAspectScale(390 / 756, 1.32)).toBeLessThan(getCampusAspectScale(390 / 756, 1));
+    expect(getCampusAspectScale(1280 / 800, 1)).toBeCloseTo(1.94 / (1280 / 800), 4);
     const canvasWrap = canvas.parentElement as HTMLElement;
     expect(canvasWrap.getAttribute("data-blueprint-building-wrap")).not.toBeNull();
     expect(signageCanvas.parentElement).not.toBe(canvasWrap);
@@ -307,19 +443,20 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     advanceFrames(38, 50);
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("dark");
 
-    // Over black sky margins -> luminous solid/outlined ink ("light") & both lines settle at 0px
+    // Over black sky margins -> luminous solid/outlined ink ("light") & all heading words settle cleanly at 0px
     leftZone = "sky";
     scrollTopSim = 1400; // p = 1.0
     fireEvent.scroll(scroller);
     advanceFrames(40, 50);
     expect(blueprintLeft.getAttribute("data-blueprint-contrast")).toBe("light");
     expect(rightPrimary.style.color).toBe("rgb(255, 255, 255)");
-    expect(leftPrimary.style.color).toBe("transparent");
+    expect(leftPrimary.style.color).toBe("rgb(255, 255, 255)");
     expect(Number(blueprintAcmLogo.style.opacity)).toBeGreaterThan(0.95);
-    expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).x)).toBeLessThan(1);
-    expect(Math.abs(parseTranslateXY(blueprintRight.style.transform).y)).toBeLessThan(1);
-    expect(Math.abs(parseTranslateXY(blueprintLeft.style.transform).x)).toBeLessThan(1);
-    expect(Math.abs(parseTranslateXY(blueprintLeft.style.transform).y)).toBeLessThan(1);
+    for (const w of [innovationWord, hereWord, ...bottomWords]) {
+      expect(Number(w.style.opacity)).toBe(1);
+      expect(Math.abs(parseTranslateXY(w.style.transform).x)).toBeLessThan(1);
+      expect(Math.abs(parseTranslateXY(w.style.transform).y)).toBeLessThan(1);
+    }
     // Blueprint remains sharp, crisp, and full-opacity throughout the remaining sequence (at p = 1.0 as well)
     expect(Number(canvasWrap.style.opacity)).toBe(1);
     expect(canvasWrap.style.filter).toBe("none");
@@ -327,7 +464,8 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     // Entering Scene 0: "Fueling curiosity." and "Igniting ideas." settle flush at 0px
     const line1 = screen.getByText("Fueling curiosity.");
     const line2 = screen.getByText("Igniting ideas.");
-    expect(line2.className).toContain("text-gradient");
+    expect(line2.className).not.toContain("text-gradient");
+    expect(line2.className).toContain("dark:text-white");
     scrollTopSim = 2200;
     fireEvent.scroll(scroller);
     advanceFrames(38, 50);
@@ -381,8 +519,12 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(Number(scenes[2]!.style.opacity)).toBe(1);
     expect(parseTranslateXY(scenes[2]!.style.transform)).toEqual({ x: 0, y: 0 });
 
-    // Stage 2 cosmic atmosphere renders inside diagonal showcase (not Stage 1) and tracks scroll both down and up
-    expect(blueprintRunway.querySelector("[data-cosmic-atmosphere]")).toBeNull();
+    // Both Stage 1 blueprint and Stage 2 diagonal showcase share the space-themed cosmic atmosphere and track scroll both down and up
+    const blueprintCosmic = blueprintRunway.querySelector(
+      "[data-cosmic-atmosphere]",
+    ) as HTMLElement;
+    expect(blueprintCosmic).toBeInTheDocument();
+    expect(blueprintCosmic.querySelector("canvas")).toBeInTheDocument();
     const cosmicBackdrop = diagShowcase.querySelector("[data-cosmic-atmosphere]") as HTMLElement;
     expect(cosmicBackdrop).toBeInTheDocument();
     expect(cosmicBackdrop.querySelector("canvas")).toBeInTheDocument();
@@ -511,5 +653,66 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
         name: "ACM India Outstanding Chapter Activities Award 2025",
       }),
     ).not.toBeInTheDocument();
+  });
+
+  it("decrypts Starts sequentially on reveal without translating its position", () => {
+    vi.useFakeTimers();
+    const ioCallbacks: IntersectionObserverCallback[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          ioCallbacks.push(cb);
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+
+    const { container, rerender, unmount } = render(
+      <DecryptedText
+        text="Starts"
+        animateOn="inViewHover"
+        effect="scramble"
+        sequential
+        revealDirection="start"
+        speed={50}
+        maxIterations={10}
+        startWhen={false}
+      />,
+    );
+
+    const visual = container.querySelector('[aria-hidden="true"]') as HTMLElement;
+    expect(visual.textContent).not.toBe("Starts");
+
+    act(() => {
+      for (const cb of ioCallbacks) {
+        cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      }
+    });
+    // Still scrambled while startWhen is false
+    expect(visual.textContent).not.toBe("Starts");
+
+    rerender(
+      <DecryptedText
+        text="Starts"
+        animateOn="inViewHover"
+        effect="scramble"
+        sequential
+        revealDirection="start"
+        speed={50}
+        maxIterations={10}
+        startWhen
+      />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+    expect(visual.textContent).toBe("Starts");
+
+    unmount();
+    vi.useRealTimers();
   });
 });

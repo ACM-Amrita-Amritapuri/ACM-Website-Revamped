@@ -13,6 +13,17 @@ import {
 
 export type HomeNavTarget = "about" | "events" | "team" | "alumni";
 
+type BlueprintMotionVariant = "white" | "starts" | "culture" | "outline";
+
+const BLUEPRINT_WORD_PALETTES: Record<
+  Exclude<BlueprintMotionVariant, "outline">,
+  { fillRgb: string; strokeRgb: string }
+> = {
+  white: { fillRgb: "255, 255, 255", strokeRgb: "125, 211, 252" },
+  starts: { fillRgb: "255, 78, 22", strokeRgb: "255, 168, 102" },
+  culture: { fillRgb: "255, 78, 22", strokeRgb: "255, 168, 102" },
+};
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const sineInOut = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1));
@@ -20,6 +31,118 @@ const smoothstep = (e0: number, e1: number, x: number) => {
   const t = clamp((x - e0) / (e1 - e0), 0, 1);
   return t * t * (3 - 2 * t);
 };
+
+function clearCharWireframeStyles(charEl: HTMLElement) {
+  charEl.style.removeProperty("-webkit-text-fill-color");
+  charEl.style.removeProperty("-webkit-text-stroke-width");
+  charEl.style.removeProperty("-webkit-text-stroke-color");
+  charEl.style.filter = "";
+}
+
+/**
+ * Scroll-linked staggered wireframe-to-solid character reveal matching the blueprint reference video
+ * without adding underlines under culture-related words.
+ */
+function applyBlueprintWordMotion(
+  wordEl: HTMLElement | null | undefined,
+  rawProgress: number,
+  isReduced: boolean,
+  variant: BlueprintMotionVariant,
+) {
+  if (!wordEl) return;
+  const charEls = wordEl.querySelectorAll<HTMLElement>("[data-blueprint-char]");
+
+  if (isReduced) {
+    wordEl.dataset["blueprintSettled"] = "true";
+    wordEl.style.opacity = "1";
+    wordEl.style.transform = "translate3d(0px, 0px, 0px)";
+    charEls.forEach((charEl) => {
+      charEl.style.opacity = "1";
+      charEl.style.transform = "translate3d(0px, 0px, 0px)";
+      clearCharWireframeStyles(charEl);
+    });
+    return;
+  }
+
+  const u = clamp(rawProgress, 0, 1);
+  if (u <= 0) {
+    delete wordEl.dataset["blueprintSettled"];
+    wordEl.style.opacity = "0";
+    wordEl.style.transform = "translate3d(-12px, 6px, 0px)";
+    charEls.forEach((charEl) => {
+      charEl.style.opacity = "0";
+      charEl.style.transform = "translate3d(-6px, 10px, 0px) scale(0.86)";
+      clearCharWireframeStyles(charEl);
+    });
+    return;
+  }
+
+  if (u >= 1) {
+    wordEl.dataset["blueprintSettled"] = "true";
+    wordEl.style.opacity = "1";
+    wordEl.style.transform = "translate3d(0px, 0px, 0px)";
+    charEls.forEach((charEl) => {
+      charEl.style.opacity = "1";
+      charEl.style.transform = "translate3d(0px, 0px, 0px)";
+      clearCharWireframeStyles(charEl);
+    });
+    return;
+  }
+
+  delete wordEl.dataset["blueprintSettled"];
+
+  wordEl.style.opacity = smoothstep(0.0, 0.22, u).toFixed(3);
+  const wordX = lerp(-12, 0, sineInOut(u));
+  wordEl.style.transform = `translate3d(${wordX.toFixed(1)}px, 0px, 0px)`;
+
+  const total = charEls.length;
+  const span = total <= 1 ? 1 : Math.max(0.42, 1 / (total * 0.56));
+  const palette = variant === "outline" ? null : BLUEPRINT_WORD_PALETTES[variant];
+
+  charEls.forEach((charEl, idx) => {
+    const start = total <= 1 ? 0 : (idx / (total - 1)) * (1 - span);
+    const cu = clamp((u - start) / span, 0, 1);
+    const eased = sineInOut(cu);
+    const waveDir = idx % 2 === 0 ? -1 : 1;
+    const ty = (1 - eased) * (7 + waveDir * 6.5);
+    const tx = (1 - eased) * -8;
+    const rot = (1 - eased) * (waveDir * 6.5);
+    const sc = lerp(0.84, 1, eased);
+
+    charEl.style.opacity = smoothstep(0.0, 0.34, cu).toFixed(3);
+    charEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+
+    const glowAlpha = smoothstep(0.0, 0.25, cu) * (1 - smoothstep(0.48, 0.98, cu));
+    if (palette) {
+      const fillAlpha = smoothstep(0.32, 0.92, cu);
+      const strokeAlpha = smoothstep(0.0, 0.32, cu) * (1 - smoothstep(0.55, 0.96, cu));
+      charEl.style.setProperty(
+        "-webkit-text-fill-color",
+        `rgba(${palette.fillRgb}, ${fillAlpha.toFixed(3)})`,
+      );
+      charEl.style.setProperty("-webkit-text-stroke-width", strokeAlpha > 0.01 ? "1.6px" : "0px");
+      charEl.style.setProperty(
+        "-webkit-text-stroke-color",
+        `rgba(${palette.strokeRgb}, ${(strokeAlpha * 0.95).toFixed(3)})`,
+      );
+      charEl.style.filter =
+        glowAlpha > 0.02
+          ? `drop-shadow(0 0 8px rgba(${palette.strokeRgb}, ${(glowAlpha * 0.72).toFixed(3)}))`
+          : "";
+    } else {
+      charEl.style.setProperty("-webkit-text-fill-color", "transparent");
+      charEl.style.filter = "";
+    }
+  });
+}
+
+function renderBlueprintChars(word: string) {
+  return Array.from(word).map((ch, idx) => (
+    <span key={`${word}-${idx}`} data-blueprint-char className="inline-block will-change-transform">
+      {ch}
+    </span>
+  ));
+}
 
 /** Formats counting statistics while preserving leading zeroes (e.g. "08") and suffixes (e.g. "+"). */
 function formatAnimatedStat(raw: string, progress: number): string {
@@ -305,7 +428,6 @@ function EventEditorialSlideshow({ reducedMotion }: { reducedMotion: boolean }) 
     return () => window.clearInterval(id);
   }, [paused, reducedMotion]);
 
-  const current = GALLERY_EVENT_PHOTOS[activeIndex] ?? GALLERY_EVENT_PHOTOS[0]!;
   const prevIndex = (activeIndex - 1 + GALLERY_EVENT_PHOTOS.length) % GALLERY_EVENT_PHOTOS.length;
 
   return (
@@ -358,32 +480,6 @@ function EventEditorialSlideshow({ reducedMotion }: { reducedMotion: boolean }) 
           );
         })}
       </div>
-
-      <div className="acm-home-nav mt-3 flex items-center justify-between gap-4 pt-2 text-xs font-medium tracking-[0.04em] text-muted-foreground">
-        <span className="truncate">{current.caption}</span>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="acm-home-mono text-[11px] tracking-[0.14em]">
-            {String(activeIndex + 1).padStart(2, "0")} /{" "}
-            {String(GALLERY_EVENT_PHOTOS.length).padStart(2, "0")}
-          </span>
-          <button
-            type="button"
-            aria-label="Previous event photo"
-            onClick={() => setActiveIndex(prevIndex)}
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors hover:text-foreground"
-          >
-            Prev
-          </button>
-          <button
-            type="button"
-            aria-label="Next event photo"
-            onClick={() => setActiveIndex((prev) => (prev + 1) % GALLERY_EVENT_PHOTOS.length)}
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors hover:text-foreground"
-          >
-            Next
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -427,6 +523,7 @@ export function HomeExperience({
   }, [isPopupVisible, onDismissPopup]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const blueprintCosmicRef = useRef<HTMLDivElement>(null);
   const blueprintCanvasWrapRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
   const vignetteRef = useRef<HTMLDivElement>(null);
@@ -435,10 +532,12 @@ export function HomeExperience({
 
   // Blueprint overlay text & top-right progressive ACM logo refs
   const blueprintRightLineRef = useRef<HTMLDivElement>(null);
+  const topWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const blueprintAcmRef = useRef<HTMLDivElement>(null);
   const blueprintAcmImgRef = useRef<HTMLImageElement>(null);
   const blueprintAcmSvgRef = useRef<SVGSVGElement>(null);
   const blueprintLeftLineRef = useRef<HTMLDivElement>(null);
+  const bottomWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const samplerRef = useRef<BlueprintLuminanceSampler | null>(null);
   const syncContrastRef = useRef<(() => void) | null>(null);
   const contrastModeRef = useRef<Record<"right" | "acm" | "left", "light" | "blue" | "dark">>({
@@ -598,31 +697,15 @@ export function HomeExperience({
 
       if (key === "acm" || !primary) return;
 
-      if (key === "right") {
-        // First blueprint heading line: solid crisp white with strong dark backdrop halo
-        primary.style.color = "#ffffff";
-        primary.style.setProperty("-webkit-text-fill-color", "#ffffff");
-        primary.style.filter =
-          next === "dark"
-            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 28px rgba(2, 6, 23, 0.86))"
-            : next === "blue"
-              ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.9)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))"
-              : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.85))";
-      } else {
-        // Second blueprint heading line: outlined text with high-contrast cyan/sky stroke
-        const strokeColor =
-          next === "blue" ? "#e0f2fe" : next === "dark" ? "#7dd3fc" : "#38bdf8";
-        primary.style.color = "transparent";
-        primary.style.setProperty("-webkit-text-fill-color", "transparent");
-        primary.style.setProperty("--bp-stroke-color", strokeColor);
-        primary.style.setProperty("-webkit-text-stroke-color", strokeColor);
-        primary.style.filter =
-          next === "dark"
-            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.94)) drop-shadow(0 0 26px rgba(2, 6, 23, 0.84))"
-            : next === "blue"
-              ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 14px rgba(2, 6, 23, 0.92)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.76))"
-              : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.34))";
-      }
+      // Both blueprint heading lines: solid crisp white with strong dark backdrop halo
+      primary.style.color = "#ffffff";
+      primary.style.setProperty("-webkit-text-fill-color", "#ffffff");
+      primary.style.filter =
+        next === "dark"
+          ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.95)) drop-shadow(0 0 28px rgba(2, 6, 23, 0.86))"
+          : next === "blue"
+            ? "drop-shadow(0 2px 6px rgba(2, 6, 23, 0.98)) drop-shadow(0 0 16px rgba(2, 6, 23, 0.9)) drop-shadow(0 0 24px rgba(2, 6, 23, 0.78))"
+            : "drop-shadow(0 2px 10px rgba(2, 6, 23, 0.96)) drop-shadow(0 0 22px rgba(2, 6, 23, 0.85))";
     };
 
     const applyVisuals = (isReduced: boolean) => {
@@ -630,26 +713,40 @@ export function HomeExperience({
       const isStickyDiagonal = vp.width >= 640 && vp.height >= 520;
       const p = smoothProgressRef.current;
 
-      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Smooth Vertical Text Entrance
-      // Line 1 enters smoothly from above while Line 2 enters smoothly from below.
-      const verticalTravel = Math.min(128, Math.max(72, vp.height * 0.15));
-      const syncU = isReduced ? 1 : clamp((p - 0.5) / 0.36, 0, 1);
-      const syncEased = isReduced ? 1 : sineInOut(syncU);
-      const syncOpacity = isReduced ? "1" : smoothstep(0.49, 0.65, p).toFixed(3);
-
+      // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Staggered Character Scroll Reveal
+      // Top 3-line heading ("Innovation" / "Starts" / "Here") and bottom ("Curiosity is the Culture") animate character by character on scroll.
       if (blueprintRightLineRef.current) {
-        const ty = lerp(-verticalTravel, 0, syncEased);
-        blueprintRightLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        blueprintRightLineRef.current.style.opacity = syncOpacity;
+        blueprintRightLineRef.current.style.transform = "translate3d(0, 0, 0)";
+        blueprintRightLineRef.current.style.opacity = "1";
         applyAdaptiveContrast("right", blueprintRightLineRef.current);
       }
 
+      const [innovationEl, startsEl, hereEl] = topWordRefs.current;
+      applyBlueprintWordMotion(innovationEl, (p - 0.42) / 0.11, isReduced, "outline");
+      applyBlueprintWordMotion(startsEl, (p - 0.51) / 0.11, isReduced, "starts");
+      applyBlueprintWordMotion(hereEl, (p - 0.61) / 0.11, isReduced, "outline");
+
       if (blueprintLeftLineRef.current) {
-        const ty = lerp(verticalTravel, 0, syncEased);
-        blueprintLeftLineRef.current.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
-        blueprintLeftLineRef.current.style.opacity = syncOpacity;
+        blueprintLeftLineRef.current.style.transform = "translate3d(0, 0, 0)";
+        blueprintLeftLineRef.current.style.opacity = "1";
         applyAdaptiveContrast("left", blueprintLeftLineRef.current);
       }
+
+      const bottomSpecs: readonly {
+        start: number;
+        dur: number;
+        variant: BlueprintMotionVariant;
+      }[] = [
+        { start: 0.73, dur: 0.07, variant: "white" },
+        { start: 0.79, dur: 0.045, variant: "white" },
+        { start: 0.83, dur: 0.045, variant: "white" },
+        { start: 0.87, dur: 0.08, variant: "culture" },
+      ];
+      bottomWordRefs.current.forEach((wordEl, idx) => {
+        const spec = bottomSpecs[idx];
+        if (!wordEl || !spec) return;
+        applyBlueprintWordMotion(wordEl, (p - spec.start) / spec.dur, isReduced, spec.variant);
+      });
 
       // 2. Top-Right ACM Logo: initially empty (p <= 0.56), then progressively draws & reveals over p=0.56..0.90
       if (blueprintAcmRef.current) {
@@ -681,6 +778,11 @@ export function HomeExperience({
       }
 
       // Keep the 3D college blueprint sharp, clear, and un-dimmed throughout the entire animation.
+      if (blueprintCosmicRef.current) {
+        const cosmicReveal = isReduced ? 1 : smoothstep(0.04, 0.28, p);
+        blueprintCosmicRef.current.style.opacity = cosmicReveal.toFixed(3);
+        blueprintCosmicRef.current.style.setProperty("--cosmic-p", (p * 0.25).toFixed(4));
+      }
       if (blueprintCanvasWrapRef.current) {
         blueprintCanvasWrapRef.current.style.opacity = "1";
         blueprintCanvasWrapRef.current.style.filter = "none";
@@ -1025,7 +1127,7 @@ export function HomeExperience({
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[calc(100dvh-56px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
+          className="sticky top-0 flex h-[calc(100dvh-88px)] min-h-[340px] w-full flex-col overflow-hidden bg-background text-foreground"
           style={{
             backgroundImage:
               "radial-gradient(900px 520px at 50% 45%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 70%)",
@@ -1033,6 +1135,17 @@ export function HomeExperience({
         >
           {/* Full-bleed Carried Logo -> 3D Particle Scatter -> Amrita Amritapuri Main Block Blueprint */}
           <div className="absolute inset-0">
+            <div
+              ref={blueprintCosmicRef}
+              style={{ opacity: 0 }}
+              className="dark pointer-events-none absolute inset-0"
+            >
+              <CosmicAtmosphereBackground
+                progressRef={smoothProgressRef}
+                reducedMotion={reducedMotion}
+                forceDark
+              />
+            </div>
             <AmritaCampusAsciiCanvas
               progress={scrollProgress}
               carriedLogoSnapshot={carriedLogoSnapshot}
@@ -1053,7 +1166,7 @@ export function HomeExperience({
             ref={topBarRef}
             data-home-top-navbar
             style={{ opacity: 0, pointerEvents: "none" }}
-            className="acm-home-nav relative z-20 flex items-center justify-between gap-4 bg-black/65 px-4 py-2 text-slate-100 backdrop-blur-sm sm:px-8 sm:py-3"
+            className="acm-home-nav relative z-20 flex items-center justify-between gap-4 bg-black/65 px-4 py-2 text-slate-100 backdrop-blur-sm sm:px-8 sm:py-2.5"
           >
             <div className="flex items-center gap-3">
               <span className="text-xs uppercase tracking-[0.14em] text-slate-100 sm:text-sm">
@@ -1062,80 +1175,132 @@ export function HomeExperience({
             </div>
           </div>
 
-          {/* Upper architectural band: Line 1 enters from above (solid bold heading, clear of top-right ACM logo) */}
-          <div className="pointer-events-none relative z-20 flex items-start justify-between gap-3 px-4 pt-3 sm:gap-8 sm:px-10 sm:pt-6">
-            <div
-              ref={blueprintRightLineRef}
-              data-blueprint-line="right"
-              data-blueprint-contrast="light"
-              className="min-w-0 max-w-[calc(100%-4.5rem)] text-left will-change-transform sm:max-w-[calc(100%-8rem)] lg:max-w-2xl xl:max-w-3xl"
-            >
-              <p
-                data-blueprint-primary
-                style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line mt-1 pb-1 text-[1.55rem] font-bold leading-[1.05] sm:mt-2 sm:text-[2.65rem] lg:text-[3.45rem] xl:text-[4.15rem]"
+          {/* Full-bleed composition frame keeping top and bottom lines close to screen edges */}
+          <div className="pointer-events-none relative z-20 flex w-full flex-1 flex-col justify-between px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8 lg:py-3">
+            {/* Upper architectural band: Line 1 word-by-word scroll reveal, clear of top-right ACM logo */}
+            <div className="flex items-start justify-between gap-2.5 sm:gap-8">
+              <div
+                ref={blueprintRightLineRef}
+                data-blueprint-line="right"
+                data-blueprint-contrast="light"
+                className="min-w-0 max-w-[calc(100%-4.75rem)] text-left will-change-transform sm:max-w-[calc(100%-10rem)] lg:max-w-3xl xl:max-w-4xl"
               >
-                Built on campus. Driven by curiosity.
-              </p>
-            </div>
+                <p
+                  data-blueprint-primary
+                  style={{ transition: "filter 320ms ease" }}
+                  className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line overflow-visible pb-0.5 text-[clamp(1.75rem,7.8vw,2.2rem)] font-bold leading-[1.02] sm:text-[3.275rem] lg:text-[4.075rem] xl:text-[4.775rem]"
+                >
+                  <span className="block">
+                    <span
+                      ref={(el) => {
+                        topWordRefs.current[0] = el;
+                      }}
+                      data-blueprint-word="innovation"
+                      className="acm-blueprint-outline-word inline-block text-[clamp(1.5rem,6.8vw,2.2rem)] will-change-transform sm:text-[3.275rem] lg:text-[4.075rem] xl:text-[4.775rem]"
+                      style={{ opacity: 0 }}
+                    >
+                      {renderBlueprintChars("INNOVATION")}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block sm:mt-1">
+                    <span
+                      ref={(el) => {
+                        topWordRefs.current[1] = el;
+                      }}
+                      data-blueprint-word="starts"
+                      className="acm-blueprint-starts-word inline-block will-change-transform"
+                      style={{ opacity: 0 }}
+                    >
+                      {renderBlueprintChars("Starts")}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block sm:mt-1">
+                    <span
+                      ref={(el) => {
+                        topWordRefs.current[2] = el;
+                      }}
+                      data-blueprint-word="here"
+                      className="acm-blueprint-outline-word inline-block pr-1 pb-0.5 text-[clamp(2.45rem,10.8vw,3.1rem)] leading-[0.96] will-change-transform sm:text-[4.6rem] lg:text-[5.75rem] xl:text-[6.75rem]"
+                      style={{ opacity: 0 }}
+                    >
+                      {renderBlueprintChars("HERE")}
+                    </span>
+                  </span>
+                </p>
+              </div>
 
-            {/* Progressive Scroll-Revealed Official ACM Logo (starts hidden at p=0) */}
-            <div
-              ref={blueprintAcmRef}
-              data-blueprint-acm
-              data-blueprint-acm-logo
-              data-blueprint-contrast="light"
-              className="relative h-14 w-14 shrink-0 will-change-transform sm:h-24 sm:w-24 lg:h-28 lg:w-28"
-              style={{ opacity: 0 }}
-            >
-              <svg
-                ref={blueprintAcmSvgRef}
-                viewBox={`0 0 ${ACM_VIEWBOX_WIDTH} ${ACM_VIEWBOX_HEIGHT}`}
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-              >
-                {ACM_LOGO_SVG_PATHS.map((item) => (
-                  <path
-                    key={item.id}
-                    d={item.d}
-                    pathLength={100}
-                    fill="none"
-                    stroke={item.role === "primary" ? "#60a5fa" : "#e2e8f0"}
-                    strokeWidth={6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeDasharray={100}
-                    strokeDashoffset={100}
-                  />
-                ))}
-              </svg>
-              <img
-                ref={blueprintAcmImgRef}
-                src="/team/acm-blue-white.png"
-                alt="ACM Amritapuri official chapter logo"
-                className="relative h-full w-full object-contain drop-shadow-[0_2px_14px_rgba(15,23,42,0.45)]"
+              {/* Progressive Scroll-Revealed Official ACM Logo (starts hidden at p=0) */}
+              <div
+                ref={blueprintAcmRef}
+                data-blueprint-acm
+                data-blueprint-acm-logo
+                data-blueprint-contrast="light"
+                className="relative h-16 w-16 shrink-0 will-change-transform sm:h-32 sm:w-32 lg:h-40 lg:w-40 xl:h-44 xl:w-44"
                 style={{ opacity: 0 }}
-              />
-            </div>
-          </div>
-
-          <div className="flex-1" />
-
-          {/* Lower Blueprint Line: Line 2 enters from below (outlined bold heading) */}
-          <div className="pointer-events-none relative z-20 px-4 pb-3 sm:px-12 sm:pb-6">
-            <div
-              ref={blueprintLeftLineRef}
-              data-blueprint-line="left"
-              data-blueprint-contrast="light"
-              className="ml-auto max-w-3xl text-right will-change-transform xl:max-w-4xl"
-            >
-              <p
-                data-blueprint-primary
-                style={{ transition: "filter 320ms ease" }}
-                className="acm-home-heading acm-blueprint-heading acm-blueprint-outline-line mt-1 pb-1 text-[1.35rem] font-bold leading-[1.08] sm:mt-2 sm:text-[2.3rem] lg:text-[3rem] xl:text-[3.55rem]"
               >
-                Self-education, group-based learning, and four Special Interest Groups.
-              </p>
+                <svg
+                  ref={blueprintAcmSvgRef}
+                  viewBox={`0 0 ${ACM_VIEWBOX_WIDTH} ${ACM_VIEWBOX_HEIGHT}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                >
+                  {ACM_LOGO_SVG_PATHS.map((item) => (
+                    <path
+                      key={item.id}
+                      d={item.d}
+                      pathLength={100}
+                      fill="none"
+                      stroke={item.role === "primary" ? "#60a5fa" : "#e2e8f0"}
+                      strokeWidth={6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeDasharray={100}
+                      strokeDashoffset={100}
+                    />
+                  ))}
+                </svg>
+                <img
+                  ref={blueprintAcmImgRef}
+                  src="/team/acm-blue-white.png"
+                  alt="ACM Amritapuri official chapter logo"
+                  className="relative h-full w-full object-contain drop-shadow-[0_2px_14px_rgba(15,23,42,0.45)]"
+                  style={{ opacity: 0 }}
+                />
+              </div>
+            </div>
+
+            <div className="min-h-4 flex-1" />
+
+            {/* Lower Blueprint Line: Words enter one by one from the right in one line */}
+            <div>
+              <div
+                ref={blueprintLeftLineRef}
+                data-blueprint-line="left"
+                data-blueprint-contrast="light"
+                className="ml-auto max-w-full text-right will-change-transform sm:max-w-3xl xl:max-w-4xl"
+              >
+                <p
+                  data-blueprint-primary
+                  style={{ transition: "filter 320ms ease" }}
+                  className="acm-home-heading acm-blueprint-heading acm-blueprint-solid-line whitespace-nowrap pb-0.5 text-[clamp(1.05rem,4.7vw,1.5rem)] font-bold leading-[1.05] sm:text-[clamp(1.95rem,4.6vw,2.65rem)] lg:text-[3.45rem] xl:text-[4.15rem]"
+                >
+                  {(["Curiosity", "is", "the", "Culture"] as const).map((word, idx, arr) => (
+                    <span key={word}>
+                      <span
+                        ref={(el) => {
+                          bottomWordRefs.current[idx] = el;
+                        }}
+                        data-blueprint-bottom-word={word.toLowerCase()}
+                        className={`inline-block will-change-transform${word === "Culture" ? " acm-blueprint-accent-word" : ""}`}
+                        style={{ opacity: 0 }}
+                      >
+                        {renderBlueprintChars(word)}
+                      </span>
+                      {idx < arr.length - 1 ? " " : ""}
+                    </span>
+                  ))}
+                </p>
+              </div>
             </div>
           </div>
 
@@ -1153,7 +1318,10 @@ export function HomeExperience({
               ))}
             </div>
             <span className="hidden shrink-0 text-slate-300/75 lg:inline">
-              Amrita Vishwa Vidyapeetham · Amritapuri
+              <span className="text-orange-400 acm-vivid-orange-text">
+                Amrita Vishwa Vidyapeetham
+              </span>{" "}
+              · Amritapuri
             </span>
           </div>
         </div>
@@ -1168,7 +1336,7 @@ export function HomeExperience({
       >
         <div
           ref={diagStickyRef}
-          className="sticky top-0 flex min-h-[420px] w-full items-center overflow-hidden px-5 py-8 sm:min-h-[520px] sm:px-10 sm:py-8 lg:px-16 lg:py-12"
+          className="acm-diag-sticky flex min-h-[420px] w-full items-center overflow-hidden px-5 py-6 sm:sticky sm:top-0 sm:min-h-[calc(100dvh-88px)] sm:px-10 sm:py-6 lg:px-16 lg:py-10"
         >
           <CosmicAtmosphereBackground progressRef={smoothDiagPRef} reducedMotion={reducedMotion} />
           <div className="relative z-10 mx-auto h-full w-full max-w-7xl">
@@ -1182,15 +1350,15 @@ export function HomeExperience({
               aria-label="Fueling curiosity introduction"
               className="flex flex-col justify-center sm:absolute sm:inset-0"
             >
-              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:gap-14">
+              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] lg:gap-10">
                 <div className="text-left">
-                  <h1 className="acm-home-heading text-3xl leading-[1.1] text-foreground sm:text-5xl xl:text-[4.5rem]">
+                  <h1 className="acm-home-heading text-3xl leading-[1.1] text-foreground dark:text-white sm:text-5xl xl:text-[4.5rem]">
                     <span ref={lineLeftRef} className="block pb-0.5 will-change-transform">
                       Fueling curiosity.
                     </span>
                     <span
                       ref={lineRightRef}
-                      className="text-gradient mt-1 block pb-1.5 will-change-transform"
+                      className="mt-1 block pb-1.5 text-foreground dark:text-white will-change-transform"
                     >
                       Igniting ideas.
                     </span>
@@ -1225,7 +1393,7 @@ export function HomeExperience({
                   </div>
                 </div>
 
-                <div className="mx-auto w-full max-w-[440px] lg:max-w-none">
+                <div className="mx-auto w-full max-w-[340px] sm:max-w-[380px] lg:max-w-none">
                   <EventEditorialSlideshow reducedMotion={reducedMotion} />
                 </div>
               </div>
@@ -1241,7 +1409,7 @@ export function HomeExperience({
               aria-label="Chapter philosophy and vision"
               className="mt-14 flex flex-col justify-center sm:absolute sm:inset-0 sm:mt-0"
             >
-              <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+              <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12">
                 <div>
                   <h2 className="acm-home-heading mt-2 text-3xl font-bold leading-[1.1] text-foreground sm:mt-3 sm:text-4xl lg:text-5xl xl:text-6xl">
                     <SplitKineticText text="Architecture, from every angle." />
@@ -1275,7 +1443,7 @@ export function HomeExperience({
                   </div>
                 </div>
 
-                <div className="space-y-4 sm:space-y-5 lg:space-y-8">
+                <div className="space-y-3.5 sm:space-y-4 lg:space-y-7">
                   {goals.map(([title, desc]) => (
                     <div key={title}>
                       <h3 className="acm-home-heading text-lg font-bold text-foreground sm:text-xl lg:text-2xl">
@@ -1312,12 +1480,12 @@ export function HomeExperience({
                 </p>
               </div>
 
-              <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-7 sm:mt-12 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10">
+              <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-7 sm:mt-10 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10">
                 {stats.map(([num, label], idx) => (
                   <div key={label} data-stat-item={idx} className="pt-2 will-change-transform">
                     <div
                       data-stat-num={num}
-                      className="acm-home-numeral text-gradient pb-1 text-4xl tracking-tight sm:text-5xl lg:text-6xl"
+                      className="acm-home-numeral pb-1 text-4xl tracking-tight text-foreground dark:text-white sm:text-5xl lg:text-6xl"
                     >
                       {num}
                     </div>
