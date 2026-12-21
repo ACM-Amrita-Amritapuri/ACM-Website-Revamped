@@ -1,4 +1,0 @@
-import { motion } from "framer-motion";
-import WorkSlider from "../../components/WorkSlider";
-
-export default function Projects(){return <div className="subpage projects-page"><section className="subpage-hero compact section-shell"><div><p className="section-kicker">[ Shipped / experimental ]</p><h1>Things we’ve<br /><span>brought to life.</span></h1></div><div className="subpage-intro"><b>PROJECT ARCHIVE</b><p>A rotating selection of products, research prototypes, games, and experiments made by chapter members.</p></div></section><motion.section className="project-deck section-shell" initial={{opacity:0,y:25}} animate={{opacity:1,y:0}} transition={{delay:.2}}><div className="deck-top"><span>ACM_BUILD_ARCHIVE</span><span>SELECTED WORK / 01—08</span></div><WorkSlider /></motion.section></div>}

@@ -1,3 +1,0 @@
-import { motion } from "framer-motion";
-import TestimonialSlider from "../../components/TestimonialSlider";
-export default function Testimonials(){return <div className="subpage testimonials-page"><section className="subpage-hero compact section-shell"><div><p className="section-kicker">[ Voices / alumni ]</p><h1>Built here.<br/><span>Carried forward.</span></h1></div><div className="subpage-intro"><b>COMMUNITY LOGS</b><p>Stories from people who found their crew, sharpened their craft, and helped shape this chapter.</p></div></section><motion.section className="testimonial-deck section-shell" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.2}}><TestimonialSlider/></motion.section></div>}

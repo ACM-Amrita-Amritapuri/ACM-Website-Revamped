@@ -1,0 +1,96 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Route } from "@/routes/index";
+
+describe("Core Team page", () => {
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+        clear: () => store.clear(),
+      },
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("displays Anaswara A by default, replaces Sai Anand's photo, and keeps profile switching intact", () => {
+    const IndexComp = Route.options.component!;
+    render(<IndexComp />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+
+    // Anaswara A is selected by default
+    const defaultCover = screen.getByRole("button", { name: /Anaswara A's record/i });
+    expect(defaultCover).toBeInTheDocument();
+    const anaswaraImg = defaultCover.querySelector("img");
+    expect(anaswaraImg).toHaveAttribute("src", "/team/anashwara.webp");
+    expect(anaswaraImg?.style.objectPosition).toBe("50% 15%");
+
+    // Banner shows Anaswara A's role by default
+    expect(screen.getByText("Chair", { selector: ".rw-mono" })).toBeInTheDocument();
+
+    // Clicking Sai Anand's spine switches to his profile with the replacement Web Master photo & framing
+    const saiSpine = screen.getByRole("button", { name: "Sai Anand, Web Master" });
+    fireEvent.click(saiSpine);
+    const saiCover = screen.getByRole("button", { name: /Sai Anand's record/i });
+    expect(saiCover).toBeInTheDocument();
+    const saiImg = saiCover.querySelector("img");
+    expect(saiImg).toHaveAttribute("src", "/team/sai-anand.jpg");
+    expect(saiImg?.style.objectPosition).toBe("100% 80%");
+    expect(saiImg?.style.transform).toContain("scale(");
+    expect(screen.getByText("Web Master", { selector: ".rw-mono" })).toBeInTheDocument();
+
+    // Clicking another member switches back cleanly
+    fireEvent.click(screen.getByRole("button", { name: "Sanjay, Vice Chair" }));
+    expect(screen.getByRole("button", { name: /Sanjay's record/i })).toBeInTheDocument();
+    expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
+  });
+
+  it("includes Anirudh and Gowri in the Core Team cards", () => {
+    const IndexComp = Route.options.component!;
+    render(<IndexComp />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+
+    const anirudhCover = screen.getByRole("button", { name: "Anirudh Suresh" });
+    expect(anirudhCover.querySelector("img")).toHaveAttribute("src", "/team/anirudh.webp");
+
+    const gowriCover = screen.getByRole("button", { name: "Gowri Menon" });
+    expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.jpg");
+
+    fireEvent.click(gowriCover);
+    expect(
+      screen.getByText("Gowri Menon", { selector: ".rw-caption .font-semibold" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Web & App Co-Lead", { selector: ".rw-caption div" }),
+    ).toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "Poonguzhali" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Poonguzhaly" })).not.toBeInTheDocument();
+  });
+});

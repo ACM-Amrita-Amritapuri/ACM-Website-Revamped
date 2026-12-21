@@ -1,0 +1,100 @@
+.sig-scroll-video {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: #050403;
+  isolation: isolate;
+}
+
+.sig-scroll-video--stage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.sig-scroll-video--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  width: 100%;
+  height: var(--sj-vp-h, 100svh);
+  margin-bottom: calc(0px - var(--sj-vp-h, 100svh));
+}
+
+.sig-scroll-video--ambient {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.sig-scroll-video__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.34;
+  filter: brightness(0.6) saturate(1.02);
+}
+
+.sig-scroll-video__veil {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: #050403;
+  transform: translate3d(0, var(--sig-video-lift, 0%), 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.sig-scroll-video__veil::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: clamp(38px, 7vh, 76px);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--sig-video-accent), transparent 52%)
+  );
+  content: "";
+  opacity: 0.55;
+  filter: blur(8px);
+}
+
+.sig-scroll-video::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--sig-video-accent), transparent 76%);
+  content: "";
+  opacity: 0.035;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.sv-curve-section {
+  isolation: isolate;
+}
+
+.sv-curve-section > :not(.sig-scroll-video) {
+  position: relative;
+  z-index: 1;
+}
+
+.vante-stage::before {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background: #050403;
+  content: "";
+  transform: translate3d(0, var(--sig-video-lift, 0%), 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-scroll-video__media {
+    scroll-behavior: auto;
+  }
+}

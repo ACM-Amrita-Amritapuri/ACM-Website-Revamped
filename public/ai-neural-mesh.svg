@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" fill="none">
+  <defs>
+    <radialGradient id="hubGlow" cx="84%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#fff4df" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#f7d399" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#f7d399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="354" cy="48" r="145" fill="url(#hubGlow)"/>
+
+  <!-- Subtle sweeping neural arcs in top-right corner matching reference -->
+  <g stroke="#fff2dc" stroke-opacity="0.28" stroke-width="1">
+    <circle cx="364" cy="36" r="68"/>
+    <circle cx="364" cy="36" r="118"/>
+    <circle cx="364" cy="36" r="168"/>
+    <circle cx="364" cy="36" r="226"/>
+  </g>
+
+  <!-- Connected neural mesh edges -->
+  <g stroke="#fff4e0" stroke-opacity="0.46" stroke-width="1">
+    <line x1="358" y1="32" x2="306" y2="18"/>
+    <line x1="358" y1="32" x2="294" y2="66"/>
+    <line x1="358" y1="32" x2="342" y2="96"/>
+    <line x1="358" y1="32" x2="404" y2="74"/>
+    <line x1="358" y1="32" x2="408" y2="16"/>
+    <line x1="306" y1="18" x2="238" y2="26"/>
+    <line x1="306" y1="18" x2="294" y2="66"/>
+    <line x1="306" y1="18" x2="250" y2="78"/>
+    <line x1="238" y1="26" x2="182" y2="12"/>
+    <line x1="238" y1="26" x2="196" y2="64"/>
+    <line x1="238" y1="26" x2="250" y2="78"/>
+    <line x1="182" y1="12" x2="124" y2="38"/>
+    <line x1="182" y1="12" x2="196" y2="64"/>
+    <line x1="196" y1="64" x2="250" y2="78"/>
+    <line x1="196" y1="64" x2="226" y2="124"/>
+    <line x1="196" y1="64" x2="146" y2="96"/>
+    <line x1="250" y1="78" x2="294" y2="66"/>
+    <line x1="250" y1="78" x2="288" y2="118"/>
+    <line x1="250" y1="78" x2="226" y2="124"/>
+    <line x1="294" y1="66" x2="342" y2="96"/>
+    <line x1="294" y1="66" x2="288" y2="118"/>
+    <line x1="342" y1="96" x2="404" y2="74"/>
+    <line x1="342" y1="96" x2="378" y2="144"/>
+    <line x1="342" y1="96" x2="320" y2="146"/>
+    <line x1="342" y1="96" x2="288" y2="118"/>
+    <line x1="404" y1="74" x2="378" y2="144"/>
+    <line x1="404" y1="74" x2="416" y2="124"/>
+    <line x1="288" y1="118" x2="320" y2="146"/>
+    <line x1="288" y1="118" x2="256" y2="164"/>
+    <line x1="288" y1="118" x2="226" y2="124"/>
+    <line x1="320" y1="146" x2="378" y2="144"/>
+    <line x1="320" y1="146" x2="346" y2="202"/>
+    <line x1="320" y1="146" x2="256" y2="164"/>
+    <line x1="378" y1="144" x2="408" y2="188"/>
+    <line x1="378" y1="144" x2="346" y2="202"/>
+    <line x1="256" y1="164" x2="226" y2="124"/>
+    <line x1="256" y1="164" x2="294" y2="208"/>
+    <line x1="256" y1="164" x2="202" y2="186"/>
+    <line x1="346" y1="202" x2="294" y2="208"/>
+    <line x1="346" y1="202" x2="386" y2="238"/>
+    <line x1="294" y1="208" x2="246" y2="242"/>
+    <line x1="124" y1="38" x2="146" y2="96"/>
+    <line x1="146" y1="96" x2="226" y2="124"/>
+  </g>
+
+  <!-- Neural graph nodes -->
+  <g fill="#fff7e8" fill-opacity="0.78">
+    <circle cx="358" cy="32" r="4"/>
+    <circle cx="306" cy="18" r="2.8"/>
+    <circle cx="294" cy="66" r="3.4"/>
+    <circle cx="342" cy="96" r="3.8"/>
+    <circle cx="404" cy="74" r="3.2"/>
+    <circle cx="408" cy="16" r="2.6"/>
+    <circle cx="238" cy="26" r="3"/>
+    <circle cx="250" cy="78" r="3.2"/>
+    <circle cx="182" cy="12" r="2.4"/>
+    <circle cx="196" cy="64" r="2.8"/>
+    <circle cx="124" cy="38" r="2"/>
+    <circle cx="146" cy="96" r="2.2"/>
+    <circle cx="226" cy="124" r="2.8"/>
+    <circle cx="288" cy="118" r="3.2"/>
+    <circle cx="320" cy="146" r="3.4"/>
+    <circle cx="378" cy="144" r="3.5"/>
+    <circle cx="416" cy="124" r="2.4"/>
+    <circle cx="256" cy="164" r="2.8"/>
+    <circle cx="202" cy="186" r="2.2"/>
+    <circle cx="346" cy="202" r="3"/>
+    <circle cx="408" cy="188" r="2.6"/>
+    <circle cx="294" cy="208" r="2.6"/>
+    <circle cx="386" cy="238" r="2.4"/>
+    <circle cx="246" cy="242" r="2"/>
+  </g>
+</svg>
