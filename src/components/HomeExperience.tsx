@@ -583,6 +583,10 @@ export function HomeExperience({
 
     const scroller = runwayEl.closest(".overflow-y-auto") as HTMLElement | null;
 
+    // Sole decision between pinned and stacked story scenes; CSS follows data-stacked
+    const isStacked = (width: number, height: number) =>
+      reducedMotion || width < 640 || height < 520;
+
     const syncViewportSize = () => {
       const vpH =
         scroller && scroller.clientHeight > 0 ? scroller.clientHeight : window.innerHeight || 800;
@@ -590,13 +594,10 @@ export function HomeExperience({
         scroller && scroller.clientWidth > 0 ? scroller.clientWidth : window.innerWidth || 1280;
       stickyEl.style.height = `${vpH}px`;
       if (diagStickyEl && diagRunwayEl) {
-        if (vpW >= 640 && vpH >= 520) {
-          diagStickyEl.style.height = `${vpH}px`;
-          diagRunwayEl.style.height = "";
-        } else {
-          diagStickyEl.style.height = "auto";
-          diagRunwayEl.style.height = "auto";
-        }
+        const stacked = isStacked(vpW, vpH);
+        diagRunwayEl.toggleAttribute("data-stacked", stacked);
+        diagStickyEl.style.height = stacked ? "auto" : `${vpH}px`;
+        diagRunwayEl.style.height = stacked ? "auto" : "";
       }
     };
 
@@ -710,7 +711,7 @@ export function HomeExperience({
 
     const applyVisuals = (isReduced: boolean) => {
       const vp = getViewportMetrics();
-      const isStickyDiagonal = vp.width >= 640 && vp.height >= 520;
+      const stacked = isStacked(vp.width, vp.height);
       const p = smoothProgressRef.current;
 
       // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Staggered Character Scroll Reveal
@@ -844,7 +845,7 @@ export function HomeExperience({
         const sceneEl = diagSceneRefs.current[i];
         if (!sceneEl) continue;
 
-        if (!isStickyDiagonal || isReduced) {
+        if (stacked) {
           sceneEl.style.opacity = "1";
           sceneEl.style.transform = "none";
           sceneEl.style.pointerEvents = "auto";
