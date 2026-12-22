@@ -39,6 +39,8 @@ export type SigMember = {
   specialty?: string;
   photo?: string;
   photoPosition?: string;
+  photoScale?: number;
+  photoOrigin?: string;
 };
 
 const TEAM_PHOTOS: Record<string, string> = {
@@ -713,7 +715,15 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         role: "Web & App Co-Lead",
         photo: "/team/web-gowri-menon.jpg",
       },
-      { name: "Sai Anand", tier: "Core", role: "Web Master" },
+      {
+        name: "Sai Anand",
+        tier: "Core",
+        role: "Web Master",
+        photo: "/team/sai-anand.jpg",
+        photoPosition: "100% 80%",
+        photoScale: 1.38,
+        photoOrigin: "98% 56%",
+      },
       { name: "Ashwani Nanda", tier: "Member", photo: "/team/web-ashwani-nanda.jpg" },
       { name: "Devu Manoj", tier: "Member", photo: "/team/web-devu-manoj.jpg" },
       { name: "Sriha Gara", tier: "Member", photo: "/team/web-sriha-gara.jpg" },

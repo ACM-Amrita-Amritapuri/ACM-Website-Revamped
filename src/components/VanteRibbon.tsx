@@ -413,7 +413,7 @@ export function VanteRibbon({
             });
             const texture = new THREE.TextureLoader().load(src, (loadedTex) => {
               if (dead) {
-                loadedTex.dispose();
+                loadedTex?.dispose();
                 return;
               }
               const image = (loadedTex ?? texture).image as
