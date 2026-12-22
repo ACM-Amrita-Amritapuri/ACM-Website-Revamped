@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SIG_GROUPS } from "./sigs";
+import { SIG_GROUPS } from "@/lib/sigs";
 
 describe("SIG ribbon collection", () => {
   it("contains the four requested groups, each with its own image", () => {
