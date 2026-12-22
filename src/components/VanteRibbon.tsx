@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
-import { preloadNextbotScene } from "@/lib/splineNextbot";
+import { prefetchNextbotAssets } from "@/lib/splineNextbot";
 import {
   createSigLiquidBackground,
   type SigLiquidBackgroundController,
@@ -120,8 +120,7 @@ export function VanteRibbon({
       liquidBg?.handlePointerLeave();
     };
     const scroller = root.parentElement;
-    preloadNextbotScene();
-    void import("./SplineNextbot");
+    prefetchNextbotAssets();
     let lastPlayAttempt = 0;
     const playAll = () => {
       const now = performance.now();
@@ -363,7 +362,11 @@ export function VanteRibbon({
     const loop = () => {
       if (dead) return;
       for (const c of cards) {
-        if (c.video?.readyState && c.video.readyState >= 2 && c.mat.uniforms["ready"]?.value === 0) {
+        if (
+          c.video?.readyState &&
+          c.video.readyState >= 2 &&
+          c.mat.uniforms["ready"]?.value === 0
+        ) {
           const va = c.video.videoWidth / c.video.videoHeight,
             ca = CW / CH;
           if (va > 0) {
@@ -414,8 +417,7 @@ export function VanteRibbon({
                 return;
               }
               const image = (loadedTex ?? texture).image as
-                | { width?: number; height?: number }
-                | undefined;
+                { width?: number; height?: number } | undefined;
               if (image?.width && image.height) {
                 const va = image.width / image.height;
                 const ca = CW / CH;
