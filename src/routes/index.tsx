@@ -1,25 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AcmAppShell";
+import { buildOrganizationJsonLd, buildPageHead, buildWebSiteJsonLd } from "@/lib/seo";
+
+const HOME_TITLE = "ACM Amritapuri — Amrita ACM Student Chapter";
+const HOME_DESCRIPTION =
+  "ACM Student Chapter at Amrita Vishwa Vidyapeetham, Amritapuri — home to Special Interest Groups in AI, Web & App, Cyber, and Glitch, plus workshops, hackathons, research, and a thriving student computing community.";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "ACM Amritapuri — Fueling curiosity" },
-      {
-        name: "description",
-        content:
-          "ACM Amritapuri is where curious students build, research, compete, and shape what comes next.",
-      },
-      { name: "author", content: "ACM" },
-      { property: "og:title", content: "ACM Amritapuri — Fueling curiosity" },
-      {
-        property: "og:description",
-        content: "Explore ACM Amritapuri's SIGs, events, core team, faculty and alumni.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    buildPageHead({
+      title: HOME_TITLE,
+      description: HOME_DESCRIPTION,
+      path: "/",
+      keywords:
+        "ACM Amritapuri, Amrita ACM Student Chapter, ASEAM ACM, Amrita Vishwa Vidyapeetham, SIG AI, SIG Web, SIG Cyber, SIG Glitch, student coding club, hackathons, workshops",
+      imagePath: "/home/home-01.jpeg",
+      imageAlt: "ACM Amritapuri Student Chapter members and community showcase",
+      imageWidth: 1437,
+      imageHeight: 792,
+      jsonLd: [buildOrganizationJsonLd(), buildWebSiteJsonLd(HOME_DESCRIPTION)],
+    }),
   component: HomeRoute,
 });
 
