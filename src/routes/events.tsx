@@ -5,6 +5,7 @@ import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildPageHead,
+  ORGANIZATION_ID,
 } from "@/lib/seo";
 
 const EVENTS_TITLE = "Events & Workshops — ACM Amritapuri";
@@ -107,6 +108,7 @@ export const Route = createFileRoute("/events")({
                   },
                   organizer: {
                     "@type": "Organization",
+                    "@id": ORGANIZATION_ID,
                     name: "ACM Amritapuri",
                     url: buildAbsoluteUrl("/"),
                   },
@@ -118,6 +120,7 @@ export const Route = createFileRoute("/events")({
                   image: buildAbsoluteUrl(event.image),
                   publisher: {
                     "@type": "Organization",
+                    "@id": ORGANIZATION_ID,
                     name: "ACM Amritapuri",
                     url: buildAbsoluteUrl("/"),
                   },

@@ -6,6 +6,7 @@ import {
   buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildPageHead,
+  ORGANIZATION_ID,
 } from "@/lib/seo";
 
 const FACULTY_TITLE = "Faculty Mentors — ACM Amritapuri";
@@ -38,6 +39,8 @@ export const Route = createFileRoute("/faculty")({
               "@type": "CollegeOrUniversity",
               name: "Amrita Vishwa Vidyapeetham, Amritapuri Campus",
             },
+            worksFor: { "@id": ORGANIZATION_ID },
+            memberOf: { "@id": ORGANIZATION_ID },
           })),
         }),
         buildBreadcrumbJsonLd([

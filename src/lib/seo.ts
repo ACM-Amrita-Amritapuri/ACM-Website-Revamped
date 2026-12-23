@@ -1,3 +1,5 @@
+import { SIG_GROUPS } from "@/lib/sigs";
+
 export const SITE_URL = (
   (import.meta.env?.["VITE_SITE_URL"] as string | undefined)?.trim() || "https://aseam.acm.org"
 ).replace(/\/+$/, "");
@@ -6,6 +8,7 @@ export const SITE_NAME = "ACM Amritapuri";
 export const CHAPTER_FULL_NAME = "ACM Student Chapter, Amrita Vishwa Vidyapeetham, Amritapuri";
 export const CHAPTER_EMAIL = "acmchapter@am.amrita.edu";
 export const CHAPTER_AUTHOR = "ACM Amritapuri Student Chapter";
+export const CHAPTER_JOIN_URL = "https://aseam.acm.org/join";
 export const DEFAULT_ROBOTS =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
@@ -13,6 +16,20 @@ export const SOCIAL_LINKS = [
   "https://www.instagram.com/acm.amrita/",
   "https://www.linkedin.com/company/acm-student-chapter-amrita-amritapuri/",
   "https://github.com/ACM-Amrita-Amritapuri",
+] as const;
+
+export const CHAPTER_KNOWS_ABOUT = [
+  "Artificial Intelligence",
+  "Machine Learning",
+  "Large Language Models",
+  "Full-Stack Web Development",
+  "Mobile Application Development",
+  "Blockchain",
+  "Cloud Engineering",
+  "Cybersecurity",
+  "Capture The Flag",
+  "Game Development",
+  "Competitive Programming",
 ] as const;
 
 export interface CanonicalRoute {
@@ -37,6 +54,9 @@ export function buildAbsoluteUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return `${SITE_URL}${normalized}`;
 }
+
+export const ORGANIZATION_ID = buildAbsoluteUrl("/#organization");
+export const WEBSITE_ID = buildAbsoluteUrl("/#website");
 
 export function serializeJsonLd(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
@@ -137,12 +157,28 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
+    "@id": ORGANIZATION_ID,
     name: CHAPTER_FULL_NAME,
     alternateName: ["ACM Amritapuri", "ASEAM ACM", "ACM Amritapuri Student Chapter"],
+    description:
+      "Official student chapter of the Association for Computing Machinery (ACM) at Amrita Vishwa Vidyapeetham, Amritapuri Campus — built around self-education, group-based learning, and four Special Interest Groups (SIG AI, SIG Web & App, SIG Cyber, SIG Glitch).",
     url: buildAbsoluteUrl("/"),
     logo: buildAbsoluteUrl("/home/home-01.jpeg"),
     email: CHAPTER_EMAIL,
     sameAs: [...SOCIAL_LINKS],
+    knowsAbout: [...CHAPTER_KNOWS_ABOUT],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "chapter inquiries",
+      email: CHAPTER_EMAIL,
+      url: CHAPTER_JOIN_URL,
+    },
+    subOrganization: SIG_GROUPS.map((sig) => ({
+      "@type": "Organization",
+      name: sig.title.startsWith("SIG ") ? sig.title : `SIG ${sig.title}`,
+      description: sig.desc,
+      url: buildAbsoluteUrl("/sigs"),
+    })),
     parentOrganization: {
       "@type": "CollegeOrUniversity",
       name: "Amrita Vishwa Vidyapeetham, Amritapuri Campus",
@@ -170,11 +206,13 @@ export function buildWebSiteJsonLd(
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": WEBSITE_ID,
     name: SITE_NAME,
     alternateName: CHAPTER_FULL_NAME,
     url: buildAbsoluteUrl("/"),
     description,
     inLanguage: "en",
+    publisher: { "@id": ORGANIZATION_ID },
   };
 }
 
@@ -213,11 +251,8 @@ export function buildCollectionPageJsonLd({
     name,
     description,
     url: pageUrl,
-    isPartOf: {
-      "@type": "WebSite",
-      name: SITE_NAME,
-      url: buildAbsoluteUrl("/"),
-    },
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORGANIZATION_ID },
     ...(items && items.length > 0
       ? {
           mainEntity: {
@@ -231,5 +266,53 @@ export function buildCollectionPageJsonLd({
           },
         }
       : {}),
+  };
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export function buildFaqPageJsonLd(faqs: FaqItem[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: answer,
+      },
+    })),
+  };
+}
+
+export interface WebPageSpeakableJsonLdConfig {
+  name: string;
+  description: string;
+  path: string;
+  cssSelectors: string[];
+}
+
+export function buildWebPageSpeakableJsonLd({
+  name,
+  description,
+  path,
+  cssSelectors,
+}: WebPageSpeakableJsonLdConfig): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name,
+    description,
+    url: buildAbsoluteUrl(path),
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": ORGANIZATION_ID },
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: cssSelectors,
+    },
   };
 }
