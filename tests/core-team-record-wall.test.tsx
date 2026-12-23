@@ -76,21 +76,18 @@ describe("Core Team page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
 
-    const anirudhCover = screen.getByRole("button", { name: "Anirudh Suresh" });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Anirudh Suresh, Web & App Development Lead" }),
+    );
+    const anirudhCover = screen.getByRole("button", { name: /Anirudh Suresh's record/i });
     expect(anirudhCover.querySelector("img")).toHaveAttribute("src", "/team/anirudh.webp");
 
-    const gowriCover = screen.getByRole("button", { name: "Gowri Menon" });
+    fireEvent.click(screen.getByRole("button", { name: "Gowri Menon, Web & App Co-Lead" }));
+    const gowriCover = screen.getByRole("button", { name: /Gowri Menon's record/i });
     expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.jpg");
+    expect(screen.getByText("Web & App Co-Lead", { selector: ".rw-mono" })).toBeInTheDocument();
 
-    fireEvent.click(gowriCover);
-    expect(
-      screen.getByText("Gowri Menon", { selector: ".rw-caption .font-semibold" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Web & App Co-Lead", { selector: ".rw-caption div" }),
-    ).toBeInTheDocument();
-
-    expect(screen.getByRole("button", { name: "Poonguzhali" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Poonguzhaly" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Poonguzhali, Cyber Co-Lead" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Poonguzhaly/i })).not.toBeInTheDocument();
   });
 });

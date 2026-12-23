@@ -137,11 +137,14 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
       expect(frame.className).toContain("max-w-[860px]");
     });
 
-    // Clicking "Feature in 3D Queue" on the last faculty profile updates the queue
-    const featureButtons = within(detailsSection).getAllByRole("button", {
-      name: "Feature in 3D Queue",
+    const showcase = screen.getByRole("region", {
+      name: "Faculty 3D perspective showcase",
     });
-    fireEvent.click(featureButtons[5]!);
+
+    // Clicking the tab in the 3D showcase queue updates the featured faculty profile
+    fireEvent.click(
+      within(showcase).getByRole("tab", { name: `Feature ${FACULTY_DATA[5]!.name}` }),
+    );
     advanceFrames(18);
 
     expect(
@@ -149,9 +152,6 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     ).toBeInTheDocument();
 
     // Keyboard & Next button navigation
-    const showcase = screen.getByRole("region", {
-      name: "Faculty 3D perspective showcase",
-    });
     fireEvent.keyDown(showcase, { key: "ArrowRight" });
     advanceFrames(15);
     expect(

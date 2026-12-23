@@ -1,0 +1,16 @@
+{
+  "name": "ACM Amritapuri — Amrita ACM Student Chapter",
+  "short_name": "ACM Amritapuri",
+  "description": "Official web app of the ACM Student Chapter at Amrita Vishwa Vidyapeetham, Amritapuri — exploring SIGs, events, core team, faculty mentors, and alumni.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070a14",
+  "theme_color": "#070a14",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

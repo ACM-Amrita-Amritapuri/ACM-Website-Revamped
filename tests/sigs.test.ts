@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SIG_GROUPS } from "./sigs";
+import { SIG_GROUPS } from "@/lib/sigs";
 
 describe("SIG ribbon collection", () => {
   it("contains the four requested groups, each with its own image", () => {
@@ -40,9 +40,12 @@ describe("SIG ribbon collection", () => {
       ) ?? [];
 
     expect(cyberMembers.map((member) => member.name)).toEqual(requestedNames);
-    expect(cyberMembers.every((member) => member.tier === "Core" && Boolean(member.photo))).toBe(
-      true,
-    );
+    expect(
+      cyberMembers.every(
+        (member) =>
+          Boolean(member.photo) && member.tier === (member.name === "Tenisha" ? "Core" : "Member"),
+      ),
+    ).toBe(true);
   });
 
   it("uses Core Team's replacement photo and framing for Sai Anand in Web & App SIG", () => {

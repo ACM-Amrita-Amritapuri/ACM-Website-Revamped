@@ -202,7 +202,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
       >
         <div className="relative z-20 flex items-start justify-between px-5 pt-4">
           <div>
-            <div className="text-[16px] font-medium leading-tight text-white/95">Core Team</div>
+            <h1 className="text-[16px] font-medium leading-tight text-white/95">Core Team</h1>
             <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
           </div>
           <div className="rw-mono text-white/55">
@@ -508,7 +508,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
           {/* Top Header Chrome */}
           <div className="relative z-20 flex items-start justify-between px-7 pt-[20px]">
             <div>
-              <div className="text-[17px] font-medium leading-tight text-white/95">Core Team</div>
+              <h1 className="text-[17px] font-medium leading-tight text-white/95">Core Team</h1>
               <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
             </div>
 
@@ -663,7 +663,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                 className="absolute z-20 flex flex-wrap items-center gap-2"
                 style={{
                   left: narrow ? 20 : 32,
-                top: coverTop + coverSize + (narrow ? 22 : 34) - 24,
+                  top: coverTop + coverSize + (narrow ? 22 : 34) - 24,
                 }}
               >
                 <button

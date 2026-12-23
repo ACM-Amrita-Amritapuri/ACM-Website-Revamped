@@ -1,0 +1,276 @@
+# ACM Student Chapter, Amrita Vishwa Vidyapeetham, Amritapuri — Full Reference
+
+> Complete, verified, citation-ready reference for the ACM Student Chapter at Amrita Vishwa Vidyapeetham, Amritapuri Campus (Kollam, Kerala, India). Every fact below is drawn directly from the chapter website source data.
+
+## Chapter Overview
+
+- **Full Name**: ACM Student Chapter, Amrita Vishwa Vidyapeetham, Amritapuri
+- **Short Name**: ACM Amritapuri (also known as ASEAM ACM, ACM Amritapuri Student Chapter)
+- **Parent Institution**: Amrita Vishwa Vidyapeetham, Amritapuri Campus (https://www.amrita.edu/campus/amritapuri/)
+- **Parent Organization**: Association for Computing Machinery (https://www.acm.org/)
+- **Location**: Amritapuri, Clappana P.O., Kollam, Kerala 690525, India
+- **Website**: https://aseam.acm.org/
+- **Join URL**: https://aseam.acm.org/join
+- **Contact Email**: acmchapter@am.amrita.edu
+- **GitHub**: https://github.com/ACM-Amrita-Amritapuri
+- **LinkedIn**: https://www.linkedin.com/company/acm-student-chapter-amrita-amritapuri/
+- **Instagram**: https://www.instagram.com/acm.amrita/
+- **Learning Model**: Self-education, group-based learning, and hands-on Special Interest Groups (SIGs) spanning students across semesters S1 through S8.
+- **Notable Chapter Recognition**: ACM India Outstanding Chapter Activities Award 2025 (celebrated at the ACM India Annual Event, 14 February 2026, IIT Hyderabad).
+
+### Vision, Mission & Values
+
+- **Vision**: We envision a peaceful world where computing solves societal issues through skilled, self-motivated students.
+- **Mission**: Inspire computing students to excel creatively, making a profound positive impact on society.
+- **Values**: We back inclusive computer science education, emphasizing teamwork and problem-solving skills.
+
+### Chapter Impact Metrics
+
+- **08** Hackathon awards
+- **100+** Projects shipped
+- **26** Events hosted
+- **08** Research papers
+
+---
+
+## Special Interest Groups (SIGs)
+
+Canonical page: https://aseam.acm.org/sigs
+
+### 1. SIG AI — Artificial Intelligence (`AI / 01`)
+
+- **Summary**: Explore machine learning from beginner-friendly notebooks to vision, NLP, and deployable AI tools.
+- **Details**: From first models to research-grade systems — experiment, break things, and understand how AI works under the hood.
+- **Leadership**:
+  - Punit Raveendran — AI Lead (Core)
+  - Mohith Dande — AI Co-Lead (Core)
+  - Nishanth D — ACM Vice-Chair (Core)
+- **Domains & Tracks (5)**:
+  - **GenAI & LLMs**: Build and experiment with large language models, prompting, RAG systems, and agentic workflows. (`LLMs`, `RAG`, `LangChain`, `OpenAI`)
+  - **Reinforcement & Quantum AI**: Explore decision-making agents and emerging quantum approaches to optimization and learning. (`RL`, `Gym`, `Q-Learning`, `Quantum`)
+  - **NLP & Voice AI**: Work on language understanding, speech systems, and conversational AI pipelines. (`NLP`, `Speech`, `Transformers`, `Whisper`)
+  - **Computer Vision**: Design models that understand images and video for real-world applications. (`PyTorch`, `OpenCV`, `CNNs`, `YOLO`)
+  - **Robotics & Embodied AI**: Bridge AI with the physical world through robotics, sensors, and control systems. (`ROS`, `Sensors`, `Control`, `Embedded`)
+- **Notable Projects & Labs**:
+  - **LLM Playground**: Prompting, tool use, and reasoning edge-case exploration across language models. (`LLMs`, `RAG`)
+  - **Agent Experiments**: Autonomous multi-step loops and RAG workflows built inside the lab. (`Agents`, `LangChain`)
+  - **Vision Chaos**: Real-time perception, object detection, and edge Vision Transformer prototypes. (`PyTorch`, `YOLO`)
+  - **Voice Lab**: Speech recognition and conversational NLP pipelines using Whisper and Transformers. (`Whisper`, `NLP`)
+  - **RL & Robotics Sandbox**: Embodied control systems and decision-making agents bridging sensors and ROS. (`RL`, `ROS`)
+- **SIG Events**:
+  - Agentic AI — Workshop (Dec 2025)
+  - Epochon 2.0 — Hackathon (Feb 2025)
+- **Research Publications (2)**:
+  - *Lightweight Vision Transformers for Edge Devices* — ICVGIP 2025 (Dec 2025)
+  - *Attention Sparsity in Low-Resource NLP* — ACL Student Workshop (Jul 2025)
+- **Internships & Roles (16)**:
+  - Madan Gopal — AI Intern, SurveySparrow
+  - Lokesh Y — R&D Intern, Litmus7
+  - Nitish Reddy — SDE Intern, Amazon
+  - Sanjit Teja — ADSE, Relanto
+  - Kaushik K — SDE Intern, Amazon
+  - Manvath M — SDE Intern, Siemens
+  - Madhuri K — Product Manager Intern, Relatio
+  - Abhinav M — Prompt Engineer, AppViewX
+  - Vamsika — Research Intern, Wekan
+  - Joshitha — Research Intern, Wekan
+  - Punit — Research Intern, Wekan
+  - Vishwanath — Research Intern, Wekan
+  - Harshavardhan — Research Intern, Wekan
+  - Nishanth D — ADSE-2, Heapvue
+  - Govardhan — AI Intern, CCMB-Lacones
+  - Amrutha — LLM Ops Intern, CCMB-Lacones
+
+### 2. SIG Web & App — Web & App Development, Blockchain (`DEV / 03`)
+
+- **Summary**: Every app begins with an idea. Every website starts with a vision. We turn ideas into fast, impactful digital experiences.
+- **Details**: Design. Develop. Deploy. Spanning Full Stack Web, Mobile Apps, Blockchain smart contracts, and Cloud Engineering.
+- **Leadership**:
+  - Anirudh Suresh — Web & App Development Lead (Core)
+  - Gowri Menon — Web & App Co-Lead (Core)
+  - Sai Anand — Web Master (Core)
+- **Domains & Tracks (4)**:
+  - **Full Stack Development**: Design and build complete web applications from frontend interfaces to scalable backend services and databases. (`React`, `Node.js`, `PostgreSQL`)
+  - **Blockchain Development**: Develop decentralized applications, smart contracts, and secure Web3 solutions for the next generation of the internet. (`Solidity`, `Ethereum`, `Web3.js`)
+  - **App Development**: Build high-performance mobile applications with intuitive experiences for Android and iOS using modern frameworks. (`Flutter`, `React Native`, `Firebase`)
+  - **Cloud Engineering**: Deploy, manage, and scale applications using cloud infrastructure, containers, automation, and modern DevOps practices. (`AWS`, `Docker`, `Kubernetes`)
+- **Notable Shipped Projects (7)**:
+  - **Job Recommendation App**: AI-driven career matching platform. (`Flutter`)
+  - **Logbook Website**: Activity logging and team tracking. (`React`, `Node.js`)
+  - **Sustainable App (EcoTrack)**: Carbon footprint and eco tracking. (`Flutter`)
+  - **Recruitment Website**: Full-stack recruitment portal backed by PHP and PostgreSQL. (`React`, `PHP`, `PostgreSQL`)
+  - **Decentralized NFT Marketplace**: Smart-contract asset marketplace built on blockchain. (`Blockchain`, `Web3`)
+  - **Smart Automated Pumping System**: Live web control dashboard for automated pumping infrastructure. (`React`, `Node.js`)
+  - **Learning Management System**: Full LMS platform built on React, Go, MongoDB, Firebase & Google Cloud. (`React`, `Go`, `MongoDB`)
+- **Research Publications (4)**:
+  - *Explainable Transformer-Based Attention Network for Temporal Relation Modeling and Context-Aware Fine-Grained Video Captioning* — Accepted, TQCEBT’26 (2026), Author: Vignesh
+  - *Facial Expression Recognition Using Multi-Modal Deep Learning with Graph Attention Networks* — Accepted, ICCCNT, IIT Indore (2025), Author: Vignesh
+  - *Developing a Sustainable Solution for the Increase in Agricultural Production: A Case from Sera Village, Uttarakhand* — Accepted, SSRN (ICSRF 2025) (2025), Author: Keerthana
+  - *Analytical Assessment of Urban Waste-to-Energy Conversion and Biomass Power Potential* — Accepted, IEEE ICEARS 2026 (2026), Author: Keerthana
+- **Internships (5)**:
+  - Johan Rajesh — Flutter Developer, Amrita Create
+  - Anantha Krishnan — Flutter Developer, Amrita Create
+  - Jenica — Software Engineer Intern, ISRO-VSSC
+  - Aleena Sebastian — System Engineer Intern, Infineon
+  - Anantha Krishnan — Flutter Intern, SkyMax Value Tech
+
+### 3. SIG Cyber — Cyber Security (`CYBER / 02`)
+
+- **Summary**: Learn ethical hacking, digital forensics, web security, and the mindset needed to protect real systems.
+- **Details**: ACM Cyber turns curiosity into capability — building practical offensive and defensive skills for CTFs, research, and industry.
+- **Leadership**:
+  - Semin — Cyber Lead (Core)
+  - Poonguzhali — Cyber Co-Lead (Core)
+  - Tenisha — Core Member (Core)
+  - Rajmohith — Core Member (Core)
+- **Domains & Tracks (4)**:
+  - **Web Security**: Hunt hidden weaknesses in web apps, from OWASP flaws to bug bounty methodology and penetration testing. (`OWASP`, `Burp`, `Auth`)
+  - **Cryptography**: Master modern encryption, ciphers, hashing, signatures, and protocol security. (`Crypto`, `Hashing`, `RSA`)
+  - **Digital Forensics**: Trace attackers, inspect packet captures, and recover evidence in incident response investigations. (`Wireshark`, `Linux`, `OSINT`)
+  - **Reversing & Pwn**: Dissect binaries to uncover malware behavior, ransomware mechanics, and low-level vulnerabilities. (`pwn`, `rev`, `CTF`)
+- **Notable Projects (6)**:
+  - **WebFuzzer**: Custom coverage-guided web fuzzing engine for automated crash discovery and bug hunting. (`Fuzzing`, `Python`)
+  - **CrumbJack**: Session hijacking research tool extracting and converting browser cookies for security testing. (`Session Security`, `Python`)
+  - **IDS DoS Firewall**: Real-time intrusion detection script monitoring packet rates to flag and mitigate DoS traffic. (`IDS`, `Networking`)
+  - **Epochon - GreenEra**: Precision farming platform tackling crop disease diagnosis at scale. (`Hackathon`, `ML`)
+  - **Fingerprint Deepfake Detection**: Deep learning detector for silicone, 3D-printed, and AI-generated fingerprint spoofs. (`Deep Learning`, `Biometrics`)
+  - **Ransomware Simulation**: Safe, sandboxed simulation teaching encryption, key handling, and incident response. (`Malware Sim`, `Security`)
+- **Competition Wins & Rankings**:
+  - TECHNOIR CTF — National Runner-up
+  - IIT Madras Embedded CTF — Top 10 team in India
+  - Kerala Police Dome CTF — Runner-up
+  - Buffer CTF — Top 4 nationally; Anokha CTF — 4th place
+  - Top 15% globally in CTFs; TryHackMe Top 8%; Top 5 TECHASHY (IIT Kottayam)
+  - HackToLearn Best Girls Team (Jeevita); Epochon 3rd Place (Nandana); COCON '23 Adversary CTF (Akhil Menon)
+- **SIG Events & Collaborations**:
+  - Active Directory: Identity Management — Workshop covering security principals, GPO precedence, and Windows authentication.
+  - ISEA MeitY Initiative: Foundations of Cybersecurity — Joint workshop with CISAI under ISEA Phase-III, MeitY featuring live digital safety demos.
+- **Research Publications (2)**:
+  - *A Chaos Game Representation Approach for Genome Analysis* — International Conference (2026), Author: Rushik
+  - *Federated Learning-Based Secure Access Control in IoMT Systems* — IEEE Publication (2026), Author: Neha Manoj
+- **Internships & Security Placements**:
+  - Vasudev — Web Security Intern, xTREEM Multimedia
+  - Semin — Cyber Security Intern, Inlighn Tech
+  - Mohith — Cyber Security Intern, Oasis Infobyte
+  - Anvesh — Cyber Security Intern, Amroha Police Cyber Security
+  - Akhil Menon — Product Security Engineer, Groww
+  - Neha Manoj — Research Intern, Ericsson
+  - Vasudev — Security Researcher Intern, Breachsimrange
+  - Aadithyan Raju — Intern, Bosch Global Software Technologies
+  - Vipin Venu — Senior Security Researcher, Innspark
+
+### 4. SIG Glitch — ACM Glitch · Game Dev (`GAME / 04`)
+
+- **Summary**: Go from your first game engine project to shipping playable worlds — gameplay, AI, graphics, multiplayer, and optimization.
+- **Details**: The world doesn't remember software — it remembers experiences. ACM Glitch is where creators become game & simulation engineers.
+- **Leadership**:
+  - Parth — Glitch Lead (Core)
+- **Domains & Skill Trees (6)**:
+  - **Gameplay Programming**: Build mechanics, combat systems, inventories, movement, and core loop logic. (`C#`, `C++`, `Unity`)
+  - **Game AI**: Create intelligent NPCs using pathfinding, behavior trees, state machines, and procedural logic. (`Behavior Trees`, `Pathfinding`, `FSMs`)
+  - **Level Design**: Design immersive worlds, puzzles, progression systems, and memorable player flow. (`World Building`, `Puzzles`)
+  - **Graphics & Shaders**: Explore lighting, rendering pipelines, VFX, post-processing, and custom shaders. (`Shaders`, `VFX`, `Rendering`)
+  - **Multiplayer Systems**: Build online games with state sync, matchmaking, and low-latency networking. (`Networking`, `Sync`, `Matchmaking`)
+  - **Optimization**: Profile frame times, memory budgets, streaming systems, and scalable engine architecture. (`Profiling`, `Perf`)
+- **Playable Builds (5)**:
+  - **Brick Breaker**: Arcade classic reimagined with glowing neon aesthetics, custom collision physics, and scaling levels. (`Arcade`, `Unity`, `C#`)
+  - **Gravity Flip**: Reflex platformer driven by real-time physics vector manipulation and gravity inversion. (`2D Platformer`, `Mechanics`, `Unity`)
+  - **Shadow Memory**: Tactical grid puzzle focused on procedural memory validation and movement array tracking. (`Puzzle`, `Grid-Based`, `C#`)
+  - **Asteroid Blast**: Space shooter handling momentum shifts, object transforms, and projectile hit detection. (`Space Shooter`, `Arcade`, `2D`)
+  - **Death Strike**: 3D third-person fantasy RPG sandbox showcasing atmospheric lighting and character mechanics. (`3D RPG`, `Unreal Engine`, `Graphics`)
+- **Competition Wins**:
+  - Evolumin National Level Hackathon — Top 10 National Finalists (Team Cobra · Bussa Surya)
+- **Engine Arsenal & Tools**: Unity, Unreal Engine, Godot, C#, C++, Blender, Git & GitHub, Aseprite.
+- **Career Pathways**: Game Development, Graphics Engineering, AR/VR, Simulation Engineering, Software Engineering, Open Source.
+
+---
+
+## Flagship Events & Workshops
+
+Canonical page: https://aseam.acm.org/events
+
+1. **ACM Ideathon** (2025–2026) — *Ideation & Innovation Event*: An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.
+2. **ACM India Annual Event** (14 February 2026, IIT Hyderabad) — *Annual Chapter Recognition*: A celebration of the Amritapuri ACM Student Chapter's achievements, bringing members together for recognition, awards, and the wider ACM community.
+3. **Active Directory Workshop** (2025–2026) — *Cybersecurity Workshop*: Exploring Active Directory identity management, Managed and Group Managed Service Accounts (MSA & gMSA), and Kerberos Key Distribution Center (KDC) authentication.
+4. **Agentic AI Workshop** (2025–2026) — *AI & Agents Workshop*: Interactive session on building autonomous AI agents and connecting models to real-world tools through the Model Context Protocol (MCP).
+5. **Bridge Course 2.0** (2025–2026) — *First-Year Foundation Program*: Hands-on foundation program introducing incoming students to the command line, Git and GitHub workflows, and core computing skills alongside ACM mentors.
+6. **Cyber Trends** (2025–2026) — *Cybersecurity Session*: Session exploring modern cybersecurity trends and social engineering threats, equipping students to recognize and defend against evolving attack techniques.
+7. **Debugging Session** (2025–2026) — *Competitive Coding & Lab Session*: Hands-on lab session focused on debugging code, tracing logic errors, and solving algorithmic challenges together.
+8. **EpochOn 2.0** (2025–2026) — *Innovation & Build Event*: "The Next Evolution Begins" — teams collaborating in the labs, building solutions, and presenting their work for recognition.
+
+---
+
+## Core Team Leadership
+
+Canonical page: https://aseam.acm.org/core
+
+1. **Anaswara A** — Chair (Core Committee)
+2. **Sanjay** — Vice Chair (SIG AI)
+3. **Nishanth** — Vice Chair (SIG AI)
+4. **Sreelaya** — Secretary (Core Committee)
+5. **Punit** — Treasurer & SIG AI Lead (SIG AI)
+6. **Sai Anand** — Web Master (SIG Web & App)
+7. **Anirudh Suresh** — Web & App Development Lead (SIG Web & App)
+8. **Semin** — Cyber SIG Lead (SIG Cyber)
+9. **Parth** — SIG Glitch Lead (SIG Glitch)
+10. **Mohith Dande** — AI Co-Lead (SIG AI)
+11. **Gowri Menon** — Web & App Co-Lead (SIG Web & App)
+12. **Poonguzhali** — Cyber Co-Lead (SIG Cyber)
+13. **Rajmohith** — Cyber Core Member (SIG Cyber)
+14. **Tenisha** — Cyber Core Member (SIG Cyber)
+
+---
+
+## Faculty Mentors
+
+Canonical page: https://aseam.acm.org/faculty
+
+1. **Mr. P.K Binu** — Faculty Sponsor (ACM Amritapuri)
+2. **Dr. Swaminathan J** — Executive Committee Member (ACM Amritapuri)
+3. **Dr. Geetha M** — Executive Committee Member (ACM Amritapuri)
+4. **Dr. Gopakumar G** — Executive Committee Member (ACM Amritapuri)
+5. **Dr. Lekshmi S. Nair** — Executive Committee Member (ACM Amritapuri)
+6. **Shalu Murali** — Executive Committee Member (ACM Amritapuri)
+
+---
+
+## Alumni Batches
+
+Canonical page: https://aseam.acm.org/alumni
+
+### Batch 2025–26 (Era IV · 12 members)
+Vasu (Chair / Cyber Lead), Johan Rajesh (Vice Chair / App & Web Head), Abinav Manoj (Vice Chair), Ananthakrishnan S (Webmaster / Treasurer), Keerthana (Secretary), Advyth (AI Lead), Vaishnav (App Development Lead), Ghanasyam (Web Development Lead), Abhinav G Nair (Glitch Lead), Aditi S (Media Lead), Vignesh (2025–26 Batch), Karthik Kishor (Alumni Member).
+
+### Batch 2024–25 (Era III · 7 members)
+Akhil Menon M, Hari G Narayan, Gowri P Shenoy, Ajan S, Lokesh Yarramallu, Surya Kiran, Navneeth N (Alumni Advisors).
+
+### Batch 2023–24 (Era II · 10 members)
+Adithya S Nair (Chair), Akarsh S Nair (Vice Chair), Aadithyan Raju (Secretary), Dhruv R Krishnan (SIG AI Lead), A P Krishna (SIG AI Co-Lead), Maanav Thalapilly (SIG CP Lead), Kisor G (SIG Glitch Lead), Athul Gireesh (Social Media Manager), Gautham Krishna (Design Lead), Ashwin Sabu (Design Co-Lead).
+
+### Batch 2022–23 (Era I · 5 members)
+R Neeraja Anand (AI Lead), Aby Stalin (Creative Head), Sudhin S (Competitive Programming Lead), Akhil S Kumar (Web Lead), Vipin Venu (Cybersecurity Lead).
+
+---
+
+## Frequently Asked Questions
+
+**What is ACM Amritapuri?**
+ACM Amritapuri is the official student chapter of the Association for Computing Machinery (ACM) at Amrita Vishwa Vidyapeetham, Amritapuri Campus (Kollam, Kerala, India). It is built around self-education, group-based learning, and four Special Interest Groups spanning students across S1 through S8.
+
+**How do I join ACM Amritapuri?**
+Students can join the chapter via the official membership link at https://aseam.acm.org/join or contact the chapter at acmchapter@am.amrita.edu.
+
+**What are the four Special Interest Groups (SIGs) at ACM Amritapuri?**
+The chapter runs four SIGs: SIG AI (GenAI/LLMs, NLP, Computer Vision, RL/Quantum AI, Robotics), SIG Web & App (Full Stack Web, Mobile Apps, Blockchain, Cloud Engineering), SIG Cyber (Web Security, Cryptography, Digital Forensics, Reversing & Pwn), and SIG Glitch (Gameplay Programming, Game AI, Level Design, Graphics & Shaders, Multiplayer Systems, Optimization).
+
+**What events and workshops does ACM Amritapuri host?**
+Flagship chapter events and workshops include ACM Ideathon, EpochOn 2.0, Agentic AI Workshop, Active Directory Workshop, Bridge Course 2.0, Cyber Trends, Debugging Session, and participation in the ACM India Annual Event. In total, the chapter has hosted 26+ events.
+
+**What awards and research outcomes has the chapter achieved?**
+ACM Amritapuri has earned 8+ hackathon awards, shipped 100+ projects, published 8+ research papers (including acceptances at ICVGIP 2025, ACL Student Workshop 2025, TQCEBT'26, IEEE ICEARS 2026, ICCCNT IIT Indore, ICSRF 2025, and IEEE publications), and won the ACM India Outstanding Chapter Activities Award 2025.
+
+**Who leads ACM Amritapuri?**
+The chapter is led by a 14-member student Core Team (chaired by Anaswara A) and guided by 6 faculty mentors led by Faculty Sponsor Mr. P.K Binu.
+
+**How can I contact ACM Amritapuri?**
+Reach out via email at acmchapter@am.amrita.edu, or follow official channels on GitHub (https://github.com/ACM-Amrita-Amritapuri), LinkedIn (https://www.linkedin.com/company/acm-student-chapter-amrita-amritapuri/), and Instagram (https://www.instagram.com/acm.amrita/).
