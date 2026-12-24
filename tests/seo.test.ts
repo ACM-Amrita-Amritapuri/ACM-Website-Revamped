@@ -49,6 +49,7 @@ function toPublicFilePath(url: string): string {
 
 describe("SEO utilities", () => {
   it("builds normalized absolute URLs and passes through external URLs", () => {
+    expect(SITE_URL).toBe("https://acm-amritapuri.vercel.app");
     expect(buildAbsoluteUrl("/")).toBe(`${SITE_URL}/`);
     expect(buildAbsoluteUrl("/sigs")).toBe(`${SITE_URL}/sigs`);
     expect(buildAbsoluteUrl("events")).toBe(`${SITE_URL}/events`);
@@ -94,7 +95,7 @@ describe("Static SEO files", () => {
 
     const content = fs.readFileSync(robotsPath, "utf-8");
     expect(content).toContain("Allow: /");
-    expect(content).toContain("Sitemap: https://aseam.acm.org/sitemap.xml");
+    expect(content).toContain("Sitemap: https://acm-amritapuri.vercel.app/sitemap.xml");
   });
 
   it("provides a valid site.webmanifest with required metadata", () => {

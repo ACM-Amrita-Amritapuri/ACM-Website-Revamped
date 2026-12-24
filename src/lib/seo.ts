@@ -1,7 +1,8 @@
 import { SIG_GROUPS } from "@/lib/sigs";
 
 export const SITE_URL = (
-  (import.meta.env?.["VITE_SITE_URL"] as string | undefined)?.trim() || "https://aseam.acm.org"
+  (import.meta.env?.["VITE_SITE_URL"] as string | undefined)?.trim() ||
+  "https://acm-amritapuri.vercel.app"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "ACM Amritapuri";
@@ -9,6 +10,7 @@ export const CHAPTER_FULL_NAME = "ACM Student Chapter, Amrita Vishwa Vidyapeetha
 export const CHAPTER_EMAIL = "acmchapter@am.amrita.edu";
 export const CHAPTER_AUTHOR = "ACM Amritapuri Student Chapter";
 export const CHAPTER_JOIN_URL = "https://aseam.acm.org/join";
+export const CHAPTER_REDIRECT_URL = "https://aseam.acm.org/";
 export const DEFAULT_ROBOTS =
   "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
 
@@ -165,7 +167,7 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
     url: buildAbsoluteUrl("/"),
     logo: buildAbsoluteUrl("/home/home-01.jpeg"),
     email: CHAPTER_EMAIL,
-    sameAs: [...SOCIAL_LINKS],
+    sameAs: [CHAPTER_REDIRECT_URL, ...SOCIAL_LINKS],
     knowsAbout: [...CHAPTER_KNOWS_ABOUT],
     contactPoint: {
       "@type": "ContactPoint",
