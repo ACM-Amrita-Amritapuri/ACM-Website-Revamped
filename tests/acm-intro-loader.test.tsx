@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetIntroLoaderStateForTests } from "@/components/AcmAppShell";
-import { AcmIntroLoader } from "@/components/AcmIntroLoader";
+import { preloadPage, resetIntroLoaderStateForTests } from "@/components/AcmAppShell";
+import { AcmIntroLoader, preloadIntroThree } from "@/components/AcmIntroLoader";
 import { SearchAnimation } from "@/components/SearchAnimation";
 import { routeTree } from "@/routeTree.gen";
 
@@ -141,12 +141,12 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: "Core Team" }));
+    fireEvent.click(within(nav).getByRole("link", { name: "Core Team" }));
     await waitFor(() => {
       expect(screen.getByLabelText("Core team record shelf")).toBeInTheDocument();
     });
 
-    fireEvent.click(within(nav).getByRole("button", { name: "Home" }));
+    fireEvent.click(within(nav).getByRole("link", { name: "Home" }));
     await waitFor(() => {
       expect(screen.getByText(/Fueling curiosity\./i)).toBeInTheDocument();
     });
@@ -212,5 +212,38 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     const logoView = render(<AcmIntroLoader onComplete={vi.fn()} />);
     logoView.unmount();
     expect(cancelSpy).toHaveBeenCalled();
+  });
+
+  it("loads three dynamically via preloadIntroThree and preloads lazy route pages", async () => {
+    const threeMod = await preloadIntroThree();
+    expect(typeof threeMod.Scene).toBe("function");
+    expect(typeof threeMod.WebGLRenderer).toBe("function");
+
+    await expect(preloadPage("home")).resolves.toBeUndefined();
+    await expect(preloadPage("about")).resolves.toBeUndefined();
+    await expect(preloadPage("events")).resolves.toBeUndefined();
+    await expect(preloadPage("team")).resolves.toBeUndefined();
+    await expect(preloadPage("faculty")).resolves.toBeUndefined();
+    await expect(preloadPage("alumni")).resolves.toBeUndefined();
+  });
+
+  it("falls back cleanly when WebGL context exists but WebGLRenderer throws", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((type: string) => {
+      if (type === "webgl2" || type === "webgl") return {} as WebGLRenderingContext;
+      return null;
+    }) as typeof HTMLCanvasElement.prototype.getContext);
+
+    const onComplete = vi.fn();
+    render(<AcmIntroLoader onComplete={onComplete} />);
+
+    // Wait for dynamic import("three") to settle; WebGLRenderer will throw in jsdom -> SVG fallback renders
+    await waitFor(() => {
+      expect(screen.getByRole("img", { name: "ACM Student Chapter 3D logo" })).toBeInTheDocument();
+    });
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/AcmAppShell";
+import { AppShell, preloadPage, registerPreloadedPage } from "@/components/AcmAppShell";
+import { RecordWall } from "@/components/RecordWall";
 import {
   buildAbsoluteUrl,
   buildBreadcrumbJsonLd,
@@ -60,9 +61,11 @@ export const Route = createFileRoute("/core")({
         ]),
       ],
     }),
+  loader: () => preloadPage("team"),
   component: CoreRoute,
 });
 
 function CoreRoute() {
+  registerPreloadedPage("team", RecordWall);
   return <AppShell routePage="team" />;
 }

@@ -44,6 +44,7 @@ export function fetchNextbotSceneBuffer(): Promise<ArrayBuffer> {
 }
 
 export function prefetchNextbotAssets() {
+  if (import.meta.env.SSR) return;
   preloadNextbotScene();
   void fetchNextbotSceneBuffer().catch(() => {});
   void import("@splinetool/runtime").catch(() => {});

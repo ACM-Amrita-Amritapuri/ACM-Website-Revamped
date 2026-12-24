@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/AcmAppShell";
+import { AppShell, preloadPage, registerPreloadedPage } from "@/components/AcmAppShell";
+import { EventGallery } from "@/components/EventGallery";
 import {
   buildAbsoluteUrl,
   buildBreadcrumbJsonLd,
@@ -133,9 +134,11 @@ export const Route = createFileRoute("/events")({
         ]),
       ],
     }),
+  loader: () => preloadPage("events"),
   component: EventsRoute,
 });
 
 function EventsRoute() {
+  registerPreloadedPage("events", EventGallery);
   return <AppShell routePage="events" />;
 }

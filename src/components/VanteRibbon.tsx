@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
@@ -41,6 +41,7 @@ export function VanteRibbon({
   const line1 = useRef<HTMLDivElement>(null),
     line2 = useRef<HTMLDivElement>(null),
     labels = useRef<Array<HTMLButtonElement | null>>([]);
+  const [webglFailed, setWebglFailed] = useState(false);
   useEffect(() => {
     const root = track.current,
       view = stage.current,
@@ -96,10 +97,25 @@ export function VanteRibbon({
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const mobileQuery = window.matchMedia("(max-width: 767px), (pointer: coarse)");
     let isMobile = mobileQuery.matches;
+    let scheduleLoop: (() => void) | null = null;
+    const wake = () => {
+      scheduleLoop?.();
+    };
     const syncMobileState = () => {
       isMobile = mobileQuery.matches;
       if (bgGl) bgGl.style.display = isMobile ? "none" : "block";
       if (bgFallback) bgFallback.style.display = isMobile ? "block" : "none";
+      if (isMobile) {
+        if (liquidBg) {
+          liquidBg.dispose();
+          liquidBg = null;
+        }
+      } else if (renderer && bgGl && !liquidBg) {
+        liquidBg = createSigLiquidBackground(bgGl, undefined, () => {
+          wake();
+        });
+        liquidBg?.resize(W, H);
+      }
     };
     syncMobileState();
     const updatePointer = (event: PointerEvent) => {
@@ -107,9 +123,13 @@ export function VanteRibbon({
       const nx = (event.clientX - rect.left) / Math.max(1, rect.width);
       const ny = (event.clientY - rect.top) / Math.max(1, rect.height);
       liquidBg?.handlePointerMove(nx, 1 - ny);
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch") {
+        wake();
+        return;
+      }
       cursor.targetX = Math.max(-1, Math.min(1, (nx - 0.5) * 2));
       cursor.targetY = Math.max(-1, Math.min(1, (ny - 0.5) * 2));
+      wake();
     };
     const onPointerMove = (event: PointerEvent) => {
       updatePointer(event);
@@ -118,6 +138,7 @@ export function VanteRibbon({
       cursor.targetX = 0;
       cursor.targetY = 0;
       liquidBg?.handlePointerLeave();
+      wake();
     };
     const scroller = root.parentElement;
     prefetchNextbotAssets();
@@ -138,6 +159,7 @@ export function VanteRibbon({
         target = mix(0.1, 1, scrollProgress);
       }
       playAll();
+      wake();
     };
     const build = () => {
       const pts: THREE.Vector3[] = [];
@@ -209,8 +231,9 @@ export function VanteRibbon({
       asp = W / H;
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setSize(W, H, false);
+      const prevLiquid = liquidBg;
       syncMobileState();
-      if (!isMobile) liquidBg?.resize(W, H);
+      if (!isMobile && liquidBg && liquidBg === prevLiquid) liquidBg.resize(W, H);
       camera.aspect = asp;
       camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : 35;
       camera.updateProjectionMatrix();
@@ -220,8 +243,9 @@ export function VanteRibbon({
       read();
     };
     const ribbon = (c: (typeof cards)[number], head: number) => {
-      const pos = c.geo.attributes.position,
-        centre = head - c.i * STEP;
+      const pos = c.geo.attributes["position"];
+      if (!pos) return;
+      const centre = head - c.i * STEP;
       for (let y = 0; y <= NY; y++)
         for (let x = 0; x <= NX; x++) {
           const k = y * (NX + 1) + x;
@@ -234,8 +258,9 @@ export function VanteRibbon({
     };
     const land = (c: (typeof cards)[number], q: number) => {
       const g = grid(c.i),
-        pos = c.geo.attributes.position,
-        dx = (g.c - (cols - 1) / 2) * 1.2,
+        pos = c.geo.attributes["position"];
+      if (!pos) return;
+      const dx = (g.c - (cols - 1) / 2) * 1.2,
         dy = g.r < rows / 2 ? 1 : -1,
         ox = dx * g.vw * 0.62 * (1 - q),
         oy = dy * g.vh * (g.c === 1 ? 0.95 : 0.34) * (1 - q),
@@ -286,15 +311,21 @@ export function VanteRibbon({
       const cursorY = reducedMotion.matches ? 0 : cursor.targetY;
       cursor.x += (cursorX - cursor.x) * 0.08;
       cursor.y += (cursorY - cursor.y) * 0.08;
+      if (Math.abs(cursorX - cursor.x) < 0.0005) cursor.x = cursorX;
+      if (Math.abs(cursorY - cursor.y) < 0.0005) cursor.y = cursorY;
+      const cursorMoving = cursor.x !== cursorX || cursor.y !== cursorY;
       const normScroll = clamp((p - 0.1) / 0.9);
+      let liquidActive = false;
       if (isMobile) {
         if (bgFallback) bgFallback.style.opacity = "1";
       } else {
-        liquidBg?.update({
-          timeSec: performance.now() * 0.001,
-          scrollProgress: normScroll,
-          reducedMotion: reducedMotion.matches,
-        });
+        liquidActive = Boolean(
+          liquidBg?.update({
+            timeSec: performance.now() * 0.001,
+            scrollProgress: normScroll,
+            reducedMotion: reducedMotion.matches,
+          }),
+        );
       }
       camera.position.set(cursor.x * 0.3, -cursor.y * 0.2, 0);
       camera.rotation.set(-cursor.y * 0.025, cursor.x * 0.04, 0);
@@ -323,6 +354,7 @@ export function VanteRibbon({
         }
       });
       renderer?.render(scene, camera);
+      return cursorMoving || liquidActive;
     };
     const ray = new THREE.Raycaster(),
       ndc = new THREE.Vector2();
@@ -360,7 +392,8 @@ export function VanteRibbon({
       if (sig) onNavigateRef.current(sig.id);
     };
     const loop = () => {
-      if (dead) return;
+      raf = 0;
+      if (dead || document.hidden) return;
       for (const c of cards) {
         if (
           c.video?.readyState &&
@@ -377,8 +410,34 @@ export function VanteRibbon({
       }
       p += (target - p) * 0.1;
       if (Math.abs(target - p) < 0.00005) p = target;
-      render();
+      const keepAnimating = render();
+      const scrollMoving = Math.abs(target - p) >= 0.00005;
+      const hasPlayingVideo = cards.some((c) =>
+        Boolean(c.video && !c.video.paused && !c.video.ended && c.video.readyState >= 2),
+      );
+      if (keepAnimating || scrollMoving || hasPlayingVideo) {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    scheduleLoop = () => {
+      if (dead || document.hidden || raf !== 0) return;
       raf = requestAnimationFrame(loop);
+    };
+    const onVisibilityChange = () => {
+      if (dead) return;
+      if (document.hidden) {
+        if (raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else {
+        wake();
+      }
+    };
+    const onMediaChange = () => {
+      if (dead) return;
+      syncMobileState();
+      wake();
     };
     const onPointerDown = (event: PointerEvent) => {
       playAll();
@@ -386,7 +445,6 @@ export function VanteRibbon({
     };
     const init = async () => {
       try {
-        liquidBg = bgGl ? createSigLiquidBackground(bgGl) : null;
         renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
         renderer.setClearColor(0, 0);
         renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -424,6 +482,7 @@ export function VanteRibbon({
                 mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
                 mat.uniforms["ready"]!.value = 1;
               }
+              wake();
             });
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.minFilter = THREE.LinearFilter;
@@ -470,6 +529,7 @@ export function VanteRibbon({
             mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
             if (mat.uniforms["ready"]) mat.uniforms["ready"].value = 1;
             void video.play().catch(() => {});
+            wake();
           };
           video.addEventListener("loadeddata", onVideoReady);
           video.addEventListener("canplay", onVideoReady);
@@ -489,20 +549,29 @@ export function VanteRibbon({
         view.addEventListener("pointerleave", onPointerLeave, { passive: true });
         scroller?.addEventListener("scroll", read, { passive: true });
         window.addEventListener("resize", resize);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        mobileQuery.addEventListener("change", onMediaChange);
+        reducedMotion.addEventListener("change", onMediaChange);
         if (scroller) {
           scrollerResizeObserver = new ResizeObserver(resize);
           scrollerResizeObserver.observe(scroller);
         }
         read();
-        loop();
+        wake();
       } catch (err) {
         console.error("Vante video ribbon initialization failed", err);
+        if (!dead) {
+          if (bgFallback) bgFallback.style.display = "block";
+          if (bgGl) bgGl.style.display = "none";
+          setWebglFailed(true);
+        }
       }
     };
     void init();
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
+      raf = 0;
       view.removeEventListener("click", clickCard);
       view.removeEventListener("pointerdown", onPointerDown);
       view.removeEventListener("pointermove", onPointerMove);
@@ -510,6 +579,9 @@ export function VanteRibbon({
       scroller?.removeEventListener("scroll", read);
       scrollerResizeObserver?.disconnect();
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      mobileQuery.removeEventListener("change", onMediaChange);
+      reducedMotion.removeEventListener("change", onMediaChange);
       liquidBg?.dispose();
       cards.forEach((c) => {
         if (c.video) {
@@ -527,57 +599,89 @@ export function VanteRibbon({
   return (
     <div
       className="vante-track"
+      data-fallback={webglFailed ? "true" : undefined}
       ref={(element) => {
         track.current = element;
       }}
     >
-      <main className="vante-stage" ref={stage}>
+      <section className="vante-stage" aria-label="Special Interest Groups" ref={stage}>
         <div className="vante-bg-static" ref={bgStatic} aria-hidden="true" />
         <canvas className="vante-bg-canvas" ref={bgCanvas} aria-hidden="true" />
-        <h1 className="vante-heading" aria-label="Our SIGs">
-          <div
-            className="vante-hl"
-            ref={line1}
-            style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
-          >
-            <span>OUR</span>
+        {webglFailed ? (
+          <div className="vante-fallback">
+            <h1 className="vante-fallback-heading">Our SIGs</h1>
+            <div className="vante-fallback-grid">
+              {SIG_GROUPS.map((sig) => (
+                <article className="vante-fallback-card" key={sig.id}>
+                  <img
+                    className="vante-fallback-img"
+                    src={sig.image}
+                    alt={sig.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="vante-fallback-body">
+                    <h2 className="vante-fallback-title">{sig.title}</h2>
+                    <button
+                      type="button"
+                      className="vante-fallback-btn"
+                      onClick={() => onNavigateRef.current(sig.id)}
+                    >
+                      Explore {sig.title}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <div
-            className="vante-hl"
-            ref={line2}
-            style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
-          >
-            <span>SIGS</span>
-          </div>
-        </h1>
-        <canvas className="vante-canvas" ref={canvas} />
-        <div className="vante-card-labels" aria-label="SIG navigation">
-          {WORK.map((sig, i) => (
-            <button
-              type="button"
-              className="vante-card-label"
-              key={sig.title}
-              ref={(el) => {
-                labels.current[i] = el;
-              }}
-              aria-label={`Open ${sig.title} page`}
-              aria-disabled={!ready.current}
-              tabIndex={ready.current ? 0 : -1}
-              onClick={() => {
-                if (ready.current) onNavigateRef.current(sig.id);
-              }}
-              onKeyDown={(e) => {
-                if (ready.current && (e.key === "Enter" || e.key === " ")) {
-                  e.preventDefault();
-                  onNavigateRef.current(sig.id);
-                }
-              }}
-            >
-              {/* Keep the card clickable without a visible title overlay. */}
-            </button>
-          ))}
-        </div>
-      </main>
+        ) : (
+          <>
+            <h1 className="vante-heading" aria-label="Our SIGs">
+              <div
+                className="vante-hl"
+                ref={line1}
+                style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
+              >
+                <span>OUR</span>
+              </div>
+              <div
+                className="vante-hl"
+                ref={line2}
+                style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
+              >
+                <span>SIGS</span>
+              </div>
+            </h1>
+            <canvas className="vante-canvas" ref={canvas} />
+            <div className="vante-card-labels" aria-label="SIG navigation">
+              {WORK.map((sig, i) => (
+                <button
+                  type="button"
+                  className="vante-card-label"
+                  key={sig.title}
+                  ref={(el) => {
+                    labels.current[i] = el;
+                  }}
+                  aria-label={`Open ${sig.title} page`}
+                  aria-disabled={!ready.current}
+                  tabIndex={ready.current ? 0 : -1}
+                  onClick={() => {
+                    if (ready.current) onNavigateRef.current(sig.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (ready.current && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onNavigateRef.current(sig.id);
+                    }
+                  }}
+                >
+                  {/* Keep the card clickable without a visible title overlay. */}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

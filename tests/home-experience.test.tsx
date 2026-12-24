@@ -1,11 +1,12 @@
+import { Profiler } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AmritaCampusAsciiCanvas,
   getCampusAspectScale,
   getCampusCameraForProgress,
 } from "@/components/AmritaCampusAsciiStage";
 import { HomeExperience } from "@/components/HomeExperience";
-import DecryptedText from "@/components/DecryptedText";
 
 const STATS = [
   ["08", "Hackathon awards"],
@@ -272,6 +273,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
     )) {
       expect(Number(ch.style.opacity)).toBe(0);
+      expect(ch.className).not.toContain("will-change-transform");
     }
     expect(bottomWords).toHaveLength(4);
     for (const bw of bottomWords) {
@@ -512,6 +514,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       scenes[1]!.querySelectorAll<HTMLElement>("[data-kinetic-char]"),
     );
     expect(kineticChars.length).toBeGreaterThan(10);
+    expect(kineticChars[0]!.className).not.toContain("will-change-transform");
     expect(kineticChars[0]!.style.transform).toContain("skewX(0.00deg)");
 
     scrollTopSim = 3592;
@@ -583,8 +586,27 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(scenes[0]!.querySelector("h1")?.className).toContain("acm-home-heading");
     expect(scenes[1]!.querySelector("h3")?.className).toContain("acm-home-heading");
 
-    fireEvent.click(screen.getByRole("button", { name: "Meet the team" }));
+    const meetTeamLink = screen.getByRole("link", { name: "Meet the team" });
+    expect(meetTeamLink).toHaveAttribute("href", "/core");
+    const ctrlMeetTeam = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+    });
+    meetTeamLink.dispatchEvent(ctrlMeetTeam);
+    expect(ctrlMeetTeam.defaultPrevented).toBe(false);
+    expect(onNavigate).not.toHaveBeenCalled();
+
+    fireEvent.click(meetTeamLink);
     expect(onNavigate).toHaveBeenCalledWith("team");
+
+    const exploreSigsLink = screen.getByRole("link", { name: "Explore SIGs" });
+    expect(exploreSigsLink).toHaveAttribute("href", "/sigs");
+    const seeEventsLinks = screen.getAllByRole("link", { name: "See events ›" });
+    expect(seeEventsLinks).toHaveLength(2);
+    for (const link of seeEventsLinks) {
+      expect(link).toHaveAttribute("href", "/events");
+    }
 
     // Mobile (< 640px) switches diagonal runway to natural stacked height & clears kinetic offsets
     Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 390 });
@@ -629,6 +651,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const card = dialog.lastElementChild as HTMLElement;
     expect(card.className).toContain("acm-popup-pop");
     expect(card.className).toContain("max-w-[min(94vw,1120px)]");
+    expect(card.className).not.toContain("backdrop-blur-xl");
 
     const layoutGrid = card.lastElementChild as HTMLElement;
     expect(layoutGrid.className).toContain("sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)]");
@@ -639,8 +662,8 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const photoImg = screen.getByAltText(
       /ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage/i,
     );
-    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.jpg");
-    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.jpg");
+    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.webp");
+    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.webp");
     expect(textImg.className).toContain("object-contain");
     expect(photoImg.className).toContain("object-contain");
     expect(photoImg.className).toContain("sm:max-h-[80dvh]");
@@ -678,64 +701,203 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     ).not.toBeInTheDocument();
   });
 
-  it("decrypts Starts sequentially on reveal without translating its position", () => {
-    vi.useFakeTimers();
-    const ioCallbacks: IntersectionObserverCallback[] = [];
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        constructor(cb: IntersectionObserverCallback) {
-          ioCallbacks.push(cb);
-        }
-        observe() {}
-        disconnect() {}
-        unobserve() {}
-      },
-    );
+  it("moves focus into the award popup, traps Tab inside it, and restores focus on close", () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "Before popup";
+    document.body.appendChild(trigger);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
 
-    const { container, rerender, unmount } = render(
-      <DecryptedText
-        text="Starts"
-        animateOn="inViewHover"
-        effect="scramble"
-        sequential
-        revealDirection="start"
-        speed={50}
-        maxIterations={10}
-        startWhen={false}
-      />,
-    );
+    render(<HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />);
 
-    const visual = container.querySelector('[aria-hidden="true"]') as HTMLElement;
-    expect(visual.textContent).not.toBe("Starts");
+    const closeBtn = screen.getByRole("button", { name: "Close popup" });
+    expect(document.activeElement).toBe(closeBtn);
 
-    act(() => {
-      for (const cb of ioCallbacks) {
-        cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
-      }
+    const tabEvent = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    window.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
     });
-    // Still scrambled while startWhen is false
-    expect(visual.textContent).not.toBe("Starts");
+    window.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
 
-    rerender(
-      <DecryptedText
-        text="Starts"
-        animateOn="inViewHover"
-        effect="scramble"
-        sequential
-        revealDirection="start"
-        speed={50}
-        maxIterations={10}
-        startWhen
-      />,
+    fireEvent.click(closeBtn);
+    expect(document.activeElement).toBe(trigger);
+
+    trigger.remove();
+  });
+
+  it("does not throw if the previously focused element is removed before popup closes", () => {
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    render(<HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />);
+    trigger.remove();
+
+    expect(() => fireEvent.keyDown(window, { key: "Escape" })).not.toThrow();
+  });
+
+  it("drives canvas imperatively on scroll without re-rendering HomeExperience, batches edges without shadowBlur, and redraws on reducedMotion or snapshot changes", () => {
+    const strokeSpy = vi.fn();
+    const clearRectSpy = vi.fn();
+    const drawImageSpy = vi.fn();
+    let maxShadowBlur = 0;
+
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => {
+      const ctx = {
+        setTransform: vi.fn(),
+        clearRect: clearRectSpy,
+        save: vi.fn(),
+        restore: vi.fn(),
+        translate: vi.fn(),
+        rotate: vi.fn(),
+        scale: vi.fn(),
+        drawImage: drawImageSpy,
+        createRadialGradient: () => ({ addColorStop: vi.fn() }),
+        fillRect: vi.fn(),
+        fillText: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        closePath: vi.fn(),
+        fill: vi.fn(),
+        stroke: strokeSpy,
+        globalAlpha: 1,
+        fillStyle: "",
+        strokeStyle: "",
+        font: "",
+        textBaseline: "top",
+        lineCap: "round",
+        lineJoin: "round",
+        lineWidth: 1,
+        _shadowBlur: 0,
+        get shadowBlur() {
+          return this._shadowBlur;
+        },
+        set shadowBlur(v: number) {
+          this._shadowBlur = v;
+          if (v > maxShadowBlur) maxShadowBlur = v;
+        },
+      };
+      return ctx as unknown as CanvasRenderingContext2D;
+    });
+
+    // 1. HomeExperience does not re-render when scrolling through the runway
+    let homeCommits = 0;
+    const { container, unmount } = render(
+      <div className="overflow-y-auto" style={{ height: 800 }}>
+        <Profiler
+          id="home"
+          onRender={() => {
+            homeCommits += 1;
+          }}
+        >
+          <HomeExperience showPopup={false} stats={STATS} goals={GOALS} onNavigate={vi.fn()} />
+        </Profiler>
+      </div>,
     );
 
-    act(() => {
-      vi.advanceTimersByTime(450);
-    });
-    expect(visual.textContent).toBe("Starts");
+    const scroller = container.firstElementChild as HTMLElement;
+    const blueprintRunway = screen.getByLabelText("ACM Amritapuri campus architecture showcase");
+    const blueprintSticky = blueprintRunway.firstElementChild as HTMLElement;
+    const canvas = container.querySelector("[data-amrita-ascii-canvas]") as HTMLCanvasElement;
 
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
+    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintSticky, "offsetHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintRunway, "offsetHeight", { configurable: true, value: 2200 });
+
+    let scrollTopSim = 0;
+    const mockRect = (top: number, height: number): DOMRect => ({
+      top,
+      left: 0,
+      width: 1280,
+      height,
+      right: 1280,
+      bottom: top + height,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(scroller, "getBoundingClientRect").mockImplementation(() => mockRect(0, 800));
+    vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(() => mockRect(0, 800));
+    vi.spyOn(blueprintRunway, "getBoundingClientRect").mockImplementation(() =>
+      mockRect(-scrollTopSim, 2200),
+    );
+
+    const commitsBeforeScroll = homeCommits;
+    strokeSpy.mockClear();
+    maxShadowBlur = 0;
+
+    for (const nextScroll of [120, 420, 900, 1260]) {
+      scrollTopSim = nextScroll;
+      fireEvent.scroll(scroller);
+      advanceFrames(12, 50);
+    }
+
+    expect(homeCommits).toBe(commitsBeforeScroll);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("building");
+    expect(maxShadowBlur).toBe(0);
     unmount();
-    vi.useRealTimers();
+
+    // 2. Direct AmritaCampusAsciiCanvas: batched strokes (<= 7 per frame), array reuse, and redraw on reducedMotion/snapshot
+    strokeSpy.mockClear();
+    clearRectSpy.mockClear();
+    drawImageSpy.mockClear();
+    const renderHandle: { current: ((p: number) => void) | null } = { current: null };
+
+    const { rerender } = render(
+      <AmritaCampusAsciiCanvas renderRef={renderHandle} reducedMotion={false} />,
+    );
+
+    act(() => {
+      renderHandle.current?.(0.8);
+    });
+    const strokesForOneFrame = strokeSpy.mock.calls.length;
+    expect(strokesForOneFrame).toBeGreaterThan(0);
+    expect(strokesForOneFrame).toBeLessThanOrEqual(7);
+    expect(maxShadowBlur).toBe(0);
+
+    // Changing carriedLogoSnapshot at p=0 redraws using the snapshot canvas
+    act(() => {
+      renderHandle.current?.(0);
+    });
+    const fakeSnap = document.createElement("canvas");
+    fakeSnap.width = 400;
+    fakeSnap.height = 300;
+    clearRectSpy.mockClear();
+    drawImageSpy.mockClear();
+    rerender(
+      <AmritaCampusAsciiCanvas
+        renderRef={renderHandle}
+        carriedLogoSnapshot={fakeSnap}
+        reducedMotion={false}
+      />,
+    );
+    expect(clearRectSpy).toHaveBeenCalled();
+    expect(drawImageSpy).toHaveBeenCalled();
+
+    // Toggling reducedMotion redraws immediately into building phase
+    clearRectSpy.mockClear();
+    rerender(
+      <AmritaCampusAsciiCanvas
+        renderRef={renderHandle}
+        carriedLogoSnapshot={fakeSnap}
+        reducedMotion={true}
+      />,
+    );
+    expect(clearRectSpy).toHaveBeenCalled();
+    expect(screen.getByLabelText(/CAD campus architecture/i)).toHaveAttribute(
+      "data-amrita-ascii-canvas",
+      "building",
+    );
   });
 });
