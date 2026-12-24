@@ -421,19 +421,34 @@ function AppShellView({
   const [minimized, setMinimized] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return true;
-    const saved = window.localStorage.getItem("acm-theme");
-    return saved ? saved === "dark" : true;
-  });
+  const [dark, setDark] = useState(true);
+  const [themeHydrated, setThemeHydrated] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const navToolbarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("acm-theme");
+    } catch {
+      saved = null;
+    }
+    if (saved === "light" || saved === "dark") {
+      setDark(saved === "dark");
+    }
+    setThemeHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!themeHydrated) return;
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
-    window.localStorage.setItem("acm-theme", dark ? "dark" : "light");
-  }, [dark]);
+    try {
+      window.localStorage.setItem("acm-theme", dark ? "dark" : "light");
+    } catch {
+      // Storage may be blocked or unavailable
+    }
+  }, [dark, themeHydrated]);
 
   const current = controller.tabs.find((t) => t.id === controller.activeId) ?? controller.tabs[0]!;
   // When mounted inside TanStack Router, routePage is authoritative except for internal SIG detail tabs under /sigs.
