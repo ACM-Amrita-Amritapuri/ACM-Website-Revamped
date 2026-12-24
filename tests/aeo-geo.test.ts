@@ -157,6 +157,8 @@ describe("JSON-LD entity graph and AEO/GEO schemas", () => {
     const org = schemas.find((s) => s["@type"] === "EducationalOrganization");
     expect(org).toBeDefined();
     expect(org?.["@id"]).toBe(ORGANIZATION_ID);
+    expect(org?.["logo"]).toBe(buildAbsoluteUrl("/team/acm-blue-white.png"));
+    expect(fs.existsSync(path.join(PUBLIC_DIR, "team/acm-blue-white.png"))).toBe(true);
     expect(org?.["sameAs"]).toContain(CHAPTER_REDIRECT_URL);
     expect(org?.["sameAs"]).toContain("https://aseam.acm.org/");
     expect(Array.isArray(org?.["knowsAbout"])).toBe(true);
