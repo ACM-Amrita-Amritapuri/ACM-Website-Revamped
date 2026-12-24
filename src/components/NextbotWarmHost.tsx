@@ -12,7 +12,16 @@ import {
   type ReactNode,
 } from "react";
 
-const LazySplineNextbot = lazy(() => import("./SplineNextbot"));
+type SplineNextbotProps = {
+  active?: boolean;
+  onLoad?: () => void;
+};
+
+const ServerSplineNextbotFallback = (_props: SplineNextbotProps) => null;
+
+const LazySplineNextbot = import.meta.env.SSR
+  ? ServerSplineNextbotFallback
+  : lazy(() => import("./SplineNextbot"));
 
 interface NextbotWarmContextValue {
   frameNode: HTMLDivElement | null;
