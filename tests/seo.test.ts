@@ -19,7 +19,12 @@ import { Route as AlumniRoute } from "@/routes/alumni";
 
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 
-type MetaEntry = Record<string, string | undefined>;
+type MetaEntry = {
+  title?: string;
+  name?: string;
+  property?: string;
+  content?: string;
+};
 type LinkEntry = { rel?: string; href?: string };
 type ScriptEntry = { type?: string; children?: string };
 type HeadOutput = {

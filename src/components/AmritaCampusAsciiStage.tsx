@@ -1204,7 +1204,14 @@ export function AmritaCampusAsciiCanvas({
         ctx.font = `600 ${Math.round(cellH * 0.92)}px "JetBrains Mono", ui-monospace, monospace`;
         ctx.textBaseline = "top";
 
-        const buckets: Record<string, Array<{ x: number; y: number; ch: string }>> = {
+        type AsciiGlyph = { x: number; y: number; ch: string };
+        const buckets: {
+          dim: AsciiGlyph[];
+          mid: AsciiGlyph[];
+          bright: AsciiGlyph[];
+          accentSoft: AsciiGlyph[];
+          accentBright: AsciiGlyph[];
+        } = {
           dim: [],
           mid: [],
           bright: [],
