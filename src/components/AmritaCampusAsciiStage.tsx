@@ -1172,7 +1172,7 @@ export function AmritaCampusAsciiCanvas({
                 }
 
                 const inSignageFrieze = absX < 2.95 && wy > 3.45 && wy < 5.05 && wz > 1.65;
-                const bayPhase = ((localCoord * 0.96 + 0.5) % 1 + 1) % 1;
+                const bayPhase = (((localCoord * 0.96 + 0.5) % 1) + 1) % 1;
                 const isWindow =
                   !inSignageFrieze &&
                   Math.abs(localCoord) < maxHalfSpan &&
@@ -1552,11 +1552,7 @@ export function AmritaCampusAsciiCanvas({
 
   return (
     <>
-      <div
-        ref={buildingWrapRef}
-        data-blueprint-building-wrap
-        className="absolute inset-0"
-      >
+      <div ref={buildingWrapRef} data-blueprint-building-wrap className="absolute inset-0">
         <canvas
           ref={canvasRef}
           aria-label={ariaLabel}

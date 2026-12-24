@@ -124,9 +124,7 @@ function FacultyProfileFrame({
             </p>
           </div>
 
-          <div className="pt-1">
-            
-          </div>
+          <div className="pt-1"></div>
         </div>
       </div>
     </article>
