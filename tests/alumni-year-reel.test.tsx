@@ -136,7 +136,11 @@ describe("AlumniYearReel", () => {
     expect(companiesContainer.className).toContain("rounded-xl");
     const rows = companiesContainer.querySelectorAll("[data-company-row]");
     expect(rows).toHaveLength(3);
-    expect(companiesContainer.querySelectorAll("[data-company-logo]")).toHaveLength(16);
+    const companyLogos = companiesContainer.querySelectorAll("[data-company-logo] img");
+    expect(companyLogos).toHaveLength(16);
+    for (const img of Array.from(companyLogos)) {
+      expect(img.getAttribute("src")).toMatch(/^\/alumni-logos\/.+\.webp$/);
+    }
 
     for (const cohort of COHORTS) {
       const button = screen.getByRole("button", { name: cohort.year });
@@ -247,6 +251,130 @@ describe("AlumniYearReel", () => {
       }
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it("pauses in hidden tabs, rests after hover speed and mix settle, and renders on demand under reduced motion", () => {
+    const onSelectYear = vi.fn();
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+
+    const { unmount } = render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+    expect(rafQueue).toHaveLength(1);
+
+    // Hide tab -> pauses rAF
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(0);
+
+    // Show tab -> resumes rAF
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(1);
+
+    // Hover card 0: stays running while speed and hoverMix ease, then settles to 0 queued rAFs
+    const card0 = screen.getByRole("button", { name: "2025-26" });
+    const slot0 = card0.parentElement!;
+    fireEvent.mouseEnter(card0);
+    advanceFrames(20, 2);
+    expect(rafQueue).toHaveLength(1);
+
+    for (let i = 0; i < 80 && rafQueue.length > 0; i++) {
+      advanceFrames(20, 1);
+    }
+    expect(rafQueue).toHaveLength(0);
+    expect(slot0.style.transform).toContain("scale(1.0850)");
+
+    // Leaving hover wakes the marquee again
+    fireEvent.mouseLeave(card0);
+    expect(rafQueue).toHaveLength(1);
+    unmount();
+
+    // Under prefers-reduced-motion: no continuous rAF loop, hover updates on demand
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    try {
+      render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+      expect(rafQueue).toHaveLength(0);
+
+      const reducedCard = screen.getByRole("button", { name: "2025-26" });
+      const reducedSlot = reducedCard.parentElement!;
+      fireEvent.mouseEnter(reducedCard);
+      expect(rafQueue).toHaveLength(0);
+      expect(reducedSlot.style.transform).toContain("scale(1.0850)");
+
+      fireEvent.mouseLeave(reducedCard);
+      expect(rafQueue).toHaveLength(0);
+      expect(reducedSlot.style.transform).not.toContain("scale(1.0850)");
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
+
+  it("preloads only the primary cohort on mount and other cohorts on hover or focus", () => {
+    const preloadedSrcs: string[] = [];
+    const OriginalImage = window.Image;
+    class TrackingImage {
+      decoding = "";
+      set src(value: string) {
+        preloadedSrcs.push(value);
+      }
+    }
+    vi.stubGlobal("Image", TrackingImage);
+
+    const uniqueCohorts: AlumniYearCardData[] = [
+      { year: "2029-30", count: 2, photos: ["/preload-test/p0-a.webp", "/preload-test/p0-b.webp"] },
+      { year: "2028-29", count: 2, photos: ["/preload-test/p1-a.webp", "/preload-test/p1-b.webp"] },
+      { year: "2027-28", count: 1, photos: ["/preload-test/p2-a.webp"] },
+    ];
+
+    try {
+      render(<AlumniYearReel cohorts={uniqueCohorts} onSelectYear={vi.fn()} />);
+
+      // On mount, only the primary cohort's photos are preloaded
+      expect(preloadedSrcs).toEqual(["/preload-test/p0-a.webp", "/preload-test/p0-b.webp"]);
+
+      // Hovering cohort 1 preloads its photos (and not cohort 2)
+      fireEvent.mouseEnter(screen.getByRole("button", { name: "2028-29" }));
+      expect(preloadedSrcs).toEqual([
+        "/preload-test/p0-a.webp",
+        "/preload-test/p0-b.webp",
+        "/preload-test/p1-a.webp",
+        "/preload-test/p1-b.webp",
+      ]);
+
+      // Focusing cohort 2 preloads its photos
+      fireEvent.focus(screen.getByRole("button", { name: "2027-28" }));
+      expect(preloadedSrcs).toEqual([
+        "/preload-test/p0-a.webp",
+        "/preload-test/p0-b.webp",
+        "/preload-test/p1-a.webp",
+        "/preload-test/p1-b.webp",
+        "/preload-test/p2-a.webp",
+      ]);
+    } finally {
+      vi.stubGlobal("Image", OriginalImage);
     }
   });
 });

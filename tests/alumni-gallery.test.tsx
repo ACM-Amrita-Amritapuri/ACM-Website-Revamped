@@ -349,11 +349,11 @@ describe("AlumniPage integration across all four year tabs", () => {
     vi.unstubAllGlobals();
   });
 
-  it("waits for year click, opens each year independently, and returns cleanly on Back", () => {
+  it("waits for year click, opens each year independently, and returns cleanly on Back", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Alumni" }));
+    fireEvent.click(screen.getByRole("link", { name: "Alumni" }));
 
     const yearCounts: Array<[string, number]> = [
       ["2025-26", 12],
@@ -362,13 +362,16 @@ describe("AlumniPage integration across all four year tabs", () => {
       ["2022-23", 5],
     ];
 
+    expect(
+      await screen.findByRole("button", { name: "2025-26" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     for (const [year] of yearCounts) {
       expect(screen.getByRole("button", { name: year })).toBeInTheDocument();
     }
     const card2025 = screen.getByRole("button", { name: "2025-26" });
     const card2025Imgs = Array.from(card2025.querySelectorAll("img"));
     expect(card2025Imgs).toHaveLength(12);
-    expect(card2025Imgs.some((el) => el.getAttribute("src") === "/team/karthik-kishor.jpg")).toBe(
+    expect(card2025Imgs.some((el) => el.getAttribute("src") === "/team/karthik-kishor.webp")).toBe(
       true,
     );
     const preGalleryImgs = screen.getAllByRole("img");
@@ -379,12 +382,16 @@ describe("AlumniPage integration across all four year tabs", () => {
     for (const [year, expectedCount] of yearCounts) {
       fireEvent.click(screen.getByRole("button", { name: year }));
 
-      const gallery = screen.getByRole("region", { name: `${year} Alumni 3D Gallery` });
+      const gallery = await screen.findByRole(
+        "region",
+        { name: `${year} Alumni 3D Gallery` },
+        { timeout: 5000 },
+      );
       expect(gallery).toBeInTheDocument();
       expect(screen.queryByText(new RegExp(`1 / ${expectedCount}`))).not.toBeInTheDocument();
       expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();
       if (year === "2025-26") {
-        expect(gallery.querySelector('image[href="/team/alumni-2025-26.jpg"]')).toBeNull();
+        expect(gallery.querySelector('image[href="/team/alumni-2025-26.webp"]')).toBeNull();
         expect(screen.queryByText("ACM Alumnus")).not.toBeInTheDocument();
       }
 

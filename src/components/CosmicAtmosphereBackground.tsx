@@ -115,6 +115,18 @@ export function CosmicAtmosphereBackground({
         ? true
         : document.documentElement.classList.contains("dark"));
     let rafId = 0;
+    let inView = true;
+    let running = false;
+
+    const shouldRun = () => !reducedMotion && inView && !document.hidden;
+
+    const stopLoop = () => {
+      running = false;
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     const syncDimensions = () => {
       const rect = container.getBoundingClientRect();
@@ -190,17 +202,37 @@ export function CosmicAtmosphereBackground({
     };
 
     const renderLoop = (now: number) => {
+      rafId = 0;
+      if (!shouldRun()) {
+        running = false;
+        return;
+      }
       drawFrame(now);
-      if (!reducedMotion) {
+      rafId = requestAnimationFrame(renderLoop);
+    };
+
+    const startLoop = (renderNow = false) => {
+      if (!shouldRun()) return;
+      if (renderNow) {
+        drawFrame(performance.now());
+      }
+      if (!running && rafId === 0) {
+        running = true;
         rafId = requestAnimationFrame(renderLoop);
+      }
+    };
+
+    const syncLoop = () => {
+      if (shouldRun()) {
+        startLoop(true);
+      } else {
+        stopLoop();
       }
     };
 
     syncDimensions();
     drawFrame(performance.now());
-    if (!reducedMotion) {
-      rafId = requestAnimationFrame(renderLoop);
-    }
+    startLoop(false);
 
     const onResize = () => {
       syncDimensions();
@@ -208,6 +240,25 @@ export function CosmicAtmosphereBackground({
         drawFrame(performance.now());
       }
     };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[entries.length - 1];
+              if (!entry) return;
+              inView = entry.isIntersecting;
+              syncLoop();
+            },
+            { threshold: 0 },
+          )
+        : null;
+    io?.observe(container);
+
+    const onVisibilityChange = () => {
+      syncLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
     ro?.observe(container);
@@ -225,7 +276,9 @@ export function CosmicAtmosphereBackground({
     mo?.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       ro?.disconnect();
       mo?.disconnect();
       window.removeEventListener("resize", onResize);

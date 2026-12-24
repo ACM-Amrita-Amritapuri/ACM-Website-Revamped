@@ -165,7 +165,7 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
     description:
       "Official student chapter of the Association for Computing Machinery (ACM) at Amrita Vishwa Vidyapeetham, Amritapuri Campus — built around self-education, group-based learning, and four Special Interest Groups (SIG AI, SIG Web & App, SIG Cyber, SIG Glitch).",
     url: buildAbsoluteUrl("/"),
-    logo: buildAbsoluteUrl("/home/home-01.jpeg"),
+    logo: buildAbsoluteUrl("/team/acm-blue-white.png"),
     email: CHAPTER_EMAIL,
     sameAs: [CHAPTER_REDIRECT_URL, ...SOCIAL_LINKS],
     knowsAbout: [...CHAPTER_KNOWS_ABOUT],

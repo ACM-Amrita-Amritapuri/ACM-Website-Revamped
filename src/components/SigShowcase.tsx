@@ -89,7 +89,7 @@ type TunnelMemberCard = {
   name: string;
   role: string;
   photo: string;
-  photoPosition?: string;
+  photoPosition?: string | undefined;
   x: number;
   y: number;
   zStart: number;
@@ -530,17 +530,17 @@ export function SigShowcase({
         }
       }
 
-      if (isAiSig && nextIntroVisible !== introVisibleRef.current) {
-        introVisibleRef.current = nextIntroVisible;
-        setIntroVisible(nextIntroVisible);
-      }
-
       if (!isAiSig) {
         const zoomPhase = Math.max(0, (s - 0.22) / 0.1);
         consoleMotionRef.current.px = animRef.current.px;
         consoleMotionRef.current.py = animRef.current.py;
         consoleMotionRef.current.scrollU = introU;
         consoleMotionRef.current.scale = 1 + zoomPhase * 2.2;
+      }
+
+      if (nextIntroVisible !== introVisibleRef.current) {
+        introVisibleRef.current = nextIntroVisible;
+        setIntroVisible(nextIntroVisible);
       }
 
       // Act 2 (00:01 - 00:02): s in [0.23 .. 1.0] -> Members fly forward from Z-depth
@@ -835,11 +835,11 @@ export function SigShowcase({
             </div>
             <div className="sv-prism-wrap">
               {sig.id === "sig-glitch" ? (
-                <GlitchConsole3D motionRef={consoleMotionRef} />
+                <GlitchConsole3D motionRef={consoleMotionRef} active={introVisible} />
               ) : sig.id === "sig-cyber" ? (
-                <CyberLock3D motionRef={consoleMotionRef} />
+                <CyberLock3D motionRef={consoleMotionRef} active={introVisible} />
               ) : sig.id === "sig-web" ? (
-                <WebPhone3D motionRef={consoleMotionRef} />
+                <WebPhone3D motionRef={consoleMotionRef} active={introVisible} />
               ) : (
                 <NextbotSlot visible={introVisible} />
               )}

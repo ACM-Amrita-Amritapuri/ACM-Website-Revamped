@@ -19,7 +19,12 @@ import { Route as AlumniRoute } from "@/routes/alumni";
 
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 
-type MetaEntry = Record<string, string | undefined>;
+type MetaEntry = {
+  title?: string;
+  name?: string;
+  property?: string;
+  content?: string;
+};
 type LinkEntry = { rel?: string; href?: string };
 type ScriptEntry = { type?: string; children?: string };
 type HeadOutput = {
@@ -121,6 +126,12 @@ describe("Static SEO files", () => {
     expect(manifest.background_color).toBe("#070a14");
     expect(manifest.theme_color).toBe("#070a14");
     expect(manifest.icons.length).toBeGreaterThan(0);
+    expect(manifest.icons.some((i) => i.src === "/icon-192.png" && i.sizes === "192x192")).toBe(
+      true,
+    );
+    expect(manifest.icons.some((i) => i.src === "/icon-512.png" && i.sizes === "512x512")).toBe(
+      true,
+    );
     for (const icon of manifest.icons) {
       expect(fs.existsSync(path.join(PUBLIC_DIR, icon.src.replace(/^\/+/, "")))).toBe(true);
     }
@@ -155,7 +166,33 @@ describe("Root route head()", () => {
     expect(links.some((link) => link.rel === "manifest" && link.href === "/site.webmanifest")).toBe(
       true,
     );
-    expect(links.some((link) => link.rel === "apple-touch-icon")).toBe(true);
+    expect(
+      links.some(
+        (link) => link.rel === "apple-touch-icon" && link.href === "/apple-touch-icon.png",
+      ),
+    ).toBe(true);
+    expect(links.some((link) => link.rel === "icon" && link.href === "/icon-192.png")).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, "apple-touch-icon.png"))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, "icon-192.png"))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, "icon-512.png"))).toBe(true);
+
+    const fontLinks = links.filter(
+      (link) =>
+        link.rel === "stylesheet" && link.href?.startsWith("https://fonts.googleapis.com/css2"),
+    );
+    expect(fontLinks).toHaveLength(1);
+    const fontHref = fontLinks[0]?.href ?? "";
+    for (const family of [
+      "Abril+Fatface",
+      "DM+Mono",
+      "JetBrains+Mono",
+      "Manrope",
+      "Newsreader",
+      "Oswald",
+    ]) {
+      expect(fontHref).toContain(family);
+    }
+    expect(fontHref).not.toContain("Inter");
   });
 });
 

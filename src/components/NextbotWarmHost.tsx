@@ -11,9 +11,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { prefetchNextbotAssets } from "@/lib/splineNextbot";
 
-const LazySplineNextbot = lazy(() => import("./SplineNextbot"));
+type SplineNextbotProps = {
+  active?: boolean;
+  onLoad?: () => void;
+};
+
+const ServerSplineNextbotFallback = (_props: SplineNextbotProps) => null;
+
+const LazySplineNextbot = import.meta.env.SSR
+  ? ServerSplineNextbotFallback
+  : lazy(() => import("./SplineNextbot"));
 
 interface NextbotWarmContextValue {
   frameNode: HTMLDivElement | null;
@@ -32,33 +40,6 @@ export function NextbotWarmProvider({ children }: { children: ReactNode }) {
   const [isReady, setIsReady] = useState(false);
   const [frameNode, setFrameNode] = useState<HTMLDivElement | null>(null);
   const [offscreenHost, setOffscreenHost] = useState<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const runPrefetch = () => {
-      if (cancelled) return;
-      prefetchNextbotAssets();
-    };
-
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
-      cancelIdleCallback?: (handle: number) => void;
-    };
-
-    if (typeof idleWindow.requestIdleCallback === "function") {
-      const idleId = idleWindow.requestIdleCallback(runPrefetch, { timeout: 1500 });
-      return () => {
-        cancelled = true;
-        idleWindow.cancelIdleCallback?.(idleId);
-      };
-    }
-
-    const timerId = window.setTimeout(runPrefetch, 1500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timerId);
-    };
-  }, []);
 
   const handleLoad = useCallback(() => {
     setIsReady(true);

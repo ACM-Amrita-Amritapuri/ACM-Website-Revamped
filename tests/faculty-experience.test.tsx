@@ -161,4 +161,71 @@ describe("FacultyExperience 3D queue & alternating full-screen profiles", () => 
     unmount();
     expect(window.cancelAnimationFrame).toHaveBeenCalled();
   });
+
+  it("renders on demand without looping under prefers-reduced-motion and pauses in hidden tabs", () => {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+
+    // 1. Hidden tab pauses rAF under normal motion
+    const { unmount } = render(<FacultyExperience />);
+    expect(rafQueue).toHaveLength(1);
+
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(0);
+
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(1);
+    unmount();
+
+    // 2. Reduced motion renders on demand with 0 rAF calls and updates on click/keyboard
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    try {
+      render(<FacultyExperience />);
+      expect(rafQueue).toHaveLength(0);
+      expect(
+        screen.getByRole("heading", { level: 2, name: FACULTY_DATA[0]!.name }),
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Next faculty member" }));
+      expect(rafQueue).toHaveLength(0);
+      expect(
+        screen.getByRole("heading", { level: 2, name: FACULTY_DATA[1]!.name }),
+      ).toBeInTheDocument();
+
+      const showcase = screen.getByRole("region", {
+        name: "Faculty 3D perspective showcase",
+      });
+      fireEvent.keyDown(showcase, { key: "ArrowLeft" });
+      expect(rafQueue).toHaveLength(0);
+      expect(
+        screen.getByRole("heading", { level: 2, name: FACULTY_DATA[0]!.name }),
+      ).toBeInTheDocument();
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
 });

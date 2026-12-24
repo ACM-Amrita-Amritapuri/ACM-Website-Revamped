@@ -37,14 +37,18 @@ describe("Core Team page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("displays Anaswara A by default, replaces Sai Anand's photo, and keeps profile switching intact", () => {
+  it("displays Anaswara A by default, replaces Sai Anand's photo, and keeps profile switching intact", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     // Anaswara A is selected by default
-    const defaultCover = screen.getByRole("button", { name: /Anaswara A's record/i });
+    const defaultCover = await screen.findByRole(
+      "button",
+      { name: /Anaswara A's record/i },
+      { timeout: 5000 },
+    );
     expect(defaultCover).toBeInTheDocument();
     const anaswaraImg = defaultCover.querySelector("img");
     expect(anaswaraImg).toHaveAttribute("src", "/team/anashwara.webp");
@@ -59,7 +63,7 @@ describe("Core Team page", () => {
     const saiCover = screen.getByRole("button", { name: /Sai Anand's record/i });
     expect(saiCover).toBeInTheDocument();
     const saiImg = saiCover.querySelector("img");
-    expect(saiImg).toHaveAttribute("src", "/team/sai-anand.jpg");
+    expect(saiImg).toHaveAttribute("src", "/team/sai-anand-webmaster.webp");
     expect(saiImg?.style.objectPosition).toBe("100% 80%");
     expect(saiImg?.style.transform).toContain("scale(");
     expect(screen.getByText("Web Master", { selector: ".rw-mono" })).toBeInTheDocument();
@@ -70,21 +74,25 @@ describe("Core Team page", () => {
     expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
   });
 
-  it("includes Anirudh and Gowri in the Core Team cards", () => {
+  it("includes Anirudh and Gowri in the Core Team cards", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Anirudh Suresh, Web & App Development Lead" }),
+      await screen.findByRole(
+        "button",
+        { name: "Anirudh Suresh, Web & App Development Lead" },
+        { timeout: 5000 },
+      ),
     );
     const anirudhCover = screen.getByRole("button", { name: /Anirudh Suresh's record/i });
     expect(anirudhCover.querySelector("img")).toHaveAttribute("src", "/team/anirudh.webp");
 
     fireEvent.click(screen.getByRole("button", { name: "Gowri Menon, Web & App Co-Lead" }));
     const gowriCover = screen.getByRole("button", { name: /Gowri Menon's record/i });
-    expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.jpg");
+    expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.webp");
     expect(screen.getByText("Web & App Co-Lead", { selector: ".rw-mono" })).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Poonguzhali, Cyber Co-Lead" })).toBeInTheDocument();

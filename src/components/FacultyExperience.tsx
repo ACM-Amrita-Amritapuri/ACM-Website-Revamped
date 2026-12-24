@@ -124,9 +124,7 @@ function FacultyProfileFrame({
             </p>
           </div>
 
-          <div className="pt-1">
-            
-          </div>
+          <div className="pt-1"></div>
         </div>
       </div>
     </article>
@@ -160,6 +158,7 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
   const cosmicProgressRef = useRef(0.14);
   const stageSizeRef = useRef(stageSize);
   stageSizeRef.current = stageSize;
+  const renderOnDemandRef = useRef<(() => void) | null>(null);
 
   const dragStateRef = useRef<{
     pointerId: number;
@@ -234,11 +233,15 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
   useEffect(() => {
     const runwayEl = runwayRef.current;
-    if (!runwayEl || typeof IntersectionObserver === "undefined") return;
+    if (!runwayEl) return;
 
     const updateVisibility = () => {
       if (document.hidden) {
         setInView(false);
+        return;
+      }
+      if (typeof IntersectionObserver === "undefined") {
+        setInView(true);
         return;
       }
       const rect = runwayEl.getBoundingClientRect();
@@ -246,16 +249,23 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
       setInView(rect.bottom > 0 && rect.top < vh);
     };
 
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        setInView(Boolean(entry?.isIntersecting) && !document.hidden);
-      },
-      { threshold: 0.04 },
-    );
-    io.observe(runwayEl);
+    if (document.hidden) {
+      setInView(false);
+    }
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              setInView(Boolean(entry?.isIntersecting) && !document.hidden);
+            },
+            { threshold: 0.04 },
+          )
+        : null;
+    io?.observe(runwayEl);
     document.addEventListener("visibilitychange", updateVisibility);
     return () => {
-      io.disconnect();
+      io?.disconnect();
       document.removeEventListener("visibilitychange", updateVisibility);
     };
   }, []);
@@ -288,6 +298,9 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
       if (Math.abs(delta) > 0.0005) {
         targetPosRef.current += delta;
         lastScrollTsRef.current = performance.now();
+        if (reducedMotionRef.current) {
+          renderOnDemandRef.current?.();
+        }
       }
     };
 
@@ -303,8 +316,7 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
 
   // Continuous ~1s cadence through the 3D queue without long pauses
   useEffect(() => {
-    if (!autoPlay || !inView || count <= 1) return;
-    if (reducedMotionRef.current) return;
+    if (!autoPlay || !inView || count <= 1 || reducedMotion) return;
 
     const id = window.setInterval(() => {
       const now = performance.now();
@@ -314,7 +326,7 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
     }, AUTO_INTERVAL_MS);
 
     return () => window.clearInterval(id);
-  }, [autoPlay, inView, count]);
+  }, [autoPlay, inView, count, reducedMotion]);
 
   useEffect(() => {
     if (count === 0) return;
@@ -381,44 +393,59 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
       }
     };
 
-    const tick = (ts: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
-      lastTs = ts;
-
-      const target = targetPosRef.current + dragDeltaRef.current;
-
-      if (reducedMotionRef.current) {
-        renderedPosRef.current = target;
-      } else {
-        const speed = dragStateRef.current ? 12 : 6.8;
-        const ease = 1 - Math.exp(-speed * dt);
-        renderedPosRef.current += (target - renderedPosRef.current) * ease;
-      }
-
-      applyTransforms(renderedPosRef.current, ts);
-
+    const syncActiveIndex = () => {
       const nearest = wrapIndex(Math.round(renderedPosRef.current), count);
       if (nearest !== activeIndexRef.current) {
         activeIndexRef.current = nearest;
         setActiveIndex(nearest);
       }
+    };
 
-      if (inView) {
+    const renderSnap = () => {
+      renderedPosRef.current = targetPosRef.current + dragDeltaRef.current;
+      applyTransforms(renderedPosRef.current, performance.now());
+      syncActiveIndex();
+    };
+    renderOnDemandRef.current = renderSnap;
+
+    const tick = (ts: number) => {
+      rafId = 0;
+      if (!inView || document.hidden || reducedMotion) return;
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+
+      const target = targetPosRef.current + dragDeltaRef.current;
+      const speed = dragStateRef.current ? 12 : 6.8;
+      const ease = 1 - Math.exp(-speed * dt);
+      renderedPosRef.current += (target - renderedPosRef.current) * ease;
+
+      applyTransforms(renderedPosRef.current, ts);
+      syncActiveIndex();
+
+      if (inView && !document.hidden && !reducedMotion) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    renderedPosRef.current = targetPosRef.current;
+    renderedPosRef.current = targetPosRef.current + dragDeltaRef.current;
     applyTransforms(renderedPosRef.current, lastTs);
+    syncActiveIndex();
 
-    if (inView) {
+    if (inView && !document.hidden && !reducedMotion) {
       rafId = window.requestAnimationFrame(tick);
     }
 
     return () => {
+      renderOnDemandRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [count, inView]);
+  }, [count, inView, reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      renderOnDemandRef.current?.();
+    }
+  }, [reducedMotion, stageSize]);
 
   const bringToFeatured = useCallback(
     (index: number) => {
@@ -427,6 +454,9 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
       const currentNearest = wrapIndex(Math.round(targetPosRef.current), count);
       const delta = wrapDelta(targetIndex, currentNearest, count);
       targetPosRef.current = Math.round(targetPosRef.current) + delta;
+      if (reducedMotionRef.current) {
+        renderOnDemandRef.current?.();
+      }
     },
     [count],
   );
@@ -435,6 +465,9 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
     (delta: number) => {
       if (count <= 1) return;
       targetPosRef.current = Math.round(targetPosRef.current) + delta;
+      if (reducedMotionRef.current) {
+        renderOnDemandRef.current?.();
+      }
     },
     [count],
   );
@@ -488,6 +521,9 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
     drag.moved = true;
     const pxPerStep = Math.max(100, stageSize.w * 0.2);
     dragDeltaRef.current = -dx / pxPerStep;
+    if (reducedMotionRef.current) {
+      renderOnDemandRef.current?.();
+    }
   };
 
   const endDrag = (e: PointerEvent<HTMLDivElement>) => {
@@ -502,6 +538,9 @@ export function FacultyExperience({ faculty = FACULTY_DATA }: { faculty?: Facult
     dragDeltaRef.current = 0;
     dragStateRef.current = null;
     setIsDragging(false);
+    if (reducedMotionRef.current) {
+      renderOnDemandRef.current?.();
+    }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {

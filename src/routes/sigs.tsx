@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/AcmAppShell";
+import { AppShell, preloadPage, registerPreloadedPage } from "@/components/AcmAppShell";
+import { VanteRibbon } from "@/components/VanteRibbon";
 import {
   buildAbsoluteUrl,
   buildBreadcrumbJsonLd,
@@ -65,9 +66,11 @@ export const Route = createFileRoute("/sigs")({
         buildFaqPageJsonLd(SIGS_FAQS),
       ],
     }),
+  loader: () => preloadPage("about"),
   component: SigsRoute,
 });
 
 function SigsRoute() {
+  registerPreloadedPage("about", VanteRibbon);
   return <AppShell routePage="about" />;
 }

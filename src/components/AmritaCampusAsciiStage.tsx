@@ -317,6 +317,24 @@ function buildAmritaMainBlock(): { tris: Tri[]; edges: Edge[] } {
 
 export const CAMPUS_MODEL = buildAmritaMainBlock();
 
+const EDGES_GROUND: Edge[] = [];
+const EDGES_FACADE: Edge[] = [];
+const EDGES_ROOF: Edge[] = [];
+const EDGES_ACCENT: Edge[] = [];
+
+for (const edge of CAMPUS_MODEL.edges) {
+  const kind = edge[2];
+  if (kind === "ground" || kind === "lawn") {
+    EDGES_GROUND.push(edge);
+  } else if (kind === "roof") {
+    EDGES_ROOF.push(edge);
+  } else if (kind === "accent") {
+    EDGES_ACCENT.push(edge);
+  } else {
+    EDGES_FACADE.push(edge);
+  }
+}
+
 const LOGO_WORLD_SCALE = 1 / 115;
 
 type MorphParticle = {
@@ -843,6 +861,25 @@ function drawVectorAcmLogoFallback(
   ctx.restore();
 }
 
+type MorphPhase = "logo" | "scatter" | "assemble" | "building";
+
+function getPhaseLabel(p: number, isReduced: boolean): MorphPhase {
+  if (isReduced || p >= 0.54) return "building";
+  if (p <= 0.02) return "logo";
+  if (p < 0.3) return "scatter";
+  return "assemble";
+}
+
+type FrameBuffers = {
+  total: number;
+  zBuf: Float32Array;
+  lumBuf: Float32Array;
+  accBuf: Float32Array;
+  kindBuf: Uint8Array;
+  visLumBuf: Float32Array;
+  visBlueBuf: Float32Array;
+};
+
 /**
  * Unified 3D Carried-Forward ACM Logo + Scroll-Scrubbed Particle Scatter + Architectural CAD Canvas:
  * Preserves the completed 3D ACM logo at scroll = 0, breaks it apart into 3D particles
@@ -851,6 +888,8 @@ function drawVectorAcmLogoFallback(
  */
 export function AmritaCampusAsciiCanvas({
   progress,
+  progressRef: externalProgressRef,
+  renderRef,
   carriedLogoSnapshot = null,
   reducedMotion = false,
   samplerRef,
@@ -858,7 +897,9 @@ export function AmritaCampusAsciiCanvas({
   className = "",
   ariaLabel = "Amrita Amritapuri 3D logo, particle scatter, and CAD campus architecture",
 }: {
-  progress: number;
+  progress?: number;
+  progressRef?: MutableRefObject<number>;
+  renderRef?: MutableRefObject<((nextProgress: number) => void) | null>;
   carriedLogoSnapshot?: HTMLCanvasElement | null;
   reducedMotion?: boolean;
   samplerRef?: MutableRefObject<BlueprintLuminanceSampler | null>;
@@ -868,23 +909,18 @@ export function AmritaCampusAsciiCanvas({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const signageCanvasRef = useRef<HTMLCanvasElement>(null);
-  const progressRef = useRef(progress);
-  progressRef.current = progress;
+  const initialProgress = progress ?? externalProgressRef?.current ?? 0;
+  const progressRef = useRef(initialProgress);
+  if (progress !== undefined) {
+    progressRef.current = progress;
+  }
   const snapshotLogoRef = useRef<HTMLCanvasElement | null>(carriedLogoSnapshot);
   snapshotLogoRef.current = carriedLogoSnapshot;
   const reducedMotionRef = useRef(reducedMotion);
   reducedMotionRef.current = reducedMotion;
 
-  const getPhaseLabel = (p: number): "logo" | "scatter" | "assemble" | "building" => {
-    if (reducedMotion || p >= 0.54) return "building";
-    if (p <= 0.02) return "logo";
-    if (p < 0.3) return "scatter";
-    return "assemble";
-  };
-
-  const [morphAttr, setMorphAttr] = useState<"logo" | "scatter" | "assemble" | "building">(() =>
-    getPhaseLabel(progress),
-  );
+  const [initialPhase] = useState<MorphPhase>(() => getPhaseLabel(initialProgress, reducedMotion));
+  const phaseRef = useRef<MorphPhase>(initialPhase);
   const drawRef = useRef<(() => void) | null>(null);
   const snapshotRef = useRef<LuminanceSnapshot | null>(null);
 
@@ -956,6 +992,27 @@ export function AmritaCampusAsciiCanvas({
       };
     }
 
+    let buffers: FrameBuffers | null = null;
+    type AsciiGlyph = { x: number; y: number; ch: string };
+    const buckets: {
+      dim: AsciiGlyph[];
+      mid: AsciiGlyph[];
+      bright: AsciiGlyph[];
+      accentSoft: AsciiGlyph[];
+      accentBright: AsciiGlyph[];
+    } = {
+      dim: [],
+      mid: [],
+      bright: [],
+      accentSoft: [],
+      accentBright: [],
+    };
+    type ParticleDot = { x: number; y: number; s: number };
+    const chevPts: ParticleDot[] = [];
+    const letterPts: ParticleDot[] = [];
+    const blueDust: ParticleDot[] = [];
+    const crispDust: ParticleDot[] = [];
+
     const draw = () => {
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(320, Math.round(rect.width || canvas.clientWidth || 1024));
@@ -1021,13 +1078,22 @@ export function AmritaCampusAsciiCanvas({
       const rows = Math.max(24, Math.min(180, Math.floor(h / cellH)));
       const total = cols * rows;
 
-      const zBuf = new Float32Array(total);
-      const lumBuf = new Float32Array(total);
-      const accBuf = new Float32Array(total);
-      const kindBuf = new Uint8Array(total);
-      const visLumBuf = new Float32Array(total);
-      const visBlueBuf = new Float32Array(total);
+      if (!buffers || buffers.total !== total) {
+        buffers = {
+          total,
+          zBuf: new Float32Array(total),
+          lumBuf: new Float32Array(total),
+          accBuf: new Float32Array(total),
+          kindBuf: new Uint8Array(total),
+          visLumBuf: new Float32Array(total),
+          visBlueBuf: new Float32Array(total),
+        };
+      }
+      const { zBuf, lumBuf, accBuf, kindBuf, visLumBuf, visBlueBuf } = buffers;
       zBuf.fill(Infinity);
+      lumBuf.fill(0);
+      accBuf.fill(0);
+      kindBuf.fill(0);
 
       // Seed composited visual buffers with true canvas background (black ground + central blue aura)
       const auraCenterX = w * 0.5;
@@ -1172,7 +1238,7 @@ export function AmritaCampusAsciiCanvas({
                 }
 
                 const inSignageFrieze = absX < 2.95 && wy > 3.45 && wy < 5.05 && wz > 1.65;
-                const bayPhase = ((localCoord * 0.96 + 0.5) % 1 + 1) % 1;
+                const bayPhase = (((localCoord * 0.96 + 0.5) % 1) + 1) % 1;
                 const isWindow =
                   !inSignageFrieze &&
                   Math.abs(localCoord) < maxHalfSpan &&
@@ -1204,13 +1270,11 @@ export function AmritaCampusAsciiCanvas({
         ctx.font = `600 ${Math.round(cellH * 0.92)}px "JetBrains Mono", ui-monospace, monospace`;
         ctx.textBaseline = "top";
 
-        const buckets: Record<string, Array<{ x: number; y: number; ch: string }>> = {
-          dim: [],
-          mid: [],
-          bright: [],
-          accentSoft: [],
-          accentBright: [],
-        };
+        buckets.dim.length = 0;
+        buckets.mid.length = 0;
+        buckets.bright.length = 0;
+        buckets.accentSoft.length = 0;
+        buckets.accentBright.length = 0;
 
         for (let py = 0; py < rows; py++) {
           for (let px = 0; px < cols; px++) {
@@ -1303,60 +1367,85 @@ export function AmritaCampusAsciiCanvas({
           return cz <= zBuf[gy * cols + gx]! + 0.65;
         };
 
-        for (const [a, b, kind] of CAMPUS_MODEL.edges) {
-          const ca = projectCell(a);
-          const cb = projectCell(b);
-          if (!ca || !cb) continue;
-
-          if (kind === "accent") {
-            ctx.strokeStyle = `rgba(88, 178, 252, ${((0.55 + cam.accentStrength * 0.4) * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.95;
-            ctx.shadowColor = `rgba(56, 189, 248, ${(0.55 * buildingReveal).toFixed(3)})`;
-            ctx.shadowBlur = 6;
-          } else if (kind === "roof") {
-            ctx.strokeStyle = `rgba(162, 228, 255, ${(0.78 * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.75;
-            ctx.shadowColor = `rgba(56, 189, 248, ${(0.58 * buildingReveal).toFixed(3)})`;
-            ctx.shadowBlur = 8;
-          } else if (kind === "ground" || kind === "lawn") {
-            ctx.strokeStyle = `rgba(82, 152, 216, ${(0.36 * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.15;
-            ctx.shadowColor = "transparent";
-            ctx.shadowBlur = 0;
-          } else {
-            ctx.strokeStyle = `rgba(116, 200, 248, ${(0.58 * buildingReveal).toFixed(3)})`;
-            ctx.lineWidth = 1.45;
-            ctx.shadowColor = `rgba(56, 189, 248, ${(0.35 * buildingReveal).toFixed(3)})`;
-            ctx.shadowBlur = 4;
-          }
-
+        const strokeEdgeGroup = (
+          group: readonly Edge[],
+          coreStyle: string,
+          coreWidth: number,
+          glowStyle?: string,
+          glowWidth?: number,
+        ) => {
+          if (group.length === 0) return;
           ctx.beginPath();
-          let drawing = false;
-          for (let s = 0; s < EDGE_SEGS; s++) {
-            const t0 = s / EDGE_SEGS;
-            const t1 = (s + 1) / EDGE_SEGS;
-            const tMid = (s + 0.5) / EDGE_SEGS;
-            const vis = isCellVisible(
-              lerp(ca[0], cb[0], tMid),
-              lerp(ca[1], cb[1], tMid),
-              lerp(ca[2], cb[2], tMid),
-            );
-            if (!vis) {
-              drawing = false;
-              continue;
+          let hasSegments = false;
+          for (const [a, b] of group) {
+            const ca = projectCell(a);
+            const cb = projectCell(b);
+            if (!ca || !cb) continue;
+
+            let drawing = false;
+            for (let s = 0; s < EDGE_SEGS; s++) {
+              const t0 = s / EDGE_SEGS;
+              const t1 = (s + 1) / EDGE_SEGS;
+              const tMid = (s + 0.5) / EDGE_SEGS;
+              const vis = isCellVisible(
+                lerp(ca[0], cb[0], tMid),
+                lerp(ca[1], cb[1], tMid),
+                lerp(ca[2], cb[2], tMid),
+              );
+              if (!vis) {
+                drawing = false;
+                continue;
+              }
+              const x0 = lerp(ca[0], cb[0], t0) * cellW;
+              const y0 = lerp(ca[1], cb[1], t0) * cellH;
+              const x1 = lerp(ca[0], cb[0], t1) * cellW;
+              const y1 = lerp(ca[1], cb[1], t1) * cellH;
+              if (!drawing) {
+                ctx.moveTo(x0, y0);
+                drawing = true;
+              }
+              ctx.lineTo(x1, y1);
+              hasSegments = true;
             }
-            const x0 = lerp(ca[0], cb[0], t0) * cellW;
-            const y0 = lerp(ca[1], cb[1], t0) * cellH;
-            const x1 = lerp(ca[0], cb[0], t1) * cellW;
-            const y1 = lerp(ca[1], cb[1], t1) * cellH;
-            if (!drawing) {
-              ctx.moveTo(x0, y0);
-              drawing = true;
-            }
-            ctx.lineTo(x1, y1);
           }
+          if (!hasSegments) return;
+
+          if (glowStyle && glowWidth) {
+            ctx.strokeStyle = glowStyle;
+            ctx.lineWidth = glowWidth;
+            ctx.stroke();
+          }
+          ctx.strokeStyle = coreStyle;
+          ctx.lineWidth = coreWidth;
           ctx.stroke();
-        }
+        };
+
+        strokeEdgeGroup(
+          EDGES_GROUND,
+          `rgba(82, 152, 216, ${(0.36 * buildingReveal).toFixed(3)})`,
+          1.15,
+        );
+        strokeEdgeGroup(
+          EDGES_FACADE,
+          `rgba(116, 200, 248, ${(0.58 * buildingReveal).toFixed(3)})`,
+          1.45,
+          `rgba(56, 189, 248, ${(0.16 * buildingReveal).toFixed(3)})`,
+          4.2,
+        );
+        strokeEdgeGroup(
+          EDGES_ROOF,
+          `rgba(162, 228, 255, ${(0.78 * buildingReveal).toFixed(3)})`,
+          1.75,
+          `rgba(56, 189, 248, ${(0.24 * buildingReveal).toFixed(3)})`,
+          6.0,
+        );
+        strokeEdgeGroup(
+          EDGES_ACCENT,
+          `rgba(88, 178, 252, ${((0.55 + cam.accentStrength * 0.4) * buildingReveal).toFixed(3)})`,
+          1.95,
+          `rgba(56, 189, 248, ${(0.24 * buildingReveal).toFixed(3)})`,
+          5.5,
+        );
         ctx.restore();
 
         // 3D Surface-Mounted Architectural Signage drawn on its own bright un-dimmed canvas layer
@@ -1424,10 +1513,10 @@ export function AmritaCampusAsciiCanvas({
       // Scroll-driven particle swarm: emerges from solid logo -> scatters -> forms Amrita building
       if (particleReveal > 0.004) {
         const particleAlphaBase = particleReveal * lerp(0.96, 0.0, smoothstep(0.84, 0.98, morph));
-        const chevPts: Array<{ x: number; y: number; s: number }> = [];
-        const letterPts: Array<{ x: number; y: number; s: number }> = [];
-        const blueDust: Array<{ x: number; y: number; s: number }> = [];
-        const crispDust: Array<{ x: number; y: number; s: number }> = [];
+        chevPts.length = 0;
+        letterPts.length = 0;
+        blueDust.length = 0;
+        crispDust.length = 0;
 
         const stepStride = morph >= 0.96 ? 4 : 1;
         for (let i = 0; i < MORPH_PARTICLES.length; i += stepStride) {
@@ -1514,8 +1603,25 @@ export function AmritaCampusAsciiCanvas({
       snapshotRef.current = { cols, rows, cellW, cellH, visLumBuf, visBlueBuf };
     };
 
-    drawRef.current = draw;
-    draw();
+    const syncPhaseAndDraw = (nextProgress?: number) => {
+      if (nextProgress !== undefined) {
+        progressRef.current = nextProgress;
+      }
+      const nextLabel = getPhaseLabel(progressRef.current, reducedMotionRef.current);
+      if (nextLabel !== phaseRef.current) {
+        phaseRef.current = nextLabel;
+        canvas.setAttribute("data-amrita-ascii-canvas", nextLabel);
+      }
+      draw();
+    };
+
+    drawRef.current = () => syncPhaseAndDraw();
+    if (renderRef) {
+      renderRef.current = (nextProgress: number) => {
+        syncPhaseAndDraw(nextProgress);
+      };
+    }
+    syncPhaseAndDraw();
 
     const ro =
       typeof ResizeObserver !== "undefined"
@@ -1538,29 +1644,32 @@ export function AmritaCampusAsciiCanvas({
     return () => {
       cancelled = true;
       drawRef.current = null;
+      if (renderRef) renderRef.current = null;
       snapshotRef.current = null;
       if (samplerRef) samplerRef.current = null;
       ro?.disconnect();
     };
-  }, [samplerRef]);
+  }, [samplerRef, renderRef]);
 
   useEffect(() => {
-    const nextLabel = getPhaseLabel(progress);
-    setMorphAttr((prev) => (prev === nextLabel ? prev : nextLabel));
+    if (progress !== undefined) {
+      progressRef.current = progress;
+    }
+    const nextLabel = getPhaseLabel(progressRef.current, reducedMotion);
+    if (nextLabel !== phaseRef.current) {
+      phaseRef.current = nextLabel;
+      canvasRef.current?.setAttribute("data-amrita-ascii-canvas", nextLabel);
+    }
     drawRef.current?.();
   }, [progress, reducedMotion, carriedLogoSnapshot]);
 
   return (
     <>
-      <div
-        ref={buildingWrapRef}
-        data-blueprint-building-wrap
-        className="absolute inset-0"
-      >
+      <div ref={buildingWrapRef} data-blueprint-building-wrap className="absolute inset-0">
         <canvas
           ref={canvasRef}
           aria-label={ariaLabel}
-          data-amrita-ascii-canvas={morphAttr}
+          data-amrita-ascii-canvas={initialPhase}
           data-campus-signage="attached"
           className={`block h-full w-full ${className}`}
         />
