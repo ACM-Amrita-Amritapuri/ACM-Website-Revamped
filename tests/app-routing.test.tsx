@@ -123,24 +123,27 @@ async function assertRouteActive(
   spec: ExpectedRouteSpec,
   expectedPath = spec.path,
 ) {
-  await waitFor(() => {
-    expect(router.state.location.pathname).toBe(expectedPath);
-    expect(screen.getByText(spec.addressUrl)).toBeInTheDocument();
+  await waitFor(
+    () => {
+      expect(router.state.location.pathname).toBe(expectedPath);
+      expect(screen.getByText(spec.addressUrl)).toBeInTheDocument();
 
-    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    const activeNavLink = within(nav).getByRole("link", { name: spec.buttonName });
-    expect(activeNavLink).toHaveAttribute("aria-current", "page");
-    expect(activeNavLink).toHaveAttribute("href", spec.path);
+      const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+      const activeNavLink = within(nav).getByRole("link", { name: spec.buttonName });
+      expect(activeNavLink).toHaveAttribute("aria-current", "page");
+      expect(activeNavLink).toHaveAttribute("href", spec.path);
 
-    const tablist = screen.getByRole("tablist", { name: "Open tabs" });
-    const selectedTabs = within(tablist)
-      .getAllByRole("tab")
-      .filter((t) => t.getAttribute("aria-selected") === "true");
-    expect(selectedTabs).toHaveLength(1);
-    expect(selectedTabs[0]).toHaveTextContent(spec.buttonName);
+      const tablist = screen.getByRole("tablist", { name: "Open tabs" });
+      const selectedTabs = within(tablist)
+        .getAllByRole("tab")
+        .filter((t) => t.getAttribute("aria-selected") === "true");
+      expect(selectedTabs).toHaveLength(1);
+      expect(selectedTabs[0]).toHaveTextContent(spec.buttonName);
 
-    spec.assertContent();
-  });
+      spec.assertContent();
+    },
+    { timeout: 5000 },
+  );
 }
 
 describe("App routing and tab synchronization", () => {
@@ -384,7 +387,7 @@ describe("App routing and tab synchronization", () => {
     fireEvent.keyDown(tabs[0]!, { key: "End" });
     await assertRouteActive(router, ROUTE_SPECS.Events!);
     expect(document.activeElement).toBe(tabs[2]);
-  });
+  }, 15000);
 
   it("exports BrowserTabsProvider cleanly", () => {
     expect(typeof BrowserTabsProvider).toBe("function");

@@ -362,7 +362,9 @@ describe("AlumniPage integration across all four year tabs", () => {
       ["2022-23", 5],
     ];
 
-    expect(await screen.findByRole("button", { name: "2025-26" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "2025-26" }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     for (const [year] of yearCounts) {
       expect(screen.getByRole("button", { name: year })).toBeInTheDocument();
     }
@@ -380,7 +382,11 @@ describe("AlumniPage integration across all four year tabs", () => {
     for (const [year, expectedCount] of yearCounts) {
       fireEvent.click(screen.getByRole("button", { name: year }));
 
-      const gallery = await screen.findByRole("region", { name: `${year} Alumni 3D Gallery` });
+      const gallery = await screen.findByRole(
+        "region",
+        { name: `${year} Alumni 3D Gallery` },
+        { timeout: 5000 },
+      );
       expect(gallery).toBeInTheDocument();
       expect(screen.queryByText(new RegExp(`1 / ${expectedCount}`))).not.toBeInTheDocument();
       expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();

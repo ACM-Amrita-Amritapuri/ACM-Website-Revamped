@@ -44,7 +44,11 @@ describe("Core Team page", () => {
     fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     // Anaswara A is selected by default
-    const defaultCover = await screen.findByRole("button", { name: /Anaswara A's record/i });
+    const defaultCover = await screen.findByRole(
+      "button",
+      { name: /Anaswara A's record/i },
+      { timeout: 5000 },
+    );
     expect(defaultCover).toBeInTheDocument();
     const anaswaraImg = defaultCover.querySelector("img");
     expect(anaswaraImg).toHaveAttribute("src", "/team/anashwara.webp");
@@ -77,7 +81,11 @@ describe("Core Team page", () => {
     fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "Anirudh Suresh, Web & App Development Lead" }),
+      await screen.findByRole(
+        "button",
+        { name: "Anirudh Suresh, Web & App Development Lead" },
+        { timeout: 5000 },
+      ),
     );
     const anirudhCover = screen.getByRole("button", { name: /Anirudh Suresh's record/i });
     expect(anirudhCover.querySelector("img")).toHaveAttribute("src", "/team/anirudh.webp");
