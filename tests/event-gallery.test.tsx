@@ -8,7 +8,11 @@ const threeMockState = vi.hoisted(() => ({
   renderSpy: vi.fn(),
   disposeSpy: vi.fn(),
   setSizeSpy: vi.fn(),
-  textureCallbacks: [] as Array<{ url: string; onLoad?: () => void; onError?: () => void }>,
+  textureCallbacks: [] as Array<{
+    url: string;
+    onLoad?: (() => void) | undefined;
+    onError?: (() => void) | undefined;
+  }>,
 }));
 
 vi.mock("three", async () => {
