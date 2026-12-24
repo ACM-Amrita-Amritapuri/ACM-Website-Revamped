@@ -7,6 +7,7 @@ import {
   useReducer,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import { RecordWall } from "@/components/RecordWall";
@@ -525,14 +526,26 @@ function AppShellView({
     };
   }, [mobileMenuOpen]);
 
+  const isPlainLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey;
+
   const L = ({ to, children }: { to: PageId; children: ReactNode }) => (
-    <button
-      type="button"
-      onClick={() => controller.openPage(to)}
+    <a
+      href={PAGES[to].path}
+      onClick={(e) => {
+        if (!isPlainLeftClick(e)) return;
+        e.preventDefault();
+        controller.openPage(to);
+      }}
       className="font-medium text-primary hover:underline"
     >
       {children}
-    </button>
+    </a>
   );
 
   return (
@@ -710,11 +723,15 @@ function AppShellView({
                   .map((k) => {
                     const isActive = activePage === k;
                     return (
-                      <button
+                      <a
                         key={k}
-                        type="button"
+                        href={PAGES[k].path}
                         aria-current={isActive ? "page" : undefined}
-                        onClick={() => controller.openPage(k)}
+                        onClick={(e) => {
+                          if (!isPlainLeftClick(e)) return;
+                          e.preventDefault();
+                          controller.openPage(k);
+                        }}
                         className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors ${
                           isActive
                             ? "bg-secondary font-medium text-foreground"
@@ -722,7 +739,7 @@ function AppShellView({
                         }`}
                       >
                         {PAGES[k].title}
-                      </button>
+                      </a>
                     );
                   })}
               </nav>
@@ -770,12 +787,14 @@ function AppShellView({
                       const Icon = p.icon;
                       const isActive = activePage === k;
                       return (
-                        <button
+                        <a
                           key={k}
-                          type="button"
+                          href={p.path}
                           tabIndex={mobileMenuOpen ? 0 : -1}
                           aria-current={isActive ? "page" : undefined}
-                          onClick={() => {
+                          onClick={(e) => {
+                            if (!isPlainLeftClick(e)) return;
+                            e.preventDefault();
                             controller.openPage(k);
                             setMobileMenuOpen(false);
                           }}
@@ -787,7 +806,7 @@ function AppShellView({
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
                           <span className="truncate">{p.title}</span>
-                        </button>
+                        </a>
                       );
                     })}
                 </nav>

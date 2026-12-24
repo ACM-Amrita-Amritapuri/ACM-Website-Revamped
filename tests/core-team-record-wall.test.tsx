@@ -41,7 +41,7 @@ describe("Core Team page", () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     // Anaswara A is selected by default
     const defaultCover = screen.getByRole("button", { name: /Anaswara A's record/i });
@@ -74,7 +74,7 @@ describe("Core Team page", () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Core Team" }));
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     fireEvent.click(
       screen.getByRole("button", { name: "Anirudh Suresh, Web & App Development Lead" }),

@@ -141,12 +141,12 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: "Core Team" }));
+    fireEvent.click(within(nav).getByRole("link", { name: "Core Team" }));
     await waitFor(() => {
       expect(screen.getByLabelText("Core team record shelf")).toBeInTheDocument();
     });
 
-    fireEvent.click(within(nav).getByRole("button", { name: "Home" }));
+    fireEvent.click(within(nav).getByRole("link", { name: "Home" }));
     await waitFor(() => {
       expect(screen.getByText(/Fueling curiosity\./i)).toBeInTheDocument();
     });

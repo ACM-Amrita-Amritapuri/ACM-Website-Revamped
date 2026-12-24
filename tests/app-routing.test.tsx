@@ -128,8 +128,9 @@ async function assertRouteActive(
     expect(screen.getByText(spec.addressUrl)).toBeInTheDocument();
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    const activeNavBtn = within(nav).getByRole("button", { name: spec.buttonName });
-    expect(activeNavBtn).toHaveAttribute("aria-current", "page");
+    const activeNavLink = within(nav).getByRole("link", { name: spec.buttonName });
+    expect(activeNavLink).toHaveAttribute("aria-current", "page");
+    expect(activeNavLink).toHaveAttribute("href", spec.path);
 
     const tablist = screen.getByRole("tablist", { name: "Open tabs" });
     const selectedTabs = within(tablist)
@@ -219,7 +220,7 @@ describe("App routing and tab synchronization", () => {
 
     const nav = () => screen.getByRole("navigation", { name: "Primary navigation" });
     const clickNav = async (name: TabKey) => {
-      fireEvent.click(within(nav()).getByRole("button", { name }));
+      fireEvent.click(within(nav()).getByRole("link", { name }));
       await assertRouteActive(router, ROUTE_SPECS[name]);
     };
 
@@ -257,10 +258,10 @@ describe("App routing and tab synchronization", () => {
     const { router } = await renderAtPath("/");
     const nav = () => screen.getByRole("navigation", { name: "Primary navigation" });
 
-    fireEvent.click(within(nav()).getByRole("button", { name: "Core Team" }));
+    fireEvent.click(within(nav()).getByRole("link", { name: "Core Team" }));
     await assertRouteActive(router, ROUTE_SPECS["Core Team"]!);
 
-    fireEvent.click(within(nav()).getByRole("button", { name: "SIGs" }));
+    fireEvent.click(within(nav()).getByRole("link", { name: "SIGs" }));
     await assertRouteActive(router, ROUTE_SPECS.SIGs!);
 
     // Toolbar Back button returns to Core Team
@@ -288,15 +289,53 @@ describe("App routing and tab synchronization", () => {
     );
 
     const mobileNav = screen.getByRole("navigation", { name: "Mobile navigation" });
-    expect(within(mobileNav).getByRole("button", { name: "Events" })).toBeInTheDocument();
-    expect(within(mobileNav).getByRole("button", { name: "Faculty" })).toBeInTheDocument();
+    expect(within(mobileNav).getByRole("link", { name: "Events" })).toHaveAttribute(
+      "href",
+      "/events",
+    );
+    expect(within(mobileNav).getByRole("link", { name: "Faculty" })).toHaveAttribute(
+      "href",
+      "/faculty",
+    );
 
-    fireEvent.click(within(mobileNav).getByRole("button", { name: "Events" }));
+    fireEvent.click(within(mobileNav).getByRole("link", { name: "Events" }));
     await assertRouteActive(router, ROUTE_SPECS.Events!);
     expect(screen.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
+  });
+
+  it("lets modifier and middle clicks behave natively on desktop, mobile, and inline links", async () => {
+    const { router } = await renderAtPath("/core");
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const eventsLink = within(nav).getByRole("link", { name: "Events" });
+    expect(eventsLink).toHaveAttribute("href", "/events");
+
+    for (const init of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { altKey: true },
+      { button: 1 },
+    ]) {
+      const ev = new MouseEvent("click", { bubbles: true, cancelable: true, ...init });
+      eventsLink.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(false);
+    }
+    expect(router.state.location.pathname).toBe("/core");
+
+    // Inline L helper links on Core Team page have real hrefs and respect modifier clicks
+    const facultyInlineLink = screen.getByRole("link", { name: "faculty" });
+    expect(facultyInlineLink).toHaveAttribute("href", "/faculty");
+    const ctrlInline = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
+    facultyInlineLink.dispatchEvent(ctrlInline);
+    expect(ctrlInline.defaultPrevented).toBe(false);
+    expect(router.state.location.pathname).toBe("/core");
+
+    // Plain left click navigates in-app
+    fireEvent.click(facultyInlineLink);
+    await assertRouteActive(router, ROUTE_SPECS.Faculty!);
   });
 
   it("supports keyboard navigation with ArrowLeft, ArrowRight, Home, End and roving tabIndex on open tabs", async () => {
@@ -312,9 +351,9 @@ describe("App routing and tab synchronization", () => {
     expect(document.activeElement).toBe(initialTab);
 
     // Open two more tabs: Faculty and Events
-    fireEvent.click(within(nav()).getByRole("button", { name: "Faculty" }));
+    fireEvent.click(within(nav()).getByRole("link", { name: "Faculty" }));
     await assertRouteActive(router, ROUTE_SPECS.Faculty!);
-    fireEvent.click(within(nav()).getByRole("button", { name: "Events" }));
+    fireEvent.click(within(nav()).getByRole("link", { name: "Events" }));
     await assertRouteActive(router, ROUTE_SPECS.Events!);
 
     const tabs = within(tablist()).getAllByRole("tab");

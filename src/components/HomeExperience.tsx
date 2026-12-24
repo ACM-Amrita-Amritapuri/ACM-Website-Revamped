@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   AmritaCampusAsciiCanvas,
   type BlueprintLuminanceSampler,
@@ -12,6 +12,13 @@ import {
 } from "@/components/acmLogoPaths";
 
 export type HomeNavTarget = "about" | "events" | "team" | "alumni";
+
+const HOME_NAV_PATHS: Record<HomeNavTarget, string> = {
+  about: "/sigs",
+  events: "/events",
+  team: "/core",
+  alumni: "/alumni",
+};
 
 type BlueprintMotionVariant = "white" | "starts" | "culture" | "outline";
 
@@ -513,6 +520,24 @@ export function HomeExperience({
   const dismissPopup = () => {
     setLocalPopupDismissed(true);
     onDismissPopupRef.current?.();
+  };
+
+  const handleInternalLinkClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    target: HomeNavTarget,
+  ) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(target);
   };
 
   useEffect(() => {
@@ -1414,13 +1439,13 @@ export function HomeExperience({
                     things intelligently, and learn alongside a seriously talented crew.
                   </p>
                   <div className="acm-home-nav mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("team")}
+                    <a
+                      href={HOME_NAV_PATHS.team}
+                      onClick={(e) => handleInternalLinkClick(e, "team")}
                       className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-6 sm:py-2.5"
                     >
                       Meet the team
-                    </button>
+                    </a>
                     <a
                       href="https://aseam.acm.org/join"
                       target="_blank"
@@ -1429,13 +1454,13 @@ export function HomeExperience({
                     >
                       Join ACM
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("events")}
+                    <a
+                      href={HOME_NAV_PATHS.events}
+                      onClick={(e) => handleInternalLinkClick(e, "events")}
                       className="px-2 py-2 text-sm font-semibold text-primary hover:underline"
                     >
                       See events ›
-                    </button>
+                    </a>
                   </div>
                 </div>
 
@@ -1472,20 +1497,20 @@ export function HomeExperience({
                     data-kinetic-line
                     className="acm-home-nav mt-5 flex flex-wrap items-center gap-3 will-change-transform sm:mt-7 sm:gap-4"
                   >
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("about")}
+                    <a
+                      href={HOME_NAV_PATHS.about}
+                      onClick={(e) => handleInternalLinkClick(e, "about")}
                       className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-6 sm:py-2.5"
                     >
                       Explore SIGs
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("events")}
+                    </a>
+                    <a
+                      href={HOME_NAV_PATHS.events}
+                      onClick={(e) => handleInternalLinkClick(e, "events")}
                       className="px-2 py-2 text-sm font-semibold text-primary hover:underline"
                     >
                       See events ›
-                    </button>
+                    </a>
                   </div>
                 </div>
 

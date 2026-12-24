@@ -353,7 +353,7 @@ describe("AlumniPage integration across all four year tabs", () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Alumni" }));
+    fireEvent.click(screen.getByRole("link", { name: "Alumni" }));
 
     const yearCounts: Array<[string, number]> = [
       ["2025-26", 12],

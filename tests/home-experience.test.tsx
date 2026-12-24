@@ -584,8 +584,27 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(scenes[0]!.querySelector("h1")?.className).toContain("acm-home-heading");
     expect(scenes[1]!.querySelector("h3")?.className).toContain("acm-home-heading");
 
-    fireEvent.click(screen.getByRole("button", { name: "Meet the team" }));
+    const meetTeamLink = screen.getByRole("link", { name: "Meet the team" });
+    expect(meetTeamLink).toHaveAttribute("href", "/core");
+    const ctrlMeetTeam = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+    });
+    meetTeamLink.dispatchEvent(ctrlMeetTeam);
+    expect(ctrlMeetTeam.defaultPrevented).toBe(false);
+    expect(onNavigate).not.toHaveBeenCalled();
+
+    fireEvent.click(meetTeamLink);
     expect(onNavigate).toHaveBeenCalledWith("team");
+
+    const exploreSigsLink = screen.getByRole("link", { name: "Explore SIGs" });
+    expect(exploreSigsLink).toHaveAttribute("href", "/sigs");
+    const seeEventsLinks = screen.getAllByRole("link", { name: "See events ›" });
+    expect(seeEventsLinks).toHaveLength(2);
+    for (const link of seeEventsLinks) {
+      expect(link).toHaveAttribute("href", "/events");
+    }
 
     // Mobile (< 640px) switches diagonal runway to natural stacked height & clears kinetic offsets
     Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 390 });
