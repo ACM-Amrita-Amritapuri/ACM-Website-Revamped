@@ -249,4 +249,82 @@ describe("AlumniYearReel", () => {
       vi.useRealTimers();
     }
   });
+
+  it("pauses in hidden tabs, rests after hover speed and mix settle, and renders on demand under reduced motion", () => {
+    const onSelectYear = vi.fn();
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+
+    const { unmount } = render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+    expect(rafQueue).toHaveLength(1);
+
+    // Hide tab -> pauses rAF
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(0);
+
+    // Show tab -> resumes rAF
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => false });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(1);
+
+    // Hover card 0: stays running while speed and hoverMix ease, then settles to 0 queued rAFs
+    const card0 = screen.getByRole("button", { name: "2025-26" });
+    const slot0 = card0.parentElement!;
+    fireEvent.mouseEnter(card0);
+    advanceFrames(20, 2);
+    expect(rafQueue).toHaveLength(1);
+
+    for (let i = 0; i < 80 && rafQueue.length > 0; i++) {
+      advanceFrames(20, 1);
+    }
+    expect(rafQueue).toHaveLength(0);
+    expect(slot0.style.transform).toContain("scale(1.0850)");
+
+    // Leaving hover wakes the marquee again
+    fireEvent.mouseLeave(card0);
+    expect(rafQueue).toHaveLength(1);
+    unmount();
+
+    // Under prefers-reduced-motion: no continuous rAF loop, hover updates on demand
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    try {
+      render(<AlumniYearReel cohorts={COHORTS} onSelectYear={onSelectYear} />);
+      expect(rafQueue).toHaveLength(0);
+
+      const reducedCard = screen.getByRole("button", { name: "2025-26" });
+      const reducedSlot = reducedCard.parentElement!;
+      fireEvent.mouseEnter(reducedCard);
+      expect(rafQueue).toHaveLength(0);
+      expect(reducedSlot.style.transform).toContain("scale(1.0850)");
+
+      fireEvent.mouseLeave(reducedCard);
+      expect(rafQueue).toHaveLength(0);
+      expect(reducedSlot.style.transform).not.toContain("scale(1.0850)");
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+    }
+  });
 });

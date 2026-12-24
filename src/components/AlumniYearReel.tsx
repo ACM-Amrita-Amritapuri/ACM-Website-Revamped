@@ -203,6 +203,7 @@ export function AlumniYearReel({
   const focusedSlotRef = useRef<number | null>(null);
   const hoverMixRef = useRef<number[]>([]);
   const lastTouchTimeRef = useRef<number>(-Infinity);
+  const wakeReelRef = useRef<(() => void) | null>(null);
 
   const [stageSize, setStageSize] = useState({ w: 1280, h: 460 });
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -316,6 +317,7 @@ export function AlumniYearReel({
   // Continuous GPU-composited rAF marquee with smooth velocity damping, 3D arc depth, and collage parallax
   useEffect(() => {
     cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
 
     const count = cohorts.length;
     const totalSlots = count * REEL_COPIES;
@@ -325,7 +327,9 @@ export function AlumniYearReel({
       hoverMixRef.current = new Array<number>(totalSlots).fill(0);
     }
 
-    const applyTransforms = (dtSec: number) => {
+    let cancelled = false;
+
+    const applyTransforms = (dtSec: number): boolean => {
       const cur = metricsRef.current;
       const curW = Math.max(cur.cardW * 2, stageWRef.current);
       const step = cur.cardW + cur.gap;
@@ -337,6 +341,9 @@ export function AlumniYearReel({
       const targetSpeed = reducedMotion || isPaused ? 0 : BASE_SPEED_PX_PER_SEC;
       const speedAlpha = reducedMotion ? 1 : 1 - Math.exp(-SPEED_DAMPING * dtSec);
       speedRef.current += (targetSpeed - speedRef.current) * speedAlpha;
+      if (Math.abs(targetSpeed - speedRef.current) < 0.05) {
+        speedRef.current = targetSpeed;
+      }
 
       if (!reducedMotion && cycleWidth > 0) {
         scrollOffsetRef.current = (scrollOffsetRef.current + speedRef.current * dtSec) % cycleWidth;
@@ -347,6 +354,7 @@ export function AlumniYearReel({
       const hoverAlpha = reducedMotion ? 1 : 1 - Math.exp(-HOVER_DAMPING * dtSec);
       const activeSlot = hoveredSlotRef.current ?? focusedSlotRef.current;
       const centerAnchor = (count - 1) / 2;
+      let hoverSettled = true;
 
       for (let i = 0; i < totalSlots; i++) {
         const slotEl = slotRefs.current[i];
@@ -355,7 +363,12 @@ export function AlumniYearReel({
 
         const targetMix = activeSlot === i ? 1 : 0;
         const prevMix = hoverMixRef.current[i] ?? 0;
-        const mix = prevMix + (targetMix - prevMix) * hoverAlpha;
+        let mix = prevMix + (targetMix - prevMix) * hoverAlpha;
+        if (Math.abs(targetMix - mix) < 0.001) {
+          mix = targetMix;
+        } else {
+          hoverSettled = false;
+        }
         hoverMixRef.current[i] = mix;
 
         const rawPos = (i - centerAnchor) * step - scrollOffsetRef.current;
@@ -384,24 +397,76 @@ export function AlumniYearReel({
           collageEl.style.transform = `translate3d(${parallaxX.toFixed(2)}px, 0, 0) scale(${collageScale.toFixed(4)})`;
         }
       }
-    };
 
-    lastFrameRef.current = performance.now();
-    applyTransforms(0);
+      if (reducedMotion) return false;
+      const speedSettled = isPaused && speedRef.current === 0;
+      return !(speedSettled && hoverSettled);
+    };
 
     const tick = (now: number) => {
+      rafRef.current = 0;
+      if (cancelled || document.hidden || reducedMotion) return;
       const dtSec = Math.min(0.05, Math.max(0, (now - (lastFrameRef.current ?? now)) / 1000));
       lastFrameRef.current = now;
-      applyTransforms(dtSec);
-      rafRef.current = requestAnimationFrame(tick);
+      const needsMore = applyTransforms(dtSec);
+      if (needsMore && !cancelled && !document.hidden) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
     };
 
-    rafRef.current = requestAnimationFrame(tick);
+    const wake = () => {
+      if (cancelled) return;
+      if (reducedMotion) {
+        applyTransforms(0);
+        return;
+      }
+      if (document.hidden) return;
+      if (rafRef.current === 0) {
+        lastFrameRef.current = performance.now();
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    wakeReelRef.current = wake;
+
+    const onVisibilityChange = () => {
+      if (cancelled) return;
+      if (document.hidden) {
+        if (rafRef.current !== 0) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+      } else {
+        lastFrameRef.current = performance.now();
+        if (reducedMotion) {
+          applyTransforms(0);
+        } else {
+          const needsMore = applyTransforms(0);
+          if (needsMore && rafRef.current === 0) {
+            rafRef.current = requestAnimationFrame(tick);
+          }
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    lastFrameRef.current = performance.now();
+    const needsInitialLoop = applyTransforms(0);
+    if (!reducedMotion && !document.hidden && needsInitialLoop) {
+      rafRef.current = requestAnimationFrame(tick);
+    }
+
     return () => {
+      cancelled = true;
+      wakeReelRef.current = null;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
   }, [cohorts.length, reducedMotion]);
+
+  useEffect(() => {
+    wakeReelRef.current?.();
+  }, [metrics, stageSize.w]);
 
   const handleCardSelect = (year: string) => {
     cancelAnimationFrame(rafRef.current);
@@ -427,6 +492,7 @@ export function AlumniYearReel({
       const centeredOffset = ((slotIdx - centerAnchor) * step) % cycleWidth;
       scrollOffsetRef.current = (centeredOffset + cycleWidth) % cycleWidth;
     }
+    wakeReelRef.current?.();
   };
 
   const renderMosaicRow = (
@@ -650,19 +716,27 @@ export function AlumniYearReel({
                       if (e.pointerType !== "mouse") {
                         lastTouchTimeRef.current = performance.now();
                         hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseEnter={() => {
                       if (performance.now() - lastTouchTimeRef.current >= 700) {
                         hoveredSlotRef.current = slotIdx;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseLeave={() => {
-                      if (hoveredSlotRef.current === slotIdx) hoveredSlotRef.current = null;
+                      if (hoveredSlotRef.current === slotIdx) {
+                        hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
+                      }
                     }}
                     onFocus={() => handlePrimaryFocus(slotIdx)}
                     onBlur={() => {
-                      if (focusedSlotRef.current === slotIdx) focusedSlotRef.current = null;
+                      if (focusedSlotRef.current === slotIdx) {
+                        focusedSlotRef.current = null;
+                        wakeReelRef.current?.();
+                      }
                     }}
                     className={`${CARD_SHELL_CLASS} focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring`}
                   >
@@ -676,15 +750,20 @@ export function AlumniYearReel({
                       if (e.pointerType !== "mouse") {
                         lastTouchTimeRef.current = performance.now();
                         hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseEnter={() => {
                       if (performance.now() - lastTouchTimeRef.current >= 700) {
                         hoveredSlotRef.current = slotIdx;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseLeave={() => {
-                      if (hoveredSlotRef.current === slotIdx) hoveredSlotRef.current = null;
+                      if (hoveredSlotRef.current === slotIdx) {
+                        hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
+                      }
                     }}
                     className={CARD_SHELL_CLASS}
                   >
