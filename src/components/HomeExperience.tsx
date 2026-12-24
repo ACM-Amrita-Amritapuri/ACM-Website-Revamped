@@ -387,16 +387,16 @@ function PopupConfettiCanvas({ reducedMotion }: { reducedMotion: boolean }) {
 
 // Staged from the user's acm_home chapter & event photography folder
 const GALLERY_EVENT_PHOTOS = [
-  { src: "/home/home-01.jpeg", caption: "Amritapuri chapter members and award showcase" },
-  { src: "/home/home-02.jpeg", caption: "ACM India Annual Event 2026 recognition" },
-  { src: "/home/home-03.jpeg", caption: "Peer-led hands-on mentorship in the lab" },
-  { src: "/home/home-04.jpeg", caption: "Active Directory cybersecurity workshop" },
-  { src: "/home/home-05.jpeg", caption: "Full-house computer lab engineering session" },
-  { src: "/home/home-06.jpeg", caption: "EpochOn 2.0 winners and chapter mentors" },
-  { src: "/home/home-07.jpeg", caption: "Collaborative campus coding bootcamp" },
-  { src: "/home/home-08.jpeg", caption: "Students building together in the lab" },
-  { src: "/home/home-09.jpeg", caption: "Recognizing chapter achievers with faculty" },
-  { src: "/home/home-10.jpeg", caption: "Celebrating student builders in the lab" },
+  { src: "/home/home-01.webp", caption: "Amritapuri chapter members and award showcase" },
+  { src: "/home/home-02.webp", caption: "ACM India Annual Event 2026 recognition" },
+  { src: "/home/home-03.webp", caption: "Peer-led hands-on mentorship in the lab" },
+  { src: "/home/home-04.webp", caption: "Active Directory cybersecurity workshop" },
+  { src: "/home/home-05.webp", caption: "Full-house computer lab engineering session" },
+  { src: "/home/home-06.webp", caption: "EpochOn 2.0 winners and chapter mentors" },
+  { src: "/home/home-07.webp", caption: "Collaborative campus coding bootcamp" },
+  { src: "/home/home-08.webp", caption: "Students building together in the lab" },
+  { src: "/home/home-09.webp", caption: "Recognizing chapter achievers with faculty" },
+  { src: "/home/home-10.webp", caption: "Celebrating student builders in the lab" },
 ] as const;
 
 const ACM_LOGO_SVG_PATHS = [
@@ -1149,13 +1149,13 @@ export function HomeExperience({
             </button>
             <div className="grid max-h-[88dvh] grid-cols-1 items-center gap-2 overflow-hidden rounded-xl bg-white p-2 shadow-inner sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] sm:gap-3 sm:rounded-2xl sm:p-3">
               <img
-                src="/home/acm-award-text.jpg"
+                src="/home/acm-award-text.webp"
                 alt="Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
                 className="block h-auto max-h-[30dvh] w-full object-contain sm:max-h-[78dvh]"
                 draggable={false}
               />
               <img
-                src="/home/acm-award-photo.jpg"
+                src="/home/acm-award-photo.webp"
                 alt="ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage"
                 className="block h-auto max-h-[52dvh] w-full rounded-lg object-contain sm:max-h-[80dvh] sm:rounded-xl"
                 draggable={false}

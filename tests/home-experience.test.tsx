@@ -641,8 +641,8 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const photoImg = screen.getByAltText(
       /ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage/i,
     );
-    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.jpg");
-    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.jpg");
+    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.webp");
+    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.webp");
     expect(textImg.className).toContain("object-contain");
     expect(photoImg.className).toContain("object-contain");
     expect(photoImg.className).toContain("sm:max-h-[80dvh]");

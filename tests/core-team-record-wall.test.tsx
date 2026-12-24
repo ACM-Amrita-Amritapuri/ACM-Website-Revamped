@@ -59,7 +59,7 @@ describe("Core Team page", () => {
     const saiCover = screen.getByRole("button", { name: /Sai Anand's record/i });
     expect(saiCover).toBeInTheDocument();
     const saiImg = saiCover.querySelector("img");
-    expect(saiImg).toHaveAttribute("src", "/team/sai-anand.jpg");
+    expect(saiImg).toHaveAttribute("src", "/team/sai-anand-webmaster.webp");
     expect(saiImg?.style.objectPosition).toBe("100% 80%");
     expect(saiImg?.style.transform).toContain("scale(");
     expect(screen.getByText("Web Master", { selector: ".rw-mono" })).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe("Core Team page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Gowri Menon, Web & App Co-Lead" }));
     const gowriCover = screen.getByRole("button", { name: /Gowri Menon's record/i });
-    expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.jpg");
+    expect(gowriCover.querySelector("img")).toHaveAttribute("src", "/team/web-gowri-menon.webp");
     expect(screen.getByText("Web & App Co-Lead", { selector: ".rw-mono" })).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Poonguzhali, Cyber Co-Lead" })).toBeInTheDocument();

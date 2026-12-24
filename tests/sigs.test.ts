@@ -11,7 +11,7 @@ describe("SIG ribbon collection", () => {
     ]);
     expect(new Set(SIG_GROUPS.map((sig) => sig.image)).size).toBe(4);
     expect(
-      SIG_GROUPS.every((sig) => sig.image.startsWith("/sigs/") && sig.image.endsWith("-card.png")),
+      SIG_GROUPS.every((sig) => sig.image.startsWith("/sigs/") && sig.image.endsWith("-card.webp")),
     ).toBe(true);
   });
 
@@ -61,7 +61,7 @@ describe("SIG ribbon collection", () => {
     const webSig = SIG_GROUPS.find((sig) => sig.id === "sig-web");
     const saiAnand = webSig?.members.find((member) => member.name === "Sai Anand");
 
-    expect(saiAnand?.photo).toBe("/team/sai-anand.jpg");
+    expect(saiAnand?.photo).toBe("/team/sai-anand-webmaster.webp");
     expect(saiAnand?.photoPosition).toBe("100% 80%");
     expect(saiAnand?.photoScale).toBe(1.38);
     expect(saiAnand?.photoOrigin).toBe("98% 56%");

@@ -368,7 +368,7 @@ describe("AlumniPage integration across all four year tabs", () => {
     const card2025 = screen.getByRole("button", { name: "2025-26" });
     const card2025Imgs = Array.from(card2025.querySelectorAll("img"));
     expect(card2025Imgs).toHaveLength(12);
-    expect(card2025Imgs.some((el) => el.getAttribute("src") === "/team/karthik-kishor.jpg")).toBe(
+    expect(card2025Imgs.some((el) => el.getAttribute("src") === "/team/karthik-kishor.webp")).toBe(
       true,
     );
     const preGalleryImgs = screen.getAllByRole("img");
@@ -384,7 +384,7 @@ describe("AlumniPage integration across all four year tabs", () => {
       expect(screen.queryByText(new RegExp(`1 / ${expectedCount}`))).not.toBeInTheDocument();
       expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();
       if (year === "2025-26") {
-        expect(gallery.querySelector('image[href="/team/alumni-2025-26.jpg"]')).toBeNull();
+        expect(gallery.querySelector('image[href="/team/alumni-2025-26.webp"]')).toBeNull();
         expect(screen.queryByText("ACM Alumnus")).not.toBeInTheDocument();
       }
 
