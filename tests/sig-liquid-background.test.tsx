@@ -4,6 +4,7 @@ import { createSigLiquidBackground } from "@/components/sigLiquidBackground";
 import { VanteRibbon } from "@/components/VanteRibbon";
 
 const mockThree = vi.hoisted(() => ({
+  throwOnRenderer: false,
   renderSpy: vi.fn(),
   disposeSpy: vi.fn(),
   setSizeSpy: vi.fn(),
@@ -27,6 +28,9 @@ vi.mock("three", async () => {
       outputColorSpace = "";
 
       constructor(params?: { canvas?: HTMLCanvasElement }) {
+        if (mockThree.throwOnRenderer) {
+          throw new Error("WebGL unavailable");
+        }
         mockThree.rendererCount += 1;
         mockThree.createdCanvases.push(params?.canvas);
         this.domElement = params?.canvas ?? document.createElement("canvas");
@@ -64,6 +68,7 @@ describe("SIG liquid-marble background", () => {
     mobileMatches = false;
     mobileListeners = [];
 
+    mockThree.throwOnRenderer = false;
     mockThree.renderSpy.mockClear();
     mockThree.disposeSpy.mockClear();
     mockThree.setSizeSpy.mockClear();
@@ -273,5 +278,32 @@ describe("SIG liquid-marble background", () => {
       runFrame(50);
     }
     expect(rafQueue).toHaveLength(0);
+  });
+
+  it("renders semantic section landmark and HTML SIG card grid fallback when WebGL fails", async () => {
+    mockThree.throwOnRenderer = true;
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const onNavigate = vi.fn();
+    const { container } = render(<VanteRibbon onNavigate={onNavigate} />);
+
+    // Uses <section aria-label="Special Interest Groups"> instead of nested <main>
+    expect(container.querySelector("main")).toBeNull();
+    expect(screen.getByRole("region", { name: "Special Interest Groups" })).toBeInTheDocument();
+
+    // Fallback card grid renders all 4 SIGs with images, titles, and working navigation buttons
+    const aiButton = await screen.findByRole("button", { name: /Explore SIG AI/i });
+    expect(screen.getByRole("heading", { level: 2, name: "SIG AI" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Web & App" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "SIG Cyber" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Glitch" })).toBeInTheDocument();
+    expect(container.querySelectorAll(".vante-fallback-card img")).toHaveLength(4);
+
+    fireEvent.click(aiButton);
+    expect(onNavigate).toHaveBeenCalledWith("sig-ai");
+
+    fireEvent.click(screen.getByRole("button", { name: /Explore SIG Cyber/i }));
+    expect(onNavigate).toHaveBeenCalledWith("sig-cyber");
+
+    errorSpy.mockRestore();
   });
 });

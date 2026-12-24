@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
@@ -41,6 +41,7 @@ export function VanteRibbon({
   const line1 = useRef<HTMLDivElement>(null),
     line2 = useRef<HTMLDivElement>(null),
     labels = useRef<Array<HTMLButtonElement | null>>([]);
+  const [webglFailed, setWebglFailed] = useState(false);
   useEffect(() => {
     const root = track.current,
       view = stage.current,
@@ -242,8 +243,9 @@ export function VanteRibbon({
       read();
     };
     const ribbon = (c: (typeof cards)[number], head: number) => {
-      const pos = c.geo.attributes.position,
-        centre = head - c.i * STEP;
+      const pos = c.geo.attributes["position"];
+      if (!pos) return;
+      const centre = head - c.i * STEP;
       for (let y = 0; y <= NY; y++)
         for (let x = 0; x <= NX; x++) {
           const k = y * (NX + 1) + x;
@@ -256,8 +258,9 @@ export function VanteRibbon({
     };
     const land = (c: (typeof cards)[number], q: number) => {
       const g = grid(c.i),
-        pos = c.geo.attributes.position,
-        dx = (g.c - (cols - 1) / 2) * 1.2,
+        pos = c.geo.attributes["position"];
+      if (!pos) return;
+      const dx = (g.c - (cols - 1) / 2) * 1.2,
         dy = g.r < rows / 2 ? 1 : -1,
         ox = dx * g.vw * 0.62 * (1 - q),
         oy = dy * g.vh * (g.c === 1 ? 0.95 : 0.34) * (1 - q),
@@ -557,6 +560,11 @@ export function VanteRibbon({
         wake();
       } catch (err) {
         console.error("Vante video ribbon initialization failed", err);
+        if (!dead) {
+          if (bgFallback) bgFallback.style.display = "block";
+          if (bgGl) bgGl.style.display = "none";
+          setWebglFailed(true);
+        }
       }
     };
     void init();
@@ -591,57 +599,89 @@ export function VanteRibbon({
   return (
     <div
       className="vante-track"
+      data-fallback={webglFailed ? "true" : undefined}
       ref={(element) => {
         track.current = element;
       }}
     >
-      <main className="vante-stage" ref={stage}>
+      <section className="vante-stage" aria-label="Special Interest Groups" ref={stage}>
         <div className="vante-bg-static" ref={bgStatic} aria-hidden="true" />
         <canvas className="vante-bg-canvas" ref={bgCanvas} aria-hidden="true" />
-        <h1 className="vante-heading" aria-label="Our SIGs">
-          <div
-            className="vante-hl"
-            ref={line1}
-            style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
-          >
-            <span>OUR</span>
+        {webglFailed ? (
+          <div className="vante-fallback">
+            <h1 className="vante-fallback-heading">Our SIGs</h1>
+            <div className="vante-fallback-grid">
+              {SIG_GROUPS.map((sig) => (
+                <article className="vante-fallback-card" key={sig.id}>
+                  <img
+                    className="vante-fallback-img"
+                    src={sig.image}
+                    alt={sig.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="vante-fallback-body">
+                    <h2 className="vante-fallback-title">{sig.title}</h2>
+                    <button
+                      type="button"
+                      className="vante-fallback-btn"
+                      onClick={() => onNavigateRef.current(sig.id)}
+                    >
+                      Explore {sig.title}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <div
-            className="vante-hl"
-            ref={line2}
-            style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
-          >
-            <span>SIGS</span>
-          </div>
-        </h1>
-        <canvas className="vante-canvas" ref={canvas} />
-        <div className="vante-card-labels" aria-label="SIG navigation">
-          {WORK.map((sig, i) => (
-            <button
-              type="button"
-              className="vante-card-label"
-              key={sig.title}
-              ref={(el) => {
-                labels.current[i] = el;
-              }}
-              aria-label={`Open ${sig.title} page`}
-              aria-disabled={!ready.current}
-              tabIndex={ready.current ? 0 : -1}
-              onClick={() => {
-                if (ready.current) onNavigateRef.current(sig.id);
-              }}
-              onKeyDown={(e) => {
-                if (ready.current && (e.key === "Enter" || e.key === " ")) {
-                  e.preventDefault();
-                  onNavigateRef.current(sig.id);
-                }
-              }}
-            >
-              {/* Keep the card clickable without a visible title overlay. */}
-            </button>
-          ))}
-        </div>
-      </main>
+        ) : (
+          <>
+            <h1 className="vante-heading" aria-label="Our SIGs">
+              <div
+                className="vante-hl"
+                ref={line1}
+                style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
+              >
+                <span>OUR</span>
+              </div>
+              <div
+                className="vante-hl"
+                ref={line2}
+                style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
+              >
+                <span>SIGS</span>
+              </div>
+            </h1>
+            <canvas className="vante-canvas" ref={canvas} />
+            <div className="vante-card-labels" aria-label="SIG navigation">
+              {WORK.map((sig, i) => (
+                <button
+                  type="button"
+                  className="vante-card-label"
+                  key={sig.title}
+                  ref={(el) => {
+                    labels.current[i] = el;
+                  }}
+                  aria-label={`Open ${sig.title} page`}
+                  aria-disabled={!ready.current}
+                  tabIndex={ready.current ? 0 : -1}
+                  onClick={() => {
+                    if (ready.current) onNavigateRef.current(sig.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (ready.current && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onNavigateRef.current(sig.id);
+                    }
+                  }}
+                >
+                  {/* Keep the card clickable without a visible title overlay. */}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }
