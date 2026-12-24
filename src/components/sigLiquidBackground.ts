@@ -194,7 +194,7 @@ export interface SigLiquidBackgroundController {
  */
 export function createSigLiquidBackground(
   canvas: HTMLCanvasElement,
-  imageUrl = "/sigs/sigs-acrylic-marble.jpg",
+  imageUrl = "/sigs/sigs-acrylic-marble.webp",
   onTextureLoad?: () => void,
 ): SigLiquidBackgroundController | null {
   let renderer: THREE.WebGLRenderer;

@@ -136,7 +136,11 @@ describe("AlumniYearReel", () => {
     expect(companiesContainer.className).toContain("rounded-xl");
     const rows = companiesContainer.querySelectorAll("[data-company-row]");
     expect(rows).toHaveLength(3);
-    expect(companiesContainer.querySelectorAll("[data-company-logo]")).toHaveLength(16);
+    const companyLogos = companiesContainer.querySelectorAll("[data-company-logo] img");
+    expect(companyLogos).toHaveLength(16);
+    for (const img of Array.from(companyLogos)) {
+      expect(img.getAttribute("src")).toMatch(/^\/alumni-logos\/.+\.webp$/);
+    }
 
     for (const cohort of COHORTS) {
       const button = screen.getByRole("button", { name: cohort.year });

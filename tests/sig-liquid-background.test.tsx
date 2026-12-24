@@ -10,6 +10,7 @@ const mockThree = vi.hoisted(() => ({
   setSizeSpy: vi.fn(),
   rendererCount: 0,
   createdCanvases: [] as Array<HTMLCanvasElement | undefined>,
+  loadedUrls: [] as string[],
   textureOnLoads: [] as Array<() => void>,
 }));
 
@@ -37,7 +38,8 @@ vi.mock("three", async () => {
       }
     },
     TextureLoader: class {
-      load = vi.fn((_url: string, onLoad?: (tex?: unknown) => void) => {
+      load = vi.fn((url: string, onLoad?: (tex?: unknown) => void) => {
+        mockThree.loadedUrls.push(url);
         const tex = {
           colorSpace: "",
           anisotropy: 1,
@@ -74,6 +76,7 @@ describe("SIG liquid-marble background", () => {
     mockThree.setSizeSpy.mockClear();
     mockThree.rendererCount = 0;
     mockThree.createdCanvases.length = 0;
+    mockThree.loadedUrls.length = 0;
     mockThree.textureOnLoads.length = 0;
 
     Object.defineProperty(document, "hidden", {
@@ -157,6 +160,7 @@ describe("SIG liquid-marble background", () => {
 
     ctrl.resize(1280, 720);
     expect(mockThree.setSizeSpy).toHaveBeenCalledWith(1280, 720, false);
+    expect(mockThree.loadedUrls).toContain("/sigs/sigs-acrylic-marble.webp");
 
     mockThree.textureOnLoads[0]?.();
     expect(onTextureLoad).toHaveBeenCalledTimes(1);
