@@ -182,7 +182,7 @@ const LIQUID_FRAGMENT_SHADER = /* glsl */ `
 
 export interface SigLiquidBackgroundController {
   resize: (width: number, height: number) => void;
-  update: (params: { timeSec: number; scrollProgress: number; reducedMotion: boolean }) => void;
+  update: (params: { timeSec: number; scrollProgress: number; reducedMotion: boolean }) => boolean;
   handlePointerMove: (uvX: number, uvY: number) => void;
   handlePointerLeave: () => void;
   dispose: () => void;
@@ -195,6 +195,7 @@ export interface SigLiquidBackgroundController {
 export function createSigLiquidBackground(
   canvas: HTMLCanvasElement,
   imageUrl = "/sigs/sigs-acrylic-marble.jpg",
+  onTextureLoad?: () => void,
 ): SigLiquidBackgroundController | null {
   let renderer: THREE.WebGLRenderer;
   try {
@@ -250,6 +251,7 @@ export function createSigLiquidBackground(
     }
     uniforms.uTexReady.value = 1;
     dirty = true;
+    onTextureLoad?.();
   });
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.MirroredRepeatWrapping;
@@ -361,7 +363,7 @@ export function createSigLiquidBackground(
           Math.abs(vy) > 0.0001);
 
       if (!dirty && !scrollMoved && !mouseActive) {
-        return;
+        return false;
       }
 
       uniforms.uTime.value = timeSec;
@@ -376,6 +378,7 @@ export function createSigLiquidBackground(
       renderer.render(scene, camera);
       dirty = false;
       lastScroll = scrollProgress;
+      return mouseActive;
     },
 
     dispose() {
