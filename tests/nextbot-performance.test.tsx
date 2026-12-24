@@ -48,6 +48,7 @@ import { NextbotSlot, NextbotWarmProvider } from "@/components/NextbotWarmHost";
 import {
   fetchNextbotSceneBuffer,
   NEXBOT_SCENE_URL,
+  prefetchNextbotAssets,
   preloadNextbotScene,
   resetNextbotSceneCacheForTests,
 } from "@/lib/splineNextbot";
@@ -153,7 +154,7 @@ describe("NEXBOT scene prefetch and lifecycle", () => {
     expect(preloads[0]?.getAttribute("href")).toBe(NEXBOT_SCENE_URL);
   });
 
-  it("does not instantiate Spline Application on initial provider mount", async () => {
+  it("does not instantiate Spline Application or prefetch scene on initial provider mount", async () => {
     vi.useFakeTimers();
 
     render(
@@ -165,13 +166,18 @@ describe("NEXBOT scene prefetch and lifecycle", () => {
     expect(splineMock.instances).toHaveLength(0);
 
     await act(async () => {
-      vi.advanceTimersByTime(2000);
+      vi.advanceTimersByTime(5000);
       await Promise.resolve();
     });
 
-    // Idle prefetch may fetch network bytes, but must NOT create a WebGL/WebGPU Application.
+    // Provider mount must NOT eagerly download the Spline scene or instantiate a renderer.
     expect(splineMock.instances).toHaveLength(0);
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+
+    // Explicit prefetch (called on /sigs or SIG AI hover) fetches the scene on demand.
+    prefetchNextbotAssets();
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toHaveBeenCalledWith(NEXBOT_SCENE_URL);
   });
 
   it("initializes from prefetched buffer, syncs domRect, pauses when hidden/unmounted, and resumes with fresh domRect", async () => {
