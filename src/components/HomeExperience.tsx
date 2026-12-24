@@ -173,11 +173,7 @@ function SplitKineticText({ text }: { text: string }) {
         {words.map((word, wIdx) => (
           <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap">
             {Array.from(word).map((ch, cIdx) => (
-              <span
-                key={`${wIdx}-${cIdx}-${ch}`}
-                data-kinetic-char
-                className="inline-block"
-              >
+              <span key={`${wIdx}-${cIdx}-${ch}`} data-kinetic-char className="inline-block">
                 {ch}
               </span>
             ))}
@@ -522,10 +518,7 @@ export function HomeExperience({
     onDismissPopupRef.current?.();
   };
 
-  const handleInternalLinkClick = (
-    event: MouseEvent<HTMLAnchorElement>,
-    target: HomeNavTarget,
-  ) => {
+  const handleInternalLinkClick = (event: MouseEvent<HTMLAnchorElement>, target: HomeNavTarget) => {
     if (
       event.defaultPrevented ||
       event.button !== 0 ||

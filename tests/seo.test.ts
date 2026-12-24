@@ -167,7 +167,9 @@ describe("Root route head()", () => {
       true,
     );
     expect(
-      links.some((link) => link.rel === "apple-touch-icon" && link.href === "/apple-touch-icon.png"),
+      links.some(
+        (link) => link.rel === "apple-touch-icon" && link.href === "/apple-touch-icon.png",
+      ),
     ).toBe(true);
     expect(links.some((link) => link.rel === "icon" && link.href === "/icon-192.png")).toBe(true);
     expect(fs.existsSync(path.join(PUBLIC_DIR, "apple-touch-icon.png"))).toBe(true);

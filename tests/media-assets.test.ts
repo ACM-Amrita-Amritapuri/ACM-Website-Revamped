@@ -40,7 +40,10 @@ function collectReferencedMediaPaths(): string[] {
   }
 
   // Also include shorthand team photo slugs used with P(name, role, photoSlug) in AcmAppShell.tsx
-  const appShellSource = fs.readFileSync(path.join(SRC_DIR, "components", "AcmAppShell.tsx"), "utf-8");
+  const appShellSource = fs.readFileSync(
+    path.join(SRC_DIR, "components", "AcmAppShell.tsx"),
+    "utf-8",
+  );
   const pCallRegex = /\bP\(\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"([^"]+)"/g;
   for (const match of appShellSource.matchAll(pCallRegex)) {
     const raw = match[1];
@@ -82,7 +85,15 @@ describe("Referenced public media assets", () => {
   });
 
   it("keeps social preview og:image values on JPG/PNG originals that exist in public/", () => {
-    const routes = [IndexRoute, HomeRoute, SigsRoute, EventsRoute, CoreRoute, FacultyRoute, AlumniRoute];
+    const routes = [
+      IndexRoute,
+      HomeRoute,
+      SigsRoute,
+      EventsRoute,
+      CoreRoute,
+      FacultyRoute,
+      AlumniRoute,
+    ];
     for (const route of routes) {
       const headFn = route.options.head;
       expect(headFn).toBeTypeOf("function");

@@ -44,8 +44,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-export const HTML_CACHE_CONTROL =
-  "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
+export const HTML_CACHE_CONTROL = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
 
 export function applyHtmlCacheControl(request: Request, response: Response): Response {
   const method = request.method.toUpperCase();
