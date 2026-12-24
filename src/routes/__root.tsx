@@ -90,6 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { name: "author", content: CHAPTER_AUTHOR },
       { name: "robots", content: DEFAULT_ROBOTS },
+      { name: "google-site-verification", content: "jSfkZTgG_QOndCiT00ncC4dzp-sA1cZYCnihybKjJMA" },
       { name: "theme-color", content: "#070a14", media: "(prefers-color-scheme: dark)" },
       { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
       { property: "og:site_name", content: SITE_NAME },

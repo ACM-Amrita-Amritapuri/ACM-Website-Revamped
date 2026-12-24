@@ -125,6 +125,14 @@ describe("Static SEO files", () => {
       expect(fs.existsSync(path.join(PUBLIC_DIR, icon.src.replace(/^\/+/, "")))).toBe(true);
     }
   });
+
+  it("provides the Google Search Console HTML verification file", () => {
+    const verificationPath = path.join(PUBLIC_DIR, "googled0b20615ca6bddaf.html");
+    expect(fs.existsSync(verificationPath)).toBe(true);
+    expect(fs.readFileSync(verificationPath, "utf-8").trim()).toBe(
+      "google-site-verification: googled0b20615ca6bddaf.html",
+    );
+  });
 });
 
 describe("Root route head()", () => {
@@ -139,6 +147,9 @@ describe("Root route head()", () => {
     expect(getMetaContent(meta, "property", "og:site_name")).toBe(SITE_NAME);
     expect(getMetaContent(meta, "property", "og:locale")).toBe("en_IN");
     expect(getMetaContent(meta, "name", "twitter:card")).toBe("summary_large_image");
+    expect(getMetaContent(meta, "name", "google-site-verification")).toBe(
+      "jSfkZTgG_QOndCiT00ncC4dzp-sA1cZYCnihybKjJMA",
+    );
     expect(meta.some((entry) => entry.title?.includes(SITE_NAME))).toBe(true);
     expect(getMetaContent(meta, "name", "description")?.length).toBeGreaterThan(20);
     expect(links.some((link) => link.rel === "manifest" && link.href === "/site.webmanifest")).toBe(
