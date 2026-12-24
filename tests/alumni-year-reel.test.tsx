@@ -331,4 +331,50 @@ describe("AlumniYearReel", () => {
       });
     }
   });
+
+  it("preloads only the primary cohort on mount and other cohorts on hover or focus", () => {
+    const preloadedSrcs: string[] = [];
+    const OriginalImage = window.Image;
+    class TrackingImage {
+      decoding = "";
+      set src(value: string) {
+        preloadedSrcs.push(value);
+      }
+    }
+    vi.stubGlobal("Image", TrackingImage);
+
+    const uniqueCohorts: AlumniYearCardData[] = [
+      { year: "2029-30", count: 2, photos: ["/preload-test/p0-a.webp", "/preload-test/p0-b.webp"] },
+      { year: "2028-29", count: 2, photos: ["/preload-test/p1-a.webp", "/preload-test/p1-b.webp"] },
+      { year: "2027-28", count: 1, photos: ["/preload-test/p2-a.webp"] },
+    ];
+
+    try {
+      render(<AlumniYearReel cohorts={uniqueCohorts} onSelectYear={vi.fn()} />);
+
+      // On mount, only the primary cohort's photos are preloaded
+      expect(preloadedSrcs).toEqual(["/preload-test/p0-a.webp", "/preload-test/p0-b.webp"]);
+
+      // Hovering cohort 1 preloads its photos (and not cohort 2)
+      fireEvent.mouseEnter(screen.getByRole("button", { name: "2028-29" }));
+      expect(preloadedSrcs).toEqual([
+        "/preload-test/p0-a.webp",
+        "/preload-test/p0-b.webp",
+        "/preload-test/p1-a.webp",
+        "/preload-test/p1-b.webp",
+      ]);
+
+      // Focusing cohort 2 preloads its photos
+      fireEvent.focus(screen.getByRole("button", { name: "2027-28" }));
+      expect(preloadedSrcs).toEqual([
+        "/preload-test/p0-a.webp",
+        "/preload-test/p0-b.webp",
+        "/preload-test/p1-a.webp",
+        "/preload-test/p1-b.webp",
+        "/preload-test/p2-a.webp",
+      ]);
+    } finally {
+      vi.stubGlobal("Image", OriginalImage);
+    }
+  });
 });

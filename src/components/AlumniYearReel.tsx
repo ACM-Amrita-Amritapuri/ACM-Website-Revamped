@@ -219,13 +219,16 @@ export function AlumniYearReel({
   const stageWRef = useRef(stageSize.w);
   stageWRef.current = stageSize.w;
 
-  // Preload each unique cohort photograph once in the background without blocking render
-  useEffect(() => {
-    for (const c of cohorts) {
-      for (const photo of c.photos) {
-        preloadImage(photo);
-      }
+  const preloadCohort = (cohort: AlumniYearCardData | undefined) => {
+    if (!cohort) return;
+    for (const photo of cohort.photos) {
+      preloadImage(photo);
     }
+  };
+
+  // Preload only the primary cohort on mount; other cohorts preload on hover/focus/touch so lazy loading works
+  useEffect(() => {
+    preloadCohort(cohorts[0]);
   }, [cohorts]);
 
   useEffect(() => {
@@ -476,8 +479,9 @@ export function AlumniYearReel({
     onSelectYear(year);
   };
 
-  const handlePrimaryFocus = (slotIdx: number) => {
+  const handlePrimaryFocus = (slotIdx: number, cohort: AlumniYearCardData) => {
     focusedSlotRef.current = slotIdx;
+    preloadCohort(cohort);
     const count = cohorts.length;
     if (count === 0) return;
     const step = metricsRef.current.cardW + metricsRef.current.gap;
@@ -498,7 +502,7 @@ export function AlumniYearReel({
   const renderMosaicRow = (
     rowPhotos: string[],
     rowOffset: number,
-    isPrimary: boolean,
+    eagerLoad: boolean,
     year: string,
     cohort: AlumniYearCardData,
   ) => (
@@ -519,7 +523,7 @@ export function AlumniYearReel({
             <img
               src={src}
               alt=""
-              loading={isPrimary ? "eager" : "lazy"}
+              loading={eagerLoad ? "eager" : "lazy"}
               decoding="async"
               draggable={false}
               className="h-full w-full object-cover"
@@ -534,7 +538,7 @@ export function AlumniYearReel({
     </div>
   );
 
-  const renderCardBody = (cohort: AlumniYearCardData, slotIdx: number, isPrimary: boolean) => {
+  const renderCardBody = (cohort: AlumniYearCardData, slotIdx: number, eagerLoad: boolean) => {
     const [topRow, bottomRow] = splitMosaicRows(cohort.photos);
 
     return (
@@ -547,9 +551,9 @@ export function AlumniYearReel({
           style={{ willChange: "transform" }}
           className="absolute inset-0 flex flex-col gap-1.5 p-2 brightness-100 contrast-[1.03] transition-[filter] duration-300 group-hover:brightness-105 group-hover:saturate-110"
         >
-          {renderMosaicRow(topRow, 0, isPrimary, cohort.year, cohort)}
+          {renderMosaicRow(topRow, 0, eagerLoad, cohort.year, cohort)}
           {bottomRow.length > 0 &&
-            renderMosaicRow(bottomRow, topRow.length, isPrimary, cohort.year, cohort)}
+            renderMosaicRow(bottomRow, topRow.length, eagerLoad, cohort.year, cohort)}
         </div>
 
         {/* Focused lower scrim so year label stays crisp without darkening upper portraits */}
@@ -691,7 +695,7 @@ export function AlumniYearReel({
             className="relative flex items-center justify-center"
             style={{ width: 0, height: 0, transformStyle: "preserve-3d" }}
           >
-            {slots.map(({ slotIdx, isPrimary, cohort }) => (
+            {slots.map(({ slotIdx, cohortIdx, isPrimary, cohort }) => (
               <div
                 key={`reel-slot-${slotIdx}`}
                 ref={(el) => {
@@ -713,6 +717,7 @@ export function AlumniYearReel({
                     aria-label={cohort.year}
                     onClick={() => handleCardSelect(cohort.year)}
                     onPointerDown={(e) => {
+                      preloadCohort(cohort);
                       if (e.pointerType !== "mouse") {
                         lastTouchTimeRef.current = performance.now();
                         hoveredSlotRef.current = null;
@@ -720,6 +725,7 @@ export function AlumniYearReel({
                       }
                     }}
                     onMouseEnter={() => {
+                      preloadCohort(cohort);
                       if (performance.now() - lastTouchTimeRef.current >= 700) {
                         hoveredSlotRef.current = slotIdx;
                         wakeReelRef.current?.();
@@ -731,7 +737,7 @@ export function AlumniYearReel({
                         wakeReelRef.current?.();
                       }
                     }}
-                    onFocus={() => handlePrimaryFocus(slotIdx)}
+                    onFocus={() => handlePrimaryFocus(slotIdx, cohort)}
                     onBlur={() => {
                       if (focusedSlotRef.current === slotIdx) {
                         focusedSlotRef.current = null;
@@ -740,13 +746,14 @@ export function AlumniYearReel({
                     }}
                     className={`${CARD_SHELL_CLASS} focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring`}
                   >
-                    {renderCardBody(cohort, slotIdx, true)}
+                    {renderCardBody(cohort, slotIdx, cohortIdx === 0)}
                   </button>
                 ) : (
                   <div
                     aria-hidden="true"
                     onClick={() => handleCardSelect(cohort.year)}
                     onPointerDown={(e) => {
+                      preloadCohort(cohort);
                       if (e.pointerType !== "mouse") {
                         lastTouchTimeRef.current = performance.now();
                         hoveredSlotRef.current = null;
@@ -754,6 +761,7 @@ export function AlumniYearReel({
                       }
                     }}
                     onMouseEnter={() => {
+                      preloadCohort(cohort);
                       if (performance.now() - lastTouchTimeRef.current >= 700) {
                         hoveredSlotRef.current = slotIdx;
                         wakeReelRef.current?.();
