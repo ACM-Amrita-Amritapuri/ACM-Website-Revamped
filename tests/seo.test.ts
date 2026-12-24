@@ -49,6 +49,7 @@ function toPublicFilePath(url: string): string {
 
 describe("SEO utilities", () => {
   it("builds normalized absolute URLs and passes through external URLs", () => {
+    expect(SITE_URL).toBe("https://acm-amritapuri.vercel.app");
     expect(buildAbsoluteUrl("/")).toBe(`${SITE_URL}/`);
     expect(buildAbsoluteUrl("/sigs")).toBe(`${SITE_URL}/sigs`);
     expect(buildAbsoluteUrl("events")).toBe(`${SITE_URL}/events`);
@@ -94,7 +95,7 @@ describe("Static SEO files", () => {
 
     const content = fs.readFileSync(robotsPath, "utf-8");
     expect(content).toContain("Allow: /");
-    expect(content).toContain("Sitemap: https://aseam.acm.org/sitemap.xml");
+    expect(content).toContain("Sitemap: https://acm-amritapuri.vercel.app/sitemap.xml");
   });
 
   it("provides a valid site.webmanifest with required metadata", () => {
@@ -124,6 +125,14 @@ describe("Static SEO files", () => {
       expect(fs.existsSync(path.join(PUBLIC_DIR, icon.src.replace(/^\/+/, "")))).toBe(true);
     }
   });
+
+  it("provides the Google Search Console HTML verification file", () => {
+    const verificationPath = path.join(PUBLIC_DIR, "googled0b20615ca6bddaf.html");
+    expect(fs.existsSync(verificationPath)).toBe(true);
+    expect(fs.readFileSync(verificationPath, "utf-8").trim()).toBe(
+      "google-site-verification: googled0b20615ca6bddaf.html",
+    );
+  });
 });
 
 describe("Root route head()", () => {
@@ -138,6 +147,9 @@ describe("Root route head()", () => {
     expect(getMetaContent(meta, "property", "og:site_name")).toBe(SITE_NAME);
     expect(getMetaContent(meta, "property", "og:locale")).toBe("en_IN");
     expect(getMetaContent(meta, "name", "twitter:card")).toBe("summary_large_image");
+    expect(getMetaContent(meta, "name", "google-site-verification")).toBe(
+      "jSfkZTgG_QOndCiT00ncC4dzp-sA1cZYCnihybKjJMA",
+    );
     expect(meta.some((entry) => entry.title?.includes(SITE_NAME))).toBe(true);
     expect(getMetaContent(meta, "name", "description")?.length).toBeGreaterThan(20);
     expect(links.some((link) => link.rel === "manifest" && link.href === "/site.webmanifest")).toBe(

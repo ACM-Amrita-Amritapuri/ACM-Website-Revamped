@@ -9,7 +9,8 @@
 - **Parent Institution**: Amrita Vishwa Vidyapeetham, Amritapuri Campus (https://www.amrita.edu/campus/amritapuri/)
 - **Parent Organization**: Association for Computing Machinery (https://www.acm.org/)
 - **Location**: Amritapuri, Clappana P.O., Kollam, Kerala 690525, India
-- **Website**: https://aseam.acm.org/
+- **Website**: https://acm-amritapuri.vercel.app/
+- **Official Redirect Domain**: https://aseam.acm.org/ (redirects to https://acm-amritapuri.vercel.app/)
 - **Join URL**: https://aseam.acm.org/join
 - **Contact Email**: acmchapter@am.amrita.edu
 - **GitHub**: https://github.com/ACM-Amrita-Amritapuri
@@ -35,7 +36,7 @@
 
 ## Special Interest Groups (SIGs)
 
-Canonical page: https://aseam.acm.org/sigs
+Canonical page: https://acm-amritapuri.vercel.app/sigs
 
 ### 1. SIG AI — Artificial Intelligence (`AI / 01`)
 
@@ -187,7 +188,7 @@ Canonical page: https://aseam.acm.org/sigs
 
 ## Flagship Events & Workshops
 
-Canonical page: https://aseam.acm.org/events
+Canonical page: https://acm-amritapuri.vercel.app/events
 
 1. **ACM Ideathon** (2025–2026) — *Ideation & Innovation Event*: An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.
 2. **ACM India Annual Event** (14 February 2026, IIT Hyderabad) — *Annual Chapter Recognition*: A celebration of the Amritapuri ACM Student Chapter's achievements, bringing members together for recognition, awards, and the wider ACM community.
@@ -202,7 +203,7 @@ Canonical page: https://aseam.acm.org/events
 
 ## Core Team Leadership
 
-Canonical page: https://aseam.acm.org/core
+Canonical page: https://acm-amritapuri.vercel.app/core
 
 1. **Anaswara A** — Chair (Core Committee)
 2. **Sanjay** — Vice Chair (SIG AI)
@@ -223,7 +224,7 @@ Canonical page: https://aseam.acm.org/core
 
 ## Faculty Mentors
 
-Canonical page: https://aseam.acm.org/faculty
+Canonical page: https://acm-amritapuri.vercel.app/faculty
 
 1. **Mr. P.K Binu** — Faculty Sponsor (ACM Amritapuri)
 2. **Dr. Swaminathan J** — Executive Committee Member (ACM Amritapuri)
@@ -236,7 +237,7 @@ Canonical page: https://aseam.acm.org/faculty
 
 ## Alumni Batches
 
-Canonical page: https://aseam.acm.org/alumni
+Canonical page: https://acm-amritapuri.vercel.app/alumni
 
 ### Batch 2025–26 (Era IV · 12 members)
 Vasu (Chair / Cyber Lead), Johan Rajesh (Vice Chair / App & Web Head), Abinav Manoj (Vice Chair), Ananthakrishnan S (Webmaster / Treasurer), Keerthana (Secretary), Advyth (AI Lead), Vaishnav (App Development Lead), Ghanasyam (Web Development Lead), Abhinav G Nair (Glitch Lead), Aditi S (Media Lead), Vignesh (2025–26 Batch), Karthik Kishor (Alumni Member).

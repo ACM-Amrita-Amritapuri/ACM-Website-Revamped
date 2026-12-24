@@ -7,7 +7,9 @@ import {
   CANONICAL_ROUTES,
   CHAPTER_EMAIL,
   CHAPTER_JOIN_URL,
+  CHAPTER_REDIRECT_URL,
   ORGANIZATION_ID,
+  SITE_URL,
   SOCIAL_LINKS,
   WEBSITE_ID,
 } from "@/lib/seo";
@@ -58,8 +60,10 @@ describe("LLMs.txt and robots.txt AEO/GEO files", () => {
       expect(content).toContain(buildAbsoluteUrl(route.path));
     }
 
-    expect(content).toContain("https://aseam.acm.org/llms-full.txt");
-    expect(content).toContain("https://aseam.acm.org/sitemap.xml");
+    expect(SITE_URL).toBe("https://acm-amritapuri.vercel.app");
+    expect(CHAPTER_JOIN_URL).toBe("https://aseam.acm.org/join");
+    expect(content).toContain("https://acm-amritapuri.vercel.app/llms-full.txt");
+    expect(content).toContain("https://acm-amritapuri.vercel.app/sitemap.xml");
     expect(content).toContain(CHAPTER_JOIN_URL);
     expect(content).toContain(CHAPTER_EMAIL);
     for (const socialUrl of SOCIAL_LINKS) {
@@ -131,8 +135,8 @@ describe("LLMs.txt and robots.txt AEO/GEO files", () => {
       expect(content).toContain(`User-agent: ${bot}`);
     }
 
-    expect(content).toContain("Sitemap: https://aseam.acm.org/sitemap.xml");
-    expect(content).toContain("# LLMs.txt: https://aseam.acm.org/llms.txt");
+    expect(content).toContain("Sitemap: https://acm-amritapuri.vercel.app/sitemap.xml");
+    expect(content).toContain("# LLMs.txt: https://acm-amritapuri.vercel.app/llms.txt");
   });
 });
 
@@ -153,6 +157,8 @@ describe("JSON-LD entity graph and AEO/GEO schemas", () => {
     const org = schemas.find((s) => s["@type"] === "EducationalOrganization");
     expect(org).toBeDefined();
     expect(org?.["@id"]).toBe(ORGANIZATION_ID);
+    expect(org?.["sameAs"]).toContain(CHAPTER_REDIRECT_URL);
+    expect(org?.["sameAs"]).toContain("https://aseam.acm.org/");
     expect(Array.isArray(org?.["knowsAbout"])).toBe(true);
     expect((org?.["knowsAbout"] as string[]).length).toBeGreaterThanOrEqual(11);
     expect(org?.["contactPoint"]).toMatchObject({

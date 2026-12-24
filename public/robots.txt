@@ -43,5 +43,5 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://aseam.acm.org/sitemap.xml
-# LLMs.txt: https://aseam.acm.org/llms.txt
+Sitemap: https://acm-amritapuri.vercel.app/sitemap.xml
+# LLMs.txt: https://acm-amritapuri.vercel.app/llms.txt
