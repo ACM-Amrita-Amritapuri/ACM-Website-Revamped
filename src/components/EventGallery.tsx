@@ -314,19 +314,34 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         // Pictures.
         let pending = 0,
           started = false;
+        let last = performance.now(),
+          raf = 0,
+          paused = viewRef.current !== "gallery",
+          pausedAt: number | null = paused || document.hidden ? last : null,
+          needsRender = true;
+        let scheduleFrame: (() => void) | null = null;
+        const wake = () => {
+          needsRender = true;
+          scheduleFrame?.();
+        };
         const start = () => {
           if (started || dead) return;
           started = true;
           const w = walk(D());
+          const now = performance.now();
           glide = {
             from: { ...w, th: w.th + 0.16, r: w.r - 0.35 },
             to: w,
-            t0: performance.now(),
+            t0: now,
             dur: ms(1400),
             intro: true,
             then: "walk",
           };
+          if (paused || document.hidden) {
+            pausedAt = now;
+          }
           setReady(true);
+          wake();
         };
         const loader = new THREE.TextureLoader();
         const heights = events.map((e) => PW / (e.image ? (e.aspect ?? TYPE_ASPECT) : TYPE_ASPECT));
@@ -340,10 +355,12 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
                 e.image,
                 () => {
                   if (--pending === 0) start();
+                  wake();
                 },
                 undefined,
                 () => {
                   if (--pending === 0) start();
+                  wake();
                 },
               ),
             );
@@ -496,44 +513,57 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         const goFocus = (p: InstanceType<typeof THREE.Mesh>) => {
           focusOn = p;
           mode = "focus";
+          const now = performance.now();
           glide = {
             from: { ...pose },
             to: focusPose(p, pose.th),
-            t0: performance.now(),
+            t0: now,
             dur: ms(950),
             then: "focus",
           };
+          if (paused || document.hidden) {
+            pausedAt = now;
+          }
           setFocused(true);
+          wake();
         };
         const back = () => {
           if (mode !== "focus") return;
           mode = "walk";
           focusOn = null;
           target = pose.th + D();
+          const now = performance.now();
           glide = {
             from: { ...pose },
             to: walk(target),
-            t0: performance.now(),
+            t0: now,
             dur: ms(950),
             then: "walk",
           };
+          if (paused || document.hidden) {
+            pausedAt = now;
+          }
           setFocused(false);
           hidePill();
+          wake();
         };
         const step = (d: number) => {
           if (mode === "focus") return back();
           if (glide) return;
           target = (Math.round((target - D()) / STEP) - d) * STEP + D();
+          wake();
         };
 
-        let last = performance.now(),
-          raf = 0,
-          paused = false;
+        const POSE_EPS = 1e-4;
         const frame = (now: number) => {
-          raf = requestAnimationFrame(frame);
-          const dt = Math.min(0.05, (now - last) / 1000);
+          raf = 0;
+          if (dead || paused || document.hidden) {
+            if (pausedAt === null) pausedAt = now;
+            return;
+          }
+          const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
           last = now;
-          if (paused) return;
+          let moving = false;
           if (glide) {
             const k = glide.dur ? clamp01((now - glide.t0) / glide.dur) : 1;
             const e = (p: number) =>
@@ -552,13 +582,47 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
               glide = null;
               if (small && focusOn && pill.current)
                 Object.assign(pill.current.style, { opacity: "1", left: "50%", top: "55%" });
+            } else {
+              moving = true;
             }
           } else if (mode === "walk") {
-            const th = still() ? target : pose.th + (target - pose.th) * (1 - Math.exp(-dt / 0.8));
-            pose = walk(th);
+            const diff = target - pose.th;
+            if (still() || Math.abs(diff) <= POSE_EPS) {
+              pose = walk(target);
+            } else {
+              const th = pose.th + diff * (1 - Math.exp(-dt / 0.8));
+              pose = walk(th);
+              moving = Math.abs(target - th) > POSE_EPS;
+            }
           }
           apply();
           renderer.render(scene, camera);
+          needsRender = false;
+          if (moving || glide !== null || needsRender) {
+            raf = requestAnimationFrame(frame);
+          }
+        };
+        scheduleFrame = () => {
+          if (dead || paused || document.hidden || raf !== 0) return;
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        };
+        const syncPauseState = () => {
+          if (dead) return;
+          if (paused || document.hidden) {
+            if (pausedAt === null) pausedAt = performance.now();
+            if (raf !== 0) {
+              cancelAnimationFrame(raf);
+              raf = 0;
+            }
+            return;
+          }
+          const now = performance.now();
+          if (pausedAt !== null) {
+            if (glide) glide.t0 += now - pausedAt;
+            pausedAt = null;
+          }
+          wake();
         };
 
         // Input.
@@ -617,9 +681,11 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
                 return;
               }
             }
-            if (down.moved && !glide)
+            if (down.moved && !glide) {
               target =
                 down.t0 + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (small ? 0.0042 : 0.0022);
+              wake();
+            }
             return;
           }
           if (ev.pointerType === "touch") return;
@@ -640,7 +706,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           const d = down;
           down = null;
           host.style.cursor = "grab";
-          if (!d || d.moved || (ev.target as Element).closest("button, a")) return;
+          if (!d || d.moved || (ev.target as Element | null)?.closest?.("button, a")) return;
           const hit = pick(ev);
           if (hit && hit === focusOn && mode === "focus") {
             if (!glide) {
@@ -653,7 +719,10 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         const onWheel = (ev: WheelEvent) => {
           ev.preventDefault();
           if (mode === "focus") return back();
-          if (!glide) target -= ev.deltaY * (ev.deltaMode === 1 ? 33 : 1) * 0.00035;
+          if (!glide) {
+            target -= ev.deltaY * (ev.deltaMode === 1 ? 33 : 1) * 0.00035;
+            wake();
+          }
         };
         const onKey = (ev: KeyboardEvent) => {
           if (viewRef.current !== "gallery") {
@@ -674,6 +743,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         window.addEventListener("pointerup", onUp);
         host.addEventListener("wheel", onWheel, { passive: false });
         window.addEventListener("keydown", onKey);
+        document.addEventListener("visibilitychange", syncPauseState);
 
         const ro = new ResizeObserver(([e]) => {
           if (!e) return;
@@ -691,6 +761,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           camera.updateProjectionMatrix();
           if (!glide && mode === "walk") pose = walk(pose.th);
           else if (!glide && focusOn) pose = focusPose(focusOn, pose.th);
+          wake();
         });
         ro.observe(el);
 
@@ -699,6 +770,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           back,
           pause: (p) => {
             paused = p;
+            syncPauseState();
           },
           show: (i) => {
             const copies = prints.filter((p) => p.userData["ei"] === i && p.userData["outer"]);
@@ -712,10 +784,11 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         };
         if (pending === 0) start();
         const failsafe = setTimeout(start, 4000);
-        raf = requestAnimationFrame(frame);
+        wake();
 
         cleanup = () => {
           cancelAnimationFrame(raf);
+          raf = 0;
           clearTimeout(failsafe);
           ro.disconnect();
           host.removeEventListener("pointerdown", onDown);
@@ -723,6 +796,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           window.removeEventListener("pointerup", onUp);
           host.removeEventListener("wheel", onWheel);
           window.removeEventListener("keydown", onKey);
+          document.removeEventListener("visibilitychange", syncPauseState);
           disposables.forEach((d) => d.dispose());
           renderer.dispose();
           renderer.domElement.remove();

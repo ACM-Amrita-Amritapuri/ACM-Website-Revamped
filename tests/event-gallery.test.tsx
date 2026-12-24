@@ -167,3 +167,231 @@ describe("EventGallery WebGL fallback", () => {
     expect(screen.getByRole("button", { name: /View on the wall/i })).toBeInTheDocument();
   });
 });
+
+describe("EventGallery demand-driven render loop", () => {
+  let now = 0;
+  let rafQueue: Array<{ id: number; cb: FrameRequestCallback }> = [];
+  let nextRafId = 1;
+  let roCallback: ResizeObserverCallback | null = null;
+
+  beforeEach(() => {
+    now = 0;
+    rafQueue = [];
+    nextRafId = 1;
+    roCallback = null;
+    threeMockState.throwOnRenderer = false;
+    threeMockState.throwOnSetPixelRatio = false;
+    threeMockState.renderSpy.mockClear();
+    threeMockState.disposeSpy.mockClear();
+    threeMockState.setSizeSpy.mockClear();
+    threeMockState.textureCallbacks.length = 0;
+
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
+
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      const id = nextRafId++;
+      rafQueue.push({ id, cb });
+      return id;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation((id) => {
+      rafQueue = rafQueue.filter((item) => item.id !== id);
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(cb: ResizeObserverCallback) {
+          roCallback = cb;
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
+  });
+
+  const stepFrame = (advanceMs: number) => {
+    now += advanceMs;
+    const batch = [...rafQueue];
+    rafQueue = [];
+    act(() => {
+      for (const item of batch) item.cb(now);
+    });
+  };
+
+  it("settles after intro glide and wakes on texture load, resize, wheel, drag, and step", async () => {
+    const events: GalleryEvent[] = [
+      ...SAMPLE_EVENTS,
+      {
+        title: "AI Summit",
+        type: "Conference",
+        year: "2026",
+        date: "14 Feb 2026",
+        format: "Talks",
+        audience: "All",
+        text: "Applied AI sessions.",
+        tags: ["ai"],
+        image: "/events/ai-summit.webp",
+      },
+    ];
+    const { container } = render(<EventGallery events={events} />);
+
+    await waitFor(() => {
+      expect(threeMockState.textureCallbacks).toHaveLength(2);
+    });
+
+    // Initial render settles while waiting for textures
+    stepFrame(16);
+    expect(rafQueue).toHaveLength(0);
+
+    // First texture load wakes loop to render the loaded texture, then settles
+    const rendersBeforeTex1 = threeMockState.renderSpy.mock.calls.length;
+    act(() => {
+      threeMockState.textureCallbacks[0]?.onLoad?.();
+    });
+    expect(rafQueue).toHaveLength(1);
+    stepFrame(16);
+    expect(threeMockState.renderSpy.mock.calls.length).toBeGreaterThan(rendersBeforeTex1);
+    expect(rafQueue).toHaveLength(0);
+
+    // Second texture load triggers start() intro glide (1400ms)
+    act(() => {
+      threeMockState.textureCallbacks[1]?.onLoad?.();
+    });
+    expect(rafQueue).toHaveLength(1);
+
+    // Mid-glide keeps scheduling frames
+    stepFrame(500);
+    expect(rafQueue).toHaveLength(1);
+
+    // Complete intro glide -> settles and stops rAF
+    stepFrame(1000);
+    expect(rafQueue).toHaveLength(0);
+
+    // Resize wakes for a frame and settles
+    const rendersBeforeResize = threeMockState.renderSpy.mock.calls.length;
+    act(() => {
+      roCallback?.(
+        [
+          {
+            contentRect: { width: 1200, height: 800 },
+          } as ResizeObserverEntry,
+        ],
+        {} as ResizeObserver,
+      );
+    });
+    expect(rafQueue).toHaveLength(1);
+    stepFrame(16);
+    expect(threeMockState.renderSpy.mock.calls.length).toBeGreaterThan(rendersBeforeResize);
+    expect(rafQueue).toHaveLength(0);
+
+    // Wheel wakes and eventually settles
+    const stage = container.querySelector(".eg-stage") as HTMLElement;
+    fireEvent.wheel(stage, { deltaY: 120 });
+    expect(rafQueue).toHaveLength(1);
+    for (let i = 0; i < 400 && rafQueue.length > 0; i++) {
+      stepFrame(50);
+    }
+    expect(rafQueue).toHaveLength(0);
+
+    // Step button wakes and settles
+    fireEvent.click(screen.getByRole("button", { name: "Next event" }));
+    expect(rafQueue).toHaveLength(1);
+    for (let i = 0; i < 400 && rafQueue.length > 0; i++) {
+      stepFrame(50);
+    }
+    expect(rafQueue).toHaveLength(0);
+
+    // Drag wakes and settles
+    act(() => {
+      stage.dispatchEvent(
+        new MouseEvent("pointerdown", { bubbles: true, clientX: 200, clientY: 200 }),
+      );
+      window.dispatchEvent(
+        new MouseEvent("pointermove", { bubbles: true, clientX: 260, clientY: 200 }),
+      );
+      window.dispatchEvent(
+        new MouseEvent("pointerup", { bubbles: true, clientX: 260, clientY: 200 }),
+      );
+    });
+    expect(rafQueue).toHaveLength(1);
+    for (let i = 0; i < 400 && rafQueue.length > 0; i++) {
+      stepFrame(50);
+    }
+    expect(rafQueue).toHaveLength(0);
+  });
+
+  it("pauses when view switches away or document becomes hidden, and offsets glide time on resume", async () => {
+    render(<EventGallery events={SAMPLE_EVENTS} />);
+
+    await waitFor(() => {
+      expect(threeMockState.textureCallbacks).toHaveLength(1);
+    });
+
+    // Trigger start() intro glide (dur = 1400ms) at now = 100
+    now = 100;
+    act(() => {
+      threeMockState.textureCallbacks[0]?.onLoad?.();
+    });
+    expect(rafQueue).toHaveLength(1);
+
+    // Run 300ms into glide (now = 400 -> 300/1400 done)
+    stepFrame(300);
+    expect(rafQueue).toHaveLength(1);
+
+    // Hide tab -> cancels rAF immediately
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => true,
+    });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(0);
+
+    // Wait 5000ms while hidden, then become visible again
+    now += 5000;
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
+    act(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    expect(rafQueue).toHaveLength(1);
+
+    // Advancing 100ms should STILL be mid-glide (400/1400), proving glide.t0 was offset
+    stepFrame(100);
+    expect(rafQueue).toHaveLength(1);
+
+    // Pause by switching to List view -> cancels rAF
+    fireEvent.click(screen.getByRole("button", { name: "List" }));
+    expect(rafQueue).toHaveLength(0);
+
+    // Wait 3000ms in list view, then return to gallery -> resumes glide cleanly
+    now += 3000;
+    fireEvent.click(screen.getAllByRole("button", { name: "Gallery" })[0]!);
+    expect(rafQueue).toHaveLength(1);
+
+    // Still mid-glide after 100ms
+    stepFrame(100);
+    expect(rafQueue).toHaveLength(1);
+
+    // Finishes remaining ~900ms and settles
+    stepFrame(1200);
+    expect(rafQueue).toHaveLength(0);
+  });
+});
