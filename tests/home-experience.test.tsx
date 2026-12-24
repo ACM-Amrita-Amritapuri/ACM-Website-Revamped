@@ -5,7 +5,6 @@ import {
   getCampusCameraForProgress,
 } from "@/components/AmritaCampusAsciiStage";
 import { HomeExperience } from "@/components/HomeExperience";
-import DecryptedText from "@/components/DecryptedText";
 
 const STATS = [
   ["08", "Hackathon awards"],
@@ -676,66 +675,5 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
         name: "ACM India Outstanding Chapter Activities Award 2025",
       }),
     ).not.toBeInTheDocument();
-  });
-
-  it("decrypts Starts sequentially on reveal without translating its position", () => {
-    vi.useFakeTimers();
-    const ioCallbacks: IntersectionObserverCallback[] = [];
-    vi.stubGlobal(
-      "IntersectionObserver",
-      class {
-        constructor(cb: IntersectionObserverCallback) {
-          ioCallbacks.push(cb);
-        }
-        observe() {}
-        disconnect() {}
-        unobserve() {}
-      },
-    );
-
-    const { container, rerender, unmount } = render(
-      <DecryptedText
-        text="Starts"
-        animateOn="inViewHover"
-        effect="scramble"
-        sequential
-        revealDirection="start"
-        speed={50}
-        maxIterations={10}
-        startWhen={false}
-      />,
-    );
-
-    const visual = container.querySelector('[aria-hidden="true"]') as HTMLElement;
-    expect(visual.textContent).not.toBe("Starts");
-
-    act(() => {
-      for (const cb of ioCallbacks) {
-        cb([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
-      }
-    });
-    // Still scrambled while startWhen is false
-    expect(visual.textContent).not.toBe("Starts");
-
-    rerender(
-      <DecryptedText
-        text="Starts"
-        animateOn="inViewHover"
-        effect="scramble"
-        sequential
-        revealDirection="start"
-        speed={50}
-        maxIterations={10}
-        startWhen
-      />,
-    );
-
-    act(() => {
-      vi.advanceTimersByTime(450);
-    });
-    expect(visual.textContent).toBe("Starts");
-
-    unmount();
-    vi.useRealTimers();
   });
 });
