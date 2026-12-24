@@ -156,6 +156,24 @@ describe("Root route head()", () => {
       true,
     );
     expect(links.some((link) => link.rel === "apple-touch-icon")).toBe(true);
+
+    const fontLinks = links.filter(
+      (link) =>
+        link.rel === "stylesheet" && link.href?.startsWith("https://fonts.googleapis.com/css2"),
+    );
+    expect(fontLinks).toHaveLength(1);
+    const fontHref = fontLinks[0]?.href ?? "";
+    for (const family of [
+      "Abril+Fatface",
+      "DM+Mono",
+      "JetBrains+Mono",
+      "Manrope",
+      "Newsreader",
+      "Oswald",
+    ]) {
+      expect(fontHref).toContain(family);
+    }
+    expect(fontHref).not.toContain("Inter");
   });
 });
 
