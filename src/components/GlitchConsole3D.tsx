@@ -1,5 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 function createRoundedRectShape(width: number, height: number, radius: number) {
   const s = new THREE.Shape();
@@ -83,10 +85,20 @@ export type ConsoleMotionState = {
  */
 export function GlitchConsole3D({
   motionRef,
+  active = true,
 }: {
   motionRef: React.MutableRefObject<ConsoleMotionState>;
+  active?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(active);
+  const syncActiveRef = useRef<(() => void) | null>(null);
+  activeRef.current = active;
+
+  useIsomorphicLayoutEffect(() => {
+    activeRef.current = active;
+    syncActiveRef.current?.();
+  }, [active]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -339,9 +351,9 @@ export function GlitchConsole3D({
     const smooth = { rotX: 0, rotY: 0, posX: 0, posY: 0 };
     let raf = 0;
     let dead = false;
+    let running = false;
 
-    const tick = (now: number) => {
-      if (dead) return;
+    const renderFrame = (now: number, snap = false) => {
       const t = now * 0.001;
       const m = motionRef.current;
 
@@ -356,10 +368,17 @@ export function GlitchConsole3D({
       const targetPosX = m.px * 0.42;
       const targetPosY = -m.py * 0.26 + (reduced ? 0 : Math.sin(t * 1.8) * 0.045);
 
-      smooth.rotY += (targetYaw - smooth.rotY) * 0.12;
-      smooth.rotX += (targetPitch - smooth.rotX) * 0.12;
-      smooth.posX += (targetPosX - smooth.posX) * 0.12;
-      smooth.posY += (targetPosY - smooth.posY) * 0.12;
+      if (snap) {
+        smooth.rotY = targetYaw;
+        smooth.rotX = targetPitch;
+        smooth.posX = targetPosX;
+        smooth.posY = targetPosY;
+      } else {
+        smooth.rotY += (targetYaw - smooth.rotY) * 0.12;
+        smooth.rotX += (targetPitch - smooth.rotX) * 0.12;
+        smooth.posX += (targetPosX - smooth.posX) * 0.12;
+        smooth.posY += (targetPosY - smooth.posY) * 0.12;
+      }
 
       consoleGroup.rotation.y = smooth.rotY;
       consoleGroup.rotation.x = smooth.rotX;
@@ -368,15 +387,59 @@ export function GlitchConsole3D({
       consoleGroup.scale.setScalar(m.scale);
 
       renderer.render(scene, camera);
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (dead || !activeRef.current || document.hidden) {
+        running = false;
+        return;
+      }
+      renderFrame(now);
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
+    const syncActive = () => {
+      if (dead) return;
+      const shouldRun = activeRef.current && !document.hidden;
+      if (!shouldRun) {
+        running = false;
+        if (raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        return;
+      }
+      if (!running) {
+        running = true;
+        renderFrame(performance.now(), true);
+        if (raf === 0) {
+          raf = requestAnimationFrame(tick);
+        }
+      }
+    };
+    syncActiveRef.current = syncActive;
+
+    const onVisibilityChange = () => {
+      syncActive();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // Always render at least one initial frame on mount
+    renderFrame(performance.now(), true);
+    if (activeRef.current && !document.hidden) {
+      running = true;
+      raf = requestAnimationFrame(tick);
+    }
 
     return () => {
       dead = true;
+      running = false;
+      syncActiveRef.current = null;
       cancelAnimationFrame(raf);
+      raf = 0;
       ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       host.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
