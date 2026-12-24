@@ -271,6 +271,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       innovationWord.querySelectorAll<HTMLElement>("[data-blueprint-char]"),
     )) {
       expect(Number(ch.style.opacity)).toBe(0);
+      expect(ch.className).not.toContain("will-change-transform");
     }
     expect(bottomWords).toHaveLength(4);
     for (const bw of bottomWords) {
@@ -511,6 +512,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       scenes[1]!.querySelectorAll<HTMLElement>("[data-kinetic-char]"),
     );
     expect(kineticChars.length).toBeGreaterThan(10);
+    expect(kineticChars[0]!.className).not.toContain("will-change-transform");
     expect(kineticChars[0]!.style.transform).toContain("skewX(0.00deg)");
 
     scrollTopSim = 3592;
@@ -628,6 +630,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     const card = dialog.lastElementChild as HTMLElement;
     expect(card.className).toContain("acm-popup-pop");
     expect(card.className).toContain("max-w-[min(94vw,1120px)]");
+    expect(card.className).not.toContain("backdrop-blur-xl");
 
     const layoutGrid = card.lastElementChild as HTMLElement;
     expect(layoutGrid.className).toContain("sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)]");

@@ -558,7 +558,7 @@ function AppShellView({
             (expanded ? " fixed inset-0 z-50" : "")
           }
         >
-          <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 backdrop-blur-xl sm:gap-2 sm:px-3">
+          <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 sm:gap-2 sm:px-3">
             <div className="mr-1 flex shrink-0 gap-1.5 pb-2 sm:mr-2 sm:gap-2">
               <button
                 type="button"

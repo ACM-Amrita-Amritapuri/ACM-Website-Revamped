@@ -138,7 +138,7 @@ function applyBlueprintWordMotion(
 
 function renderBlueprintChars(word: string) {
   return Array.from(word).map((ch, idx) => (
-    <span key={`${word}-${idx}`} data-blueprint-char className="inline-block will-change-transform">
+    <span key={`${word}-${idx}`} data-blueprint-char className="inline-block">
       {ch}
     </span>
   ));
@@ -169,7 +169,7 @@ function SplitKineticText({ text }: { text: string }) {
               <span
                 key={`${wIdx}-${cIdx}-${ch}`}
                 data-kinetic-char
-                className="inline-block will-change-transform"
+                className="inline-block"
               >
                 {ch}
               </span>
@@ -1090,7 +1090,7 @@ export function HomeExperience({
           <PopupConfettiCanvas reducedMotion={reducedMotion} />
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-20 w-full max-w-[min(94vw,1120px)] rounded-2xl border border-sky-300/35 bg-card/95 p-1.5 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] backdrop-blur-xl sm:rounded-3xl sm:p-2 ${
+            className={`relative z-20 w-full max-w-[min(94vw,1120px)] rounded-2xl border border-sky-300/35 bg-card/95 p-1.5 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] sm:rounded-3xl sm:p-2 ${
               reducedMotion ? "" : "acm-popup-pop"
             }`}
           >
