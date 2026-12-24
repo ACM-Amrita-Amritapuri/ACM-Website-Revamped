@@ -1,25 +1,23 @@
 import { useLocation, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   createContext,
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
   useReducer,
   useRef,
   useState,
+  type ComponentType,
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { RecordWall } from "@/components/RecordWall";
-import { EventGallery, type GalleryEvent } from "@/components/EventGallery";
+import type { GalleryEvent } from "@/components/EventGallery";
 import { NextbotWarmProvider } from "@/components/NextbotWarmHost";
-import { SigShowcase } from "@/components/SigShowcase";
-import { VanteRibbon } from "@/components/VanteRibbon";
-import { AlumniCinematicGallery } from "@/components/AlumniCinematicGallery";
-import { AlumniYearReel, type AlumniYearCardData } from "@/components/AlumniYearReel";
-import { FacultyExperience } from "@/components/FacultyExperience";
+import type { AlumniYearCardData } from "@/components/AlumniYearReel";
 import { HomeExperience } from "@/components/HomeExperience";
-import { AcmIntroLoader } from "@/components/AcmIntroLoader";
+import { AcmIntroLoader, preloadIntroThree } from "@/components/AcmIntroLoader";
 import { SearchAnimation } from "@/components/SearchAnimation";
 import {
   BookOpen,
@@ -39,6 +37,126 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+
+type PreloadableComponent<P extends object> = ComponentType<P> & {
+  preload: () => Promise<ComponentType<P>>;
+  register: (component: ComponentType<P>) => void;
+};
+
+function createPreloadable<P extends object>(
+  loader: () => Promise<ComponentType<P>>,
+): PreloadableComponent<P> {
+  let resolved: ComponentType<P> | null = null;
+  let promise: Promise<ComponentType<P>> | null = null;
+
+  const preload = () => {
+    if (resolved) return Promise.resolve(resolved);
+    if (!promise) {
+      promise = loader()
+        .then((Comp) => {
+          resolved = Comp;
+          return Comp;
+        })
+        .catch((error) => {
+          promise = null;
+          throw error;
+        });
+    }
+    return promise;
+  };
+
+  const LazyComp = lazy(() => preload().then((Comp) => ({ default: Comp })));
+
+  const Wrapper = ((props: P) => {
+    if (resolved) {
+      const Resolved = resolved;
+      return <Resolved {...props} />;
+    }
+    return <LazyComp {...props} />;
+  }) as PreloadableComponent<P>;
+
+  Wrapper.preload = preload;
+  Wrapper.register = (component: ComponentType<P>) => {
+    resolved = component;
+  };
+  return Wrapper;
+}
+
+const LazyVanteRibbon = createPreloadable(() =>
+  import("@/components/VanteRibbon").then((m) => m.VanteRibbon),
+);
+const LazySigShowcase = createPreloadable(() =>
+  import("@/components/SigShowcase").then((m) => m.SigShowcase),
+);
+const LazyEventGallery = createPreloadable(() =>
+  import("@/components/EventGallery").then((m) => m.EventGallery),
+);
+const LazyRecordWall = createPreloadable(() =>
+  import("@/components/RecordWall").then((m) => m.RecordWall),
+);
+const LazyFacultyExperience = createPreloadable(() =>
+  import("@/components/FacultyExperience").then((m) => m.FacultyExperience),
+);
+const LazyAlumniYearReel = createPreloadable(() =>
+  import("@/components/AlumniYearReel").then((m) => m.AlumniYearReel),
+);
+const LazyAlumniCinematicGallery = createPreloadable(() =>
+  import("@/components/AlumniCinematicGallery").then((m) => m.AlumniCinematicGallery),
+);
+
+/** Preloads the lazy page module(s) for a route so SSR and navigation render immediately. */
+export async function preloadPage(page: PageId): Promise<void> {
+  switch (page) {
+    case "about":
+      await LazyVanteRibbon.preload();
+      return;
+    case "sig-ai":
+    case "sig-web":
+    case "sig-cyber":
+    case "sig-glitch":
+      await LazySigShowcase.preload();
+      return;
+    case "events":
+      await LazyEventGallery.preload();
+      return;
+    case "team":
+      await LazyRecordWall.preload();
+      return;
+    case "faculty":
+      await LazyFacultyExperience.preload();
+      return;
+    case "alumni":
+      await Promise.all([LazyAlumniYearReel.preload(), LazyAlumniCinematicGallery.preload()]);
+      return;
+    case "home":
+      return;
+  }
+}
+
+/** Synchronously binds a route-chunk component into the lazy page cache to avoid hydration flashes. */
+export function registerPreloadedPage(
+  page: "about" | "events" | "team" | "faculty" | "alumni",
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: ComponentType<any>,
+) {
+  switch (page) {
+    case "about":
+      LazyVanteRibbon.register(component);
+      return;
+    case "events":
+      LazyEventGallery.register(component);
+      return;
+    case "team":
+      LazyRecordWall.register(component);
+      return;
+    case "faculty":
+      LazyFacultyExperience.register(component);
+      return;
+    case "alumni":
+      LazyAlumniYearReel.register(component);
+      return;
+  }
+}
 
 export type PageId =
   | "home"
@@ -465,6 +583,13 @@ function AppShellView({
   const [carriedLogoSnapshot, setCarriedLogoSnapshot] = useState<HTMLCanvasElement | null>(null);
   const [homePopupDismissed, setHomePopupDismissed] = useState(false);
 
+  // Preload Three.js during Stage 1 SearchAnimation so Stage 2 3D intro starts without delay
+  useEffect(() => {
+    if (introStage === "search") {
+      void preloadIntroThree().catch(() => {});
+    }
+  }, [introStage]);
+
   // Preload homepage Abril Fatface display font during intro so animations begin without font shifts
   useEffect(() => {
     if (typeof document === "undefined" || !("fonts" in document)) return;
@@ -537,9 +662,16 @@ function AppShellView({
   const L = ({ to, children }: { to: PageId; children: ReactNode }) => (
     <a
       href={PAGES[to].path}
+      onMouseEnter={() => {
+        void preloadPage(to);
+      }}
+      onFocus={() => {
+        void preloadPage(to);
+      }}
       onClick={(e) => {
         if (!isPlainLeftClick(e)) return;
         e.preventDefault();
+        void preloadPage(to);
         controller.openPage(to);
       }}
       className="font-medium text-primary hover:underline"
@@ -727,9 +859,16 @@ function AppShellView({
                         key={k}
                         href={PAGES[k].path}
                         aria-current={isActive ? "page" : undefined}
+                        onMouseEnter={() => {
+                          void preloadPage(k);
+                        }}
+                        onFocus={() => {
+                          void preloadPage(k);
+                        }}
                         onClick={(e) => {
                           if (!isPlainLeftClick(e)) return;
                           e.preventDefault();
+                          void preloadPage(k);
                           controller.openPage(k);
                         }}
                         className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors ${
@@ -792,9 +931,16 @@ function AppShellView({
                           href={p.path}
                           tabIndex={mobileMenuOpen ? 0 : -1}
                           aria-current={isActive ? "page" : undefined}
+                          onMouseEnter={() => {
+                            void preloadPage(k);
+                          }}
+                          onFocus={() => {
+                            void preloadPage(k);
+                          }}
                           onClick={(e) => {
                             if (!isPlainLeftClick(e)) return;
                             e.preventDefault();
+                            void preloadPage(k);
                             controller.openPage(k);
                             setMobileMenuOpen(false);
                           }}
@@ -818,15 +964,25 @@ function AppShellView({
             key={`${current.id}-${activePage}-${controller.reloadKey}`}
             className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
           >
-            <Page
-              page={activePage}
-              L={L}
-              open={controller.openPage}
-              startParticleMorph={startParticleMorph}
-              carriedLogoSnapshot={carriedLogoSnapshot}
-              showHomePopup={introStage === "done" && !homePopupDismissed}
-              onDismissHomePopup={() => setHomePopupDismissed(true)}
-            />
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-label="Loading section"
+                  className="flex min-h-[240px] h-full w-full items-center justify-center bg-background"
+                />
+              }
+            >
+              <Page
+                page={activePage}
+                L={L}
+                open={controller.openPage}
+                startParticleMorph={startParticleMorph}
+                carriedLogoSnapshot={carriedLogoSnapshot}
+                showHomePopup={introStage === "done" && !homePopupDismissed}
+                onDismissHomePopup={() => setHomePopupDismissed(true)}
+              />
+            </Suspense>
           </div>
         </div>
       </main>
@@ -1141,18 +1297,18 @@ function Page({
         />
       );
     case "about":
-      return <VanteRibbon onNavigate={open} />;
+      return <LazyVanteRibbon onNavigate={open} />;
     case "sig-ai":
     case "sig-web":
     case "sig-cyber":
     case "sig-glitch":
-      return <SigShowcase id={page} onOpen={open} onBack={() => open("about")} />;
+      return <LazySigShowcase id={page} onOpen={open} onBack={() => open("about")} />;
     case "events":
-      return <EventGallery events={EVENTS} />;
+      return <LazyEventGallery events={EVENTS} />;
     case "team":
       return (
         <div className="team-page flex min-h-full flex-col overflow-x-hidden md:h-full md:overflow-hidden">
-          <RecordWall
+          <LazyRecordWall
             people={CORE.map((p) => ({ ...p, photo: img(p.photo) }))}
             socials={CLUB_SOCIALS}
           />
@@ -1162,7 +1318,7 @@ function Page({
         </div>
       );
     case "faculty":
-      return <FacultyExperience />;
+      return <LazyFacultyExperience />;
     case "alumni":
       return <AlumniPage />;
   }
@@ -1207,7 +1363,7 @@ function AlumniPage() {
   if (galleryYear) {
     const people = ALUMNI_GALLERY_PEOPLE[galleryYear] ?? [];
     return (
-      <AlumniCinematicGallery
+      <LazyAlumniCinematicGallery
         key={galleryYear}
         year={galleryYear}
         people={people}
@@ -1218,7 +1374,7 @@ function AlumniPage() {
 
   return (
     <div ref={containerRef} className="h-full min-h-[420px] w-full sm:min-h-[540px]">
-      <AlumniYearReel cohorts={ALUMNI_COHORTS} onSelectYear={openYearGallery} />
+      <LazyAlumniYearReel cohorts={ALUMNI_COHORTS} onSelectYear={openYearGallery} />
     </div>
   );
 }

@@ -349,7 +349,7 @@ describe("AlumniPage integration across all four year tabs", () => {
     vi.unstubAllGlobals();
   });
 
-  it("waits for year click, opens each year independently, and returns cleanly on Back", () => {
+  it("waits for year click, opens each year independently, and returns cleanly on Back", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
@@ -362,6 +362,7 @@ describe("AlumniPage integration across all four year tabs", () => {
       ["2022-23", 5],
     ];
 
+    expect(await screen.findByRole("button", { name: "2025-26" })).toBeInTheDocument();
     for (const [year] of yearCounts) {
       expect(screen.getByRole("button", { name: year })).toBeInTheDocument();
     }
@@ -379,7 +380,7 @@ describe("AlumniPage integration across all four year tabs", () => {
     for (const [year, expectedCount] of yearCounts) {
       fireEvent.click(screen.getByRole("button", { name: year }));
 
-      const gallery = screen.getByRole("region", { name: `${year} Alumni 3D Gallery` });
+      const gallery = await screen.findByRole("region", { name: `${year} Alumni 3D Gallery` });
       expect(gallery).toBeInTheDocument();
       expect(screen.queryByText(new RegExp(`1 / ${expectedCount}`))).not.toBeInTheDocument();
       expect(gallery.querySelector("[data-alumni-pinned-backdrop]")).toBeNull();

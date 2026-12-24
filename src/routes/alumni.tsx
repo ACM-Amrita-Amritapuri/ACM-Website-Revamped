@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/AcmAppShell";
+import { AppShell, preloadPage, registerPreloadedPage } from "@/components/AcmAppShell";
+import { AlumniYearReel } from "@/components/AlumniYearReel";
 import {
   buildAbsoluteUrl,
   buildBreadcrumbJsonLd,
@@ -74,9 +75,11 @@ export const Route = createFileRoute("/alumni")({
         ]),
       ],
     }),
+  loader: () => preloadPage("alumni"),
   component: AlumniRoute,
 });
 
 function AlumniRoute() {
+  registerPreloadedPage("alumni", AlumniYearReel);
   return <AppShell routePage="alumni" />;
 }

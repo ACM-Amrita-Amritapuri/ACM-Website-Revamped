@@ -37,14 +37,14 @@ describe("Core Team page", () => {
     vi.unstubAllGlobals();
   });
 
-  it("displays Anaswara A by default, replaces Sai Anand's photo, and keeps profile switching intact", () => {
+  it("displays Anaswara A by default, replaces Sai Anand's photo, and keeps profile switching intact", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
     fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     // Anaswara A is selected by default
-    const defaultCover = screen.getByRole("button", { name: /Anaswara A's record/i });
+    const defaultCover = await screen.findByRole("button", { name: /Anaswara A's record/i });
     expect(defaultCover).toBeInTheDocument();
     const anaswaraImg = defaultCover.querySelector("img");
     expect(anaswaraImg).toHaveAttribute("src", "/team/anashwara.webp");
@@ -70,14 +70,14 @@ describe("Core Team page", () => {
     expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
   });
 
-  it("includes Anirudh and Gowri in the Core Team cards", () => {
+  it("includes Anirudh and Gowri in the Core Team cards", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
 
     fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Anirudh Suresh, Web & App Development Lead" }),
+      await screen.findByRole("button", { name: "Anirudh Suresh, Web & App Development Lead" }),
     );
     const anirudhCover = screen.getByRole("button", { name: /Anirudh Suresh's record/i });
     expect(anirudhCover.querySelector("img")).toHaveAttribute("src", "/team/anirudh.webp");

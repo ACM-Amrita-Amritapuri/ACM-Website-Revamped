@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import {
   ACM_CENTER_X,
   ACM_CENTER_Y,
@@ -10,6 +10,21 @@ import {
   toWorldPoints,
   type AcmShapeContour,
 } from "@/components/acmLogoPaths";
+
+type ThreeModule = typeof import("three");
+
+let threeModulePromise: Promise<ThreeModule> | null = null;
+
+/** Preloads Three.js asynchronously so Stage 2 starts immediately after SearchAnimation. */
+export function preloadIntroThree(): Promise<ThreeModule> {
+  if (!threeModulePromise) {
+    threeModulePromise = import("three").catch((error) => {
+      threeModulePromise = null;
+      throw error;
+    });
+  }
+  return threeModulePromise;
+}
 
 const WORLD_SCALE = 1 / 115;
 const EXTRUDE_DEPTH = 0.15;
@@ -87,6 +102,7 @@ function resampleClosedRing(
  * Builds a crisp 3D ribbon BufferGeometry along a closed loop supporting progressive `setDrawRange`.
  */
 function createStrokeRibbonGeometry(
+  THREE: ThreeModule,
   loopPts: readonly [number, number][],
   halfWidth: number,
   zPos: number,
@@ -153,6 +169,7 @@ function createStrokeRibbonGeometry(
 }
 
 function buildExtrudedShape(
+  THREE: ThreeModule,
   contour: AcmShapeContour,
   bevelSegments: number,
 ): THREE.ExtrudeGeometry {
@@ -187,7 +204,11 @@ function buildExtrudedShape(
   });
 }
 
-function createGuideLoop(loopPts: readonly [number, number][], zPos: number): THREE.BufferGeometry {
+function createGuideLoop(
+  THREE: ThreeModule,
+  loopPts: readonly [number, number][],
+  zPos: number,
+): THREE.BufferGeometry {
   const arr = new Float32Array(loopPts.length * 3);
   for (let i = 0; i < loopPts.length; i++) {
     arr[i * 3] = loopPts[i]![0];
@@ -436,18 +457,53 @@ export function AcmIntroLoader({ onComplete, onLogoCapture }: AcmIntroLoaderProp
       };
     }
 
-    // --- Full 3D Three.js WebGL scene ---
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
+    // --- Full 3D Three.js WebGL scene (loaded dynamically so three stays out of the main bundle) ---
+    let cancelled = false;
+    let cleanupScene: (() => void) | null = null;
+    let fallbackRafId = 0;
+
+    const startFallbackAnimation = () => {
+      applyStageRect();
       setUseFallback(true);
-      return () => window.clearTimeout(hardTimeoutId);
-    }
+      const start = performance.now();
+      const tickFallback = (now: number) => {
+        if (cancelled) return;
+        const elapsed = (now - start) / 1000;
+        const p = clamp01(elapsed / 1.85);
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
+        }
+        if (elapsed < 1.05) {
+          setFallbackPhase("draw");
+        } else {
+          setFallbackPhase("fill");
+        }
+        if (elapsed >= 1.65) {
+          setExiting(true);
+        }
+        if (elapsed >= 2.1) {
+          finishIntro();
+          return;
+        }
+        fallbackRafId = requestAnimationFrame(tickFallback);
+      };
+      fallbackRafId = requestAnimationFrame(tickFallback);
+    };
+
+    const mountThreeScene = (THREE: ThreeModule) => {
+      if (cancelled) return;
+
+      let renderer: THREE.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: "high-performance",
+        });
+      } catch {
+        startFallbackAnimation();
+        return;
+      }
 
     const disposables: Array<{ dispose: () => void }> = [];
     const register = <T extends { dispose: () => void }>(item: T): T => {
@@ -629,7 +685,7 @@ export function AcmIntroLoader({ onComplete, onLogoCapture }: AcmIntroLoaderProp
 
     const pieces: AnimatedPiece[] = [];
     for (const spec of pieceSpecs) {
-      const solidGeo = register(buildExtrudedShape(spec.contour, bevelSegs));
+      const solidGeo = register(buildExtrudedShape(THREE, spec.contour, bevelSegs));
       const solidMesh = new THREE.Mesh(solidGeo, spec.isPrimary ? primarySolidMat : fgSolidMat);
       solidMesh.visible = false;
       logoGroup.add(solidMesh);
@@ -641,7 +697,7 @@ export function AcmIntroLoader({ onComplete, onLogoCapture }: AcmIntroLoaderProp
       for (const ring of rings) {
         const worldLoop = toWorldPoints(ring, WORLD_SCALE);
         const sampled = resampleClosedRing(worldLoop, spec.samples);
-        const ribbon = createStrokeRibbonGeometry(sampled, 0.011, strokeZ);
+        const ribbon = createStrokeRibbonGeometry(THREE, sampled, 0.011, strokeZ);
         register(ribbon.geometry);
         ribbon.geometry.setDrawRange(0, 0);
 
@@ -657,7 +713,7 @@ export function AcmIntroLoader({ onComplete, onLogoCapture }: AcmIntroLoaderProp
           points: ribbon.points,
         });
 
-        const guideGeo = register(createGuideLoop(sampled, strokeZ - 0.004));
+        const guideGeo = register(createGuideLoop(THREE, sampled, strokeZ - 0.004));
         const guideLoop = new THREE.LineLoop(
           guideGeo,
           spec.isPrimary ? guidePrimaryMat : guideFgMat,
@@ -891,21 +947,38 @@ export function AcmIntroLoader({ onComplete, onLogoCapture }: AcmIntroLoaderProp
       rafId = requestAnimationFrame(renderFrame);
     };
 
-    rafId = requestAnimationFrame(renderFrame);
+      rafId = requestAnimationFrame(renderFrame);
+
+      cleanupScene = () => {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", syncSize);
+        ro?.disconnect();
+        classObserver.disconnect();
+        for (const d of disposables) {
+          d.dispose();
+        }
+        renderer.dispose();
+        if (renderer.domElement.parentNode === host) {
+          host.removeChild(renderer.domElement);
+        }
+      };
+    };
+
+    void preloadIntroThree()
+      .then((THREE) => {
+        mountThreeScene(THREE);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          startFallbackAnimation();
+        }
+      });
 
     return () => {
+      cancelled = true;
       window.clearTimeout(hardTimeoutId);
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", syncSize);
-      ro?.disconnect();
-      classObserver.disconnect();
-      for (const d of disposables) {
-        d.dispose();
-      }
-      renderer.dispose();
-      if (renderer.domElement.parentNode === host) {
-        host.removeChild(renderer.domElement);
-      }
+      cancelAnimationFrame(fallbackRafId);
+      cleanupScene?.();
     };
   }, [finishIntro]);
 
