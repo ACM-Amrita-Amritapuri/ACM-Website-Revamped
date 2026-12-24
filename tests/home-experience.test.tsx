@@ -679,4 +679,48 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
       }),
     ).not.toBeInTheDocument();
   });
+
+  it("moves focus into the award popup, traps Tab inside it, and restores focus on close", () => {
+    const trigger = document.createElement("button");
+    trigger.textContent = "Before popup";
+    document.body.appendChild(trigger);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    render(<HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />);
+
+    const closeBtn = screen.getByRole("button", { name: "Close popup" });
+    expect(document.activeElement).toBe(closeBtn);
+
+    const tabEvent = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    window.dispatchEvent(tabEvent);
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    const shiftTabEvent = new KeyboardEvent("keydown", {
+      key: "Tab",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    window.dispatchEvent(shiftTabEvent);
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(closeBtn);
+
+    fireEvent.click(closeBtn);
+    expect(document.activeElement).toBe(trigger);
+
+    trigger.remove();
+  });
+
+  it("does not throw if the previously focused element is removed before popup closes", () => {
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    render(<HomeExperience stats={STATS} goals={GOALS} onNavigate={vi.fn()} />);
+    trigger.remove();
+
+    expect(() => fireEvent.keyDown(window, { key: "Escape" })).not.toThrow();
+  });
 });

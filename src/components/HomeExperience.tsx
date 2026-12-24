@@ -504,23 +504,66 @@ export function HomeExperience({
 }) {
   const [localPopupDismissed, setLocalPopupDismissed] = useState(false);
   const isPopupVisible = showPopup && !localPopupDismissed;
+  const popupDialogRef = useRef<HTMLDivElement>(null);
+  const popupCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const popupReturnFocusRef = useRef<HTMLElement | null>(null);
+  const onDismissPopupRef = useRef(onDismissPopup);
+  onDismissPopupRef.current = onDismissPopup;
 
   const dismissPopup = () => {
     setLocalPopupDismissed(true);
-    onDismissPopup?.();
+    onDismissPopupRef.current?.();
   };
 
   useEffect(() => {
     if (!isPopupVisible) return;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    popupReturnFocusRef.current = previouslyFocused;
+    popupCloseBtnRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLocalPopupDismissed(true);
-        onDismissPopup?.();
+        onDismissPopupRef.current?.();
+        return;
+      }
+      if (e.key === "Tab") {
+        const dialog = popupDialogRef.current;
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !dialog.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialog.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isPopupVisible, onDismissPopup]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      const prev = popupReturnFocusRef.current;
+      popupReturnFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        prev.focus();
+      }
+    };
+  }, [isPopupVisible]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const blueprintCosmicRef = useRef<HTMLDivElement>(null);
@@ -1080,6 +1123,7 @@ export function HomeExperience({
     <div className="acm-home-typography abril-fatface-regular w-full overflow-x-clip bg-background text-foreground">
       {isPopupVisible && (
         <div
+          ref={popupDialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="ACM India Outstanding Chapter Activities Award 2025"
@@ -1095,6 +1139,7 @@ export function HomeExperience({
             }`}
           >
             <button
+              ref={popupCloseBtnRef}
               type="button"
               onClick={dismissPopup}
               aria-label="Close popup"

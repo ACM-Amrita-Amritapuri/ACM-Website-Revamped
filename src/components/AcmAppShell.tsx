@@ -20,7 +20,6 @@ import { FacultyExperience } from "@/components/FacultyExperience";
 import { HomeExperience } from "@/components/HomeExperience";
 import { AcmIntroLoader } from "@/components/AcmIntroLoader";
 import { SearchAnimation } from "@/components/SearchAnimation";
-import { FACULTY_DATA } from "@/data/faculty";
 import {
   BookOpen,
   Calendar,
@@ -425,6 +424,7 @@ function AppShellView({
   const [themeHydrated, setThemeHydrated] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const navToolbarRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
   useEffect(() => {
     let saved: string | null = null;
@@ -587,44 +587,78 @@ function AppShellView({
               aria-label="Open tabs"
               className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto"
             >
-              {controller.tabs.map((t) => {
-                const p = PAGES[t.page];
-                const on = t.id === controller.activeId && t.page === activePage;
-                const I = p.icon;
-                return (
-                  <div
-                    key={t.id}
-                    className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
-                      on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={on}
-                      onClick={() => {
-                        controller.switchTab(t.id);
-                      }}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
-                    >
-                      <I className="h-3.5 w-3.5 shrink-0" />
-                      <span className="flex-1 truncate">{p.title}</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Close ${p.title}`}
-                      onClick={() => controller.closeTab(t.id)}
-                      className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
-                        on
-                          ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100"
-                          : "opacity-0 group-hover:opacity-100"
+              {(() => {
+                const selectedIndex = controller.tabs.findIndex(
+                  (tab) => tab.id === controller.activeId && tab.page === activePage,
+                );
+                const rovingIndex = selectedIndex >= 0 ? selectedIndex : 0;
+                return controller.tabs.map((t, idx) => {
+                  const p = PAGES[t.page];
+                  const on = t.id === controller.activeId && t.page === activePage;
+                  const I = p.icon;
+                  return (
+                    <div
+                      key={t.id}
+                      className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
+                        on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
                       }`}
                     >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                );
-              })}
+                      <button
+                        ref={(el) => {
+                          if (el) {
+                            tabButtonRefs.current.set(t.id, el);
+                          } else {
+                            tabButtonRefs.current.delete(t.id);
+                          }
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={on}
+                        tabIndex={idx === rovingIndex ? 0 : -1}
+                        onClick={() => {
+                          controller.switchTab(t.id);
+                        }}
+                        onKeyDown={(e) => {
+                          const total = controller.tabs.length;
+                          if (total === 0) return;
+                          let nextIdx: number | null = null;
+                          if (e.key === "ArrowRight") {
+                            nextIdx = (idx + 1) % total;
+                          } else if (e.key === "ArrowLeft") {
+                            nextIdx = (idx - 1 + total) % total;
+                          } else if (e.key === "Home") {
+                            nextIdx = 0;
+                          } else if (e.key === "End") {
+                            nextIdx = total - 1;
+                          }
+                          if (nextIdx === null) return;
+                          e.preventDefault();
+                          const nextTab = controller.tabs[nextIdx];
+                          if (!nextTab) return;
+                          controller.switchTab(nextTab.id);
+                          tabButtonRefs.current.get(nextTab.id)?.focus();
+                        }}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
+                      >
+                        <I className="h-3.5 w-3.5 shrink-0" />
+                        <span className="flex-1 truncate">{p.title}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Close ${p.title}`}
+                        onClick={() => controller.closeTab(t.id)}
+                        className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
+                          on
+                            ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100"
+                            : "opacity-0 group-hover:opacity-100"
+                        }`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  );
+                });
+              })()}
               <button
                 type="button"
                 aria-label="New tab"

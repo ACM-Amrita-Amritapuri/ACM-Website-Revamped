@@ -299,6 +299,54 @@ describe("App routing and tab synchronization", () => {
     );
   });
 
+  it("supports keyboard navigation with ArrowLeft, ArrowRight, Home, End and roving tabIndex on open tabs", async () => {
+    const { router } = await renderAtPath("/core");
+    const nav = () => screen.getByRole("navigation", { name: "Primary navigation" });
+    const tablist = () => screen.getByRole("tablist", { name: "Open tabs" });
+
+    // Single tab edge case: ArrowRight/ArrowLeft/Home/End keep tab focused without throwing
+    const initialTab = within(tablist()).getByRole("tab", { name: "Core Team" });
+    expect(initialTab).toHaveAttribute("tabindex", "0");
+    initialTab.focus();
+    fireEvent.keyDown(initialTab, { key: "ArrowRight" });
+    expect(document.activeElement).toBe(initialTab);
+
+    // Open two more tabs: Faculty and Events
+    fireEvent.click(within(nav()).getByRole("button", { name: "Faculty" }));
+    await assertRouteActive(router, ROUTE_SPECS.Faculty!);
+    fireEvent.click(within(nav()).getByRole("button", { name: "Events" }));
+    await assertRouteActive(router, ROUTE_SPECS.Events!);
+
+    const tabs = within(tablist()).getAllByRole("tab");
+    expect(tabs).toHaveLength(3);
+    expect(tabs[0]).toHaveAttribute("tabindex", "-1");
+    expect(tabs[1]).toHaveAttribute("tabindex", "-1");
+    expect(tabs[2]).toHaveAttribute("tabindex", "0");
+
+    // ArrowRight wraps from last tab (Events) to first tab (Core Team)
+    tabs[2]!.focus();
+    fireEvent.keyDown(tabs[2]!, { key: "ArrowRight" });
+    await assertRouteActive(router, ROUTE_SPECS["Core Team"]!);
+    expect(document.activeElement).toBe(tabs[0]);
+    expect(tabs[0]).toHaveAttribute("tabindex", "0");
+    expect(tabs[2]).toHaveAttribute("tabindex", "-1");
+
+    // ArrowLeft wraps from first tab (Core Team) to last tab (Events)
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowLeft" });
+    await assertRouteActive(router, ROUTE_SPECS.Events!);
+    expect(document.activeElement).toBe(tabs[2]);
+
+    // Home jumps to first tab (Core Team)
+    fireEvent.keyDown(tabs[2]!, { key: "Home" });
+    await assertRouteActive(router, ROUTE_SPECS["Core Team"]!);
+    expect(document.activeElement).toBe(tabs[0]);
+
+    // End jumps to last tab (Events)
+    fireEvent.keyDown(tabs[0]!, { key: "End" });
+    await assertRouteActive(router, ROUTE_SPECS.Events!);
+    expect(document.activeElement).toBe(tabs[2]);
+  });
+
   it("exports BrowserTabsProvider cleanly", () => {
     expect(typeof BrowserTabsProvider).toBe("function");
   });
