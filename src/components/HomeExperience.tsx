@@ -607,7 +607,7 @@ export function HomeExperience({
   const blueprintLeftLineRef = useRef<HTMLDivElement>(null);
   const bottomWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const samplerRef = useRef<BlueprintLuminanceSampler | null>(null);
-  const syncContrastRef = useRef<(() => void) | null>(null);
+  const campusRenderRef = useRef<((progress: number) => void) | null>(null);
   const contrastModeRef = useRef<Record<"right" | "acm" | "left", "light" | "blue" | "dark">>({
     right: "light",
     acm: "light",
@@ -623,14 +623,12 @@ export function HomeExperience({
 
   const targetProgressRef = useRef(0);
   const smoothProgressRef = useRef(0);
-  const lastReportedProgressRef = useRef(0);
 
   const targetDiagPRef = useRef(0);
   const smoothDiagPRef = useRef(0);
   const targetFuelEnterRef = useRef(0);
   const smoothFuelEnterRef = useRef(0);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -782,6 +780,9 @@ export function HomeExperience({
       const stacked = isStacked(vp.width, vp.height);
       const p = smoothProgressRef.current;
 
+      // Render canvas imperatively before sampling adaptive contrast so contrast sees the current frame
+      campusRenderRef.current?.(p);
+
       // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Staggered Character Scroll Reveal
       // Top 3-line heading ("Innovation" / "Starts" / "Here") and bottom ("Curiosity is the Culture") animate character by character on scroll.
       if (blueprintRightLineRef.current) {
@@ -872,11 +873,6 @@ export function HomeExperience({
 
       if (scrollHintRef.current) {
         scrollHintRef.current.style.opacity = (1 - smoothstep(0.01, 0.12, p)).toFixed(3);
-      }
-
-      if (Math.abs(p - lastReportedProgressRef.current) > 0.002) {
-        lastReportedProgressRef.current = p;
-        setScrollProgress(p);
       }
 
       // 3. Fueling Curiosity heading opposing horizontal entrance (from -100vw & +100vw into LEFT column)
@@ -1123,15 +1119,7 @@ export function HomeExperience({
       ro.observe(scroller ?? stickyEl);
     }
 
-    const syncAllContrast = () => {
-      applyAdaptiveContrast("right", blueprintRightLineRef.current);
-      applyAdaptiveContrast("left", blueprintLeftLineRef.current);
-      applyAdaptiveContrast("acm", blueprintAcmRef.current);
-    };
-    syncContrastRef.current = syncAllContrast;
-
     return () => {
-      syncContrastRef.current = null;
       cancelAnimationFrame(rafId);
       scrollTarget.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", syncViewportSize);
@@ -1139,10 +1127,6 @@ export function HomeExperience({
       ro?.disconnect();
     };
   }, [reducedMotion]);
-
-  useEffect(() => {
-    syncContrastRef.current?.();
-  }, [scrollProgress]);
 
   return (
     <div className="acm-home-typography abril-fatface-regular w-full overflow-x-clip bg-background text-foreground">
@@ -1218,7 +1202,8 @@ export function HomeExperience({
               />
             </div>
             <AmritaCampusAsciiCanvas
-              progress={scrollProgress}
+              progressRef={smoothProgressRef}
+              renderRef={campusRenderRef}
               carriedLogoSnapshot={carriedLogoSnapshot}
               reducedMotion={reducedMotion}
               samplerRef={samplerRef}

@@ -1,6 +1,8 @@
+import { Profiler } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AmritaCampusAsciiCanvas,
   getCampusAspectScale,
   getCampusCameraForProgress,
 } from "@/components/AmritaCampusAsciiStage";
@@ -741,5 +743,161 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     trigger.remove();
 
     expect(() => fireEvent.keyDown(window, { key: "Escape" })).not.toThrow();
+  });
+
+  it("drives canvas imperatively on scroll without re-rendering HomeExperience, batches edges without shadowBlur, and redraws on reducedMotion or snapshot changes", () => {
+    const strokeSpy = vi.fn();
+    const clearRectSpy = vi.fn();
+    const drawImageSpy = vi.fn();
+    let maxShadowBlur = 0;
+
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => {
+      const ctx = {
+        setTransform: vi.fn(),
+        clearRect: clearRectSpy,
+        save: vi.fn(),
+        restore: vi.fn(),
+        translate: vi.fn(),
+        rotate: vi.fn(),
+        scale: vi.fn(),
+        drawImage: drawImageSpy,
+        createRadialGradient: () => ({ addColorStop: vi.fn() }),
+        fillRect: vi.fn(),
+        fillText: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        closePath: vi.fn(),
+        fill: vi.fn(),
+        stroke: strokeSpy,
+        globalAlpha: 1,
+        fillStyle: "",
+        strokeStyle: "",
+        font: "",
+        textBaseline: "top",
+        lineCap: "round",
+        lineJoin: "round",
+        lineWidth: 1,
+        _shadowBlur: 0,
+        get shadowBlur() {
+          return this._shadowBlur;
+        },
+        set shadowBlur(v: number) {
+          this._shadowBlur = v;
+          if (v > maxShadowBlur) maxShadowBlur = v;
+        },
+      };
+      return ctx as unknown as CanvasRenderingContext2D;
+    });
+
+    // 1. HomeExperience does not re-render when scrolling through the runway
+    let homeCommits = 0;
+    const { container, unmount } = render(
+      <div className="overflow-y-auto" style={{ height: 800 }}>
+        <Profiler
+          id="home"
+          onRender={() => {
+            homeCommits += 1;
+          }}
+        >
+          <HomeExperience showPopup={false} stats={STATS} goals={GOALS} onNavigate={vi.fn()} />
+        </Profiler>
+      </div>,
+    );
+
+    const scroller = container.firstElementChild as HTMLElement;
+    const blueprintRunway = screen.getByLabelText("ACM Amritapuri campus architecture showcase");
+    const blueprintSticky = blueprintRunway.firstElementChild as HTMLElement;
+    const canvas = container.querySelector("[data-amrita-ascii-canvas]") as HTMLCanvasElement;
+
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, value: 1280 });
+    Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintSticky, "offsetHeight", { configurable: true, value: 800 });
+    Object.defineProperty(blueprintRunway, "offsetHeight", { configurable: true, value: 2200 });
+
+    let scrollTopSim = 0;
+    const mockRect = (top: number, height: number): DOMRect => ({
+      top,
+      left: 0,
+      width: 1280,
+      height,
+      right: 1280,
+      bottom: top + height,
+      x: 0,
+      y: top,
+      toJSON: () => ({}),
+    });
+    vi.spyOn(scroller, "getBoundingClientRect").mockImplementation(() => mockRect(0, 800));
+    vi.spyOn(canvas, "getBoundingClientRect").mockImplementation(() => mockRect(0, 800));
+    vi.spyOn(blueprintRunway, "getBoundingClientRect").mockImplementation(() =>
+      mockRect(-scrollTopSim, 2200),
+    );
+
+    const commitsBeforeScroll = homeCommits;
+    strokeSpy.mockClear();
+    maxShadowBlur = 0;
+
+    for (const nextScroll of [120, 420, 900, 1260]) {
+      scrollTopSim = nextScroll;
+      fireEvent.scroll(scroller);
+      advanceFrames(12, 50);
+    }
+
+    expect(homeCommits).toBe(commitsBeforeScroll);
+    expect(canvas.getAttribute("data-amrita-ascii-canvas")).toBe("building");
+    expect(maxShadowBlur).toBe(0);
+    unmount();
+
+    // 2. Direct AmritaCampusAsciiCanvas: batched strokes (<= 7 per frame), array reuse, and redraw on reducedMotion/snapshot
+    strokeSpy.mockClear();
+    clearRectSpy.mockClear();
+    drawImageSpy.mockClear();
+    const renderHandle: { current: ((p: number) => void) | null } = { current: null };
+
+    const { rerender } = render(
+      <AmritaCampusAsciiCanvas renderRef={renderHandle} reducedMotion={false} />,
+    );
+
+    act(() => {
+      renderHandle.current?.(0.8);
+    });
+    const strokesForOneFrame = strokeSpy.mock.calls.length;
+    expect(strokesForOneFrame).toBeGreaterThan(0);
+    expect(strokesForOneFrame).toBeLessThanOrEqual(7);
+    expect(maxShadowBlur).toBe(0);
+
+    // Changing carriedLogoSnapshot at p=0 redraws using the snapshot canvas
+    act(() => {
+      renderHandle.current?.(0);
+    });
+    const fakeSnap = document.createElement("canvas");
+    fakeSnap.width = 400;
+    fakeSnap.height = 300;
+    clearRectSpy.mockClear();
+    drawImageSpy.mockClear();
+    rerender(
+      <AmritaCampusAsciiCanvas
+        renderRef={renderHandle}
+        carriedLogoSnapshot={fakeSnap}
+        reducedMotion={false}
+      />,
+    );
+    expect(clearRectSpy).toHaveBeenCalled();
+    expect(drawImageSpy).toHaveBeenCalled();
+
+    // Toggling reducedMotion redraws immediately into building phase
+    clearRectSpy.mockClear();
+    rerender(
+      <AmritaCampusAsciiCanvas
+        renderRef={renderHandle}
+        carriedLogoSnapshot={fakeSnap}
+        reducedMotion={true}
+      />,
+    );
+    expect(clearRectSpy).toHaveBeenCalled();
+    expect(screen.getByLabelText(/CAD campus architecture/i)).toHaveAttribute(
+      "data-amrita-ascii-canvas",
+      "building",
+    );
   });
 });
