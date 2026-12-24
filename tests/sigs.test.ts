@@ -9,16 +9,25 @@ describe("SIG ribbon collection", () => {
       "sig-cyber",
       "sig-glitch",
     ]);
-    expect(SIG_GROUPS.map((sig) => sig.id)).toEqual([
-      "sig-ai",
-      "sig-web",
-      "sig-cyber",
-      "sig-glitch",
-    ]);
     expect(new Set(SIG_GROUPS.map((sig) => sig.image)).size).toBe(4);
     expect(
       SIG_GROUPS.every((sig) => sig.image.startsWith("/sigs/") && sig.image.endsWith("-card.png")),
     ).toBe(true);
+  });
+
+  it("lists every SIG entry only once", () => {
+    for (const sig of SIG_GROUPS) {
+      for (const list of [
+        sig.domains,
+        sig.projects,
+        sig.papers,
+        sig.whyJoin?.benefits,
+        sig.explorations?.items,
+      ]) {
+        const entries = (list ?? []).map((entry) => JSON.stringify(entry));
+        expect(new Set(entries).size, sig.id).toBe(entries.length);
+      }
+    }
   });
 
   it("lists the supplied Cyber portraits in the requested order", () => {
