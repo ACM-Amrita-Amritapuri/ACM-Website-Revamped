@@ -1,0 +1,33 @@
+# ACM Student Chapter, Amrita Vishwa Vidyapeetham, Amritapuri
+
+> Official student chapter of the Association for Computing Machinery (ACM) at Amrita Vishwa Vidyapeetham, Amritapuri Campus (Amritapuri, Clappana P.O., Kollam, Kerala 690525, India). Built around self-education, group-based learning, and four Special Interest Groups — SIG AI, SIG Web & App, SIG Cyber, and SIG Glitch — the chapter has earned 8+ hackathon awards, shipped 100+ projects, hosted 26+ events, published 8+ research papers, and received the ACM India Outstanding Chapter Activities Award 2025. Contact: acmchapter@am.amrita.edu. Join: https://aseam.acm.org/join.
+
+## Core Pages
+
+- [Home](https://acm-amritapuri.vercel.app/): Chapter overview, vision, mission, values, impact metrics, and recognition at the ACM India Annual Event 2026.
+- [Special Interest Groups (SIGs)](https://acm-amritapuri.vercel.app/sigs): Deep dive into SIG AI, SIG Web & App, SIG Cyber, and SIG Glitch — tracks, projects, research, internships, and competition results.
+- [Events & Workshops](https://acm-amritapuri.vercel.app/events): Flagship events, hackathons, and technical workshops including ACM Ideathon, EpochOn 2.0, Agentic AI Workshop, Active Directory Workshop, Bridge Course 2.0, Cyber Trends, Debugging Session, and ACM India Annual Event.
+- [Core Team](https://acm-amritapuri.vercel.app/core): The 14 student executive committee officers and SIG leads running chapter initiatives.
+- [Faculty Mentors](https://acm-amritapuri.vercel.app/faculty): Faculty sponsor and executive committee mentors from Amrita Vishwa Vidyapeetham, Amritapuri.
+- [Alumni](https://acm-amritapuri.vercel.app/alumni): Chapter alumni batches across 2025–26, 2024–25, 2023–24, and 2022–23.
+
+## Special Interest Groups
+
+- [SIG AI](https://acm-amritapuri.vercel.app/sigs): Artificial Intelligence lab spanning GenAI & LLMs, Reinforcement & Quantum AI, NLP & Voice AI, Computer Vision, and Robotics & Embodied AI.
+- [SIG Web & App](https://acm-amritapuri.vercel.app/sigs): Full Stack Development, Mobile App Development, Blockchain Development, and Cloud Engineering — shipping deployed web, mobile, and Web3 systems.
+- [SIG Cyber](https://acm-amritapuri.vercel.app/sigs): Cybersecurity unit covering Web Security, Cryptography, Digital Forensics, and Reversing & Pwn, with national CTF podium finishes.
+- [SIG Glitch](https://acm-amritapuri.vercel.app/sigs): Game development SIG covering Gameplay Programming, Game AI, Level Design, Graphics & Shaders, Multiplayer Systems, and Optimization.
+
+## Extended Reference
+
+- [Full Chapter Knowledge Base (llms-full.txt)](https://acm-amritapuri.vercel.app/llms-full.txt): Complete structured chapter knowledge base for AI agents and answer engines — all SIG details, projects, publications, internships, events, core team, faculty mentors, alumni batches, and FAQs.
+- [XML Sitemap](https://acm-amritapuri.vercel.app/sitemap.xml): Canonical URL index for search engines and crawlers.
+
+## Official Channels
+
+- [Official Redirect Domain](https://aseam.acm.org/): Redirects to https://acm-amritapuri.vercel.app/.
+- [Join ACM](https://aseam.acm.org/join): Official membership and join page for ACM Amritapuri.
+- [GitHub](https://github.com/ACM-Amrita-Amritapuri): Open-source repositories and chapter projects.
+- [LinkedIn](https://www.linkedin.com/company/acm-student-chapter-amrita-amritapuri/): Chapter updates, events, and member milestones.
+- [Instagram](https://www.instagram.com/acm.amrita/): Event highlights, workshops, and community stories.
+- Email: acmchapter@am.amrita.edu

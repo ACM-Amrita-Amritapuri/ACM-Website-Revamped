@@ -1,23 +1,15 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, Code2, Cpu, Gamepad2, Shield } from "lucide-react";
 import { getTeamPhoto, SIG_GROUPS, type SigKey } from "@/lib/sigs";
 import { CyberLock3D } from "./CyberLock3D";
 import { GlitchConsole3D, type ConsoleMotionState } from "./GlitchConsole3D";
 import { NextbotSlot } from "./NextbotWarmHost";
 import { WebPhone3D } from "./WebPhone3D";
-import { preloadNextbotScene } from "@/lib/splineNextbot";
+import { prefetchNextbotAssets } from "@/lib/splineNextbot";
 import "./SigShowcase.css";
 
 function warmNextbot() {
-  preloadNextbotScene();
-  void import("./SplineNextbot");
+  prefetchNextbotAssets();
 }
 
 function SigVector({ sigId }: { sigId: SigKey }) {
@@ -97,7 +89,7 @@ type TunnelMemberCard = {
   name: string;
   role: string;
   photo: string;
-  photoPosition?: string;
+  photoPosition?: string | undefined;
   x: number;
   y: number;
   zStart: number;
@@ -370,8 +362,11 @@ export function SigShowcase({
 
   const [pathGeo, setPathGeo] = useState<PathGeometry | null>(null);
   const [reachedCount, setReachedCount] = useState(1);
+  const [introVisible, setIntroVisible] = useState(true);
   const pathGeoRef = useRef<PathGeometry | null>(null);
   pathGeoRef.current = pathGeo;
+  const introVisibleRef = useRef(true);
+  const syncTargetsRef = useRef<(() => void) | null>(null);
 
   const animRef = useRef({
     stageCur: 0,
@@ -417,6 +412,8 @@ export function SigShowcase({
   useEffect(() => {
     setReachedCount(1);
     reachedRef.current = 1;
+    introVisibleRef.current = true;
+    setIntroVisible(true);
     animRef.current = {
       stageCur: 0,
       stageTgt: 0,
@@ -468,7 +465,12 @@ export function SigShowcase({
     };
   }, [measurePath, sig.id]);
 
-  // Main scroll-driven animation loop
+  // Recompute scroll targets when path geometry changes
+  useEffect(() => {
+    syncTargetsRef.current?.();
+  }, [pathGeo]);
+
+  // Main demand-driven scroll animation loop
   useEffect(() => {
     const scroller = scrollerRef.current;
     const stageTrack = stageTrackRef.current;
@@ -476,18 +478,18 @@ export function SigShowcase({
     if (!scroller || !stageTrack || !journey) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isAiSig = sig.id === "sig-ai";
 
-    const onPointerMove = (e: PointerEvent) => {
-      const r = scroller.getBoundingClientRect();
-      animRef.current.tx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-      animRef.current.ty = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-    };
-    const onPointerLeave = () => {
-      animRef.current.tx = 0;
-      animRef.current.ty = 0;
-    };
-    scroller.addEventListener("pointermove", onPointerMove, { passive: true });
-    scroller.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    let raf = 0;
+    let dead = false;
+    let lastIntroOpacity = "";
+    let lastIntroVisibility = "";
+    let lastTunnelOpacity = "";
+    let lastTunnelVisibility = "";
+    let lastTunnelTransform = "";
+    let tunnelActive = false;
+    const lastCardOpacity: string[] = [];
+    const lastCardTransform: string[] = [];
 
     const computeStageTarget = () => {
       const range = Math.max(1, stageTrack.offsetHeight - scroller.clientHeight);
@@ -510,36 +512,81 @@ export function SigShowcase({
     };
 
     const applyStage = (s: number) => {
-      // Act 1 (00:00): s in [0 .. 0.30] -> 3D prism / console / key-unlock lock
+      // Act 1 (00:00): s in [0 .. 0.30] -> 3D prism / console / key-unlock lock / NEXBOT
       const introU = Math.min(1, s / 0.25);
-      if (introLayerRef.current) {
-        const introFade = s < 0.23 ? 1 : Math.max(0, 1 - (s - 0.23) / 0.09);
-        introLayerRef.current.style.opacity = introFade.toFixed(3);
-        introLayerRef.current.style.visibility = introFade > 0.01 ? "visible" : "hidden";
-      }
-      const zoomPhase = Math.max(0, (s - 0.22) / 0.1);
-      consoleMotionRef.current.px = animRef.current.px;
-      consoleMotionRef.current.py = animRef.current.py;
-      consoleMotionRef.current.scrollU = introU;
-      consoleMotionRef.current.scale = 1 + zoomPhase * 2.2;
+      const introFade = s < 0.23 ? 1 : Math.max(0, 1 - (s - 0.23) / 0.09);
+      const nextIntroOpacity = introFade.toFixed(3);
+      const nextIntroVisible = introFade > 0.01;
+      const nextIntroVisibility = nextIntroVisible ? "visible" : "hidden";
 
-      // Act 2 (00:01 - 00:02): s in [0.23 .. 1.0] -> Lock unlocks & members fly forward from Z-depth
+      if (introLayerRef.current) {
+        if (nextIntroOpacity !== lastIntroOpacity) {
+          lastIntroOpacity = nextIntroOpacity;
+          introLayerRef.current.style.opacity = nextIntroOpacity;
+        }
+        if (nextIntroVisibility !== lastIntroVisibility) {
+          lastIntroVisibility = nextIntroVisibility;
+          introLayerRef.current.style.visibility = nextIntroVisibility;
+        }
+      }
+
+      if (!isAiSig) {
+        const zoomPhase = Math.max(0, (s - 0.22) / 0.1);
+        consoleMotionRef.current.px = animRef.current.px;
+        consoleMotionRef.current.py = animRef.current.py;
+        consoleMotionRef.current.scrollU = introU;
+        consoleMotionRef.current.scale = 1 + zoomPhase * 2.2;
+      }
+
+      if (nextIntroVisible !== introVisibleRef.current) {
+        introVisibleRef.current = nextIntroVisible;
+        setIntroVisible(nextIntroVisible);
+      }
+
+      // Act 2 (00:01 - 00:02): s in [0.23 .. 1.0] -> Members fly forward from Z-depth
       const tunnelIn = Math.min(1, Math.max(0, (s - 0.23) / 0.1));
       const tunnelOut = s > 0.9 ? Math.max(0, 1 - (s - 0.9) / 0.1) : 1;
       const tunnelAlpha = tunnelIn * tunnelOut;
-      const tp = Math.min(1, Math.max(0, (s - 0.25) / 0.71));
+      const isTunnelVisible = tunnelAlpha > 0.01;
+      tunnelActive = isTunnelVisible;
 
       if (tunnelLayerRef.current) {
-        tunnelLayerRef.current.style.opacity = tunnelAlpha.toFixed(3);
-        tunnelLayerRef.current.style.visibility = tunnelAlpha > 0.01 ? "visible" : "hidden";
+        if (!isTunnelVisible) {
+          if (lastTunnelOpacity !== "0") {
+            lastTunnelOpacity = "0";
+            tunnelLayerRef.current.style.opacity = "0";
+          }
+          if (lastTunnelVisibility !== "hidden") {
+            lastTunnelVisibility = "hidden";
+            tunnelLayerRef.current.style.visibility = "hidden";
+          }
+          return;
+        }
+
+        const nextTunnelOpacity = tunnelAlpha.toFixed(3);
+        if (nextTunnelOpacity !== lastTunnelOpacity) {
+          lastTunnelOpacity = nextTunnelOpacity;
+          tunnelLayerRef.current.style.opacity = nextTunnelOpacity;
+        }
+        if (lastTunnelVisibility !== "visible") {
+          lastTunnelVisibility = "visible";
+          tunnelLayerRef.current.style.visibility = "visible";
+        }
+      } else if (!isTunnelVisible) {
+        return;
       }
 
       if (tunnelWorldRef.current) {
         const tiltY = animRef.current.px * 4;
         const tiltX = -animRef.current.py * 3;
-        tunnelWorldRef.current.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+        const nextTransform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+        if (nextTransform !== lastTunnelTransform) {
+          lastTunnelTransform = nextTransform;
+          tunnelWorldRef.current.style.transform = nextTransform;
+        }
       }
 
+      const tp = Math.min(1, Math.max(0, (s - 0.25) / 0.71));
       const zTravel = tp * zTravelDistance;
       tunnelCardRefs.current.forEach((el, idx) => {
         const card = tunnelMembers[idx];
@@ -552,8 +599,16 @@ export function SigShowcase({
         const fadeOut = z > 160 ? Math.max(0, 1 - (z - 160) / 300) : 1;
         const op = fadeIn * fadeOut;
 
-        el.style.opacity = op.toFixed(3);
-        el.style.transform = `translate3d(calc(-50% + ${card.x}vw), calc(-50% + ${card.y}vh), ${z.toFixed(1)}px)`;
+        const nextOp = op.toFixed(3);
+        const nextTransform = `translate3d(calc(-50% + ${card.x}vw), calc(-50% + ${card.y}vh), ${z.toFixed(1)}px)`;
+        if (nextOp !== lastCardOpacity[idx]) {
+          lastCardOpacity[idx] = nextOp;
+          el.style.opacity = nextOp;
+        }
+        if (nextTransform !== lastCardTransform[idx]) {
+          lastCardTransform[idx] = nextTransform;
+          el.style.transform = nextTransform;
+        }
       });
     };
 
@@ -573,13 +628,14 @@ export function SigShowcase({
       }
     };
 
-    let raf = 0;
-    let dead = false;
+    const scheduleTick = () => {
+      if (dead || raf !== 0) return;
+      raf = requestAnimationFrame(tick);
+    };
 
     const tick = () => {
+      raf = 0;
       if (dead) return;
-      animRef.current.stageTgt = reducedMotion ? 1 : computeStageTarget();
-      animRef.current.pathTgt = reducedMotion ? 1 : computePathTarget();
 
       const sDiff = animRef.current.stageTgt - animRef.current.stageCur;
       animRef.current.stageCur =
@@ -593,29 +649,83 @@ export function SigShowcase({
           ? animRef.current.pathTgt
           : animRef.current.pathCur + pDiff * 0.3;
 
-      animRef.current.px += (animRef.current.tx - animRef.current.px) * 0.08;
-      animRef.current.py += (animRef.current.ty - animRef.current.py) * 0.08;
+      const pointerRelevant = !isAiSig || tunnelActive;
+      if (pointerRelevant && !reducedMotion) {
+        const pxDiff = animRef.current.tx - animRef.current.px;
+        const pyDiff = animRef.current.ty - animRef.current.py;
+        animRef.current.px =
+          Math.abs(pxDiff) < 0.001 ? animRef.current.tx : animRef.current.px + pxDiff * 0.08;
+        animRef.current.py =
+          Math.abs(pyDiff) < 0.001 ? animRef.current.ty : animRef.current.py + pyDiff * 0.08;
+      }
 
       applyStage(animRef.current.stageCur);
       applyPath(animRef.current.pathCur);
 
-      raf = requestAnimationFrame(tick);
+      const stageSettled = animRef.current.stageCur === animRef.current.stageTgt;
+      const pathSettled = animRef.current.pathCur === animRef.current.pathTgt;
+      const nextPointerRelevant = !isAiSig || tunnelActive;
+      const pointerSettled =
+        reducedMotion ||
+        !nextPointerRelevant ||
+        (animRef.current.px === animRef.current.tx && animRef.current.py === animRef.current.ty);
+
+      if (!stageSettled || !pathSettled || !pointerSettled) {
+        scheduleTick();
+      }
+    };
+
+    const syncTargets = () => {
+      if (reducedMotion) {
+        animRef.current.stageTgt = 1;
+        animRef.current.stageCur = 1;
+        animRef.current.pathTgt = 1;
+        animRef.current.pathCur = 1;
+        applyStage(1);
+        applyPath(1);
+        return;
+      }
+      animRef.current.stageTgt = computeStageTarget();
+      animRef.current.pathTgt = computePathTarget();
+      scheduleTick();
+    };
+    syncTargetsRef.current = syncTargets;
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (reducedMotion || (isAiSig && !tunnelActive)) return;
+      const r = scroller.getBoundingClientRect();
+      animRef.current.tx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+      animRef.current.ty = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      scheduleTick();
+    };
+    const onPointerLeave = () => {
+      animRef.current.tx = 0;
+      animRef.current.ty = 0;
+      if (reducedMotion || (isAiSig && !tunnelActive)) return;
+      scheduleTick();
     };
 
     const onScroll = () => {
-      animRef.current.stageTgt = reducedMotion ? 1 : computeStageTarget();
-      animRef.current.pathTgt = reducedMotion ? 1 : computePathTarget();
+      syncTargets();
     };
 
     scroller.addEventListener("scroll", onScroll, { passive: true });
-    raf = requestAnimationFrame(tick);
+    scroller.addEventListener("pointermove", onPointerMove, { passive: true });
+    scroller.addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("resize", syncTargets);
+
+    syncTargets();
+    applyStage(animRef.current.stageCur);
+    applyPath(animRef.current.pathCur);
 
     return () => {
       dead = true;
-      cancelAnimationFrame(raf);
+      syncTargetsRef.current = null;
+      if (raf !== 0) cancelAnimationFrame(raf);
       scroller.removeEventListener("scroll", onScroll);
       scroller.removeEventListener("pointermove", onPointerMove);
       scroller.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("resize", syncTargets);
     };
   }, [sig.id, tunnelMembers, zTravelDistance]);
 
@@ -725,13 +835,13 @@ export function SigShowcase({
             </div>
             <div className="sv-prism-wrap">
               {sig.id === "sig-glitch" ? (
-                <GlitchConsole3D motionRef={consoleMotionRef} />
+                <GlitchConsole3D motionRef={consoleMotionRef} active={introVisible} />
               ) : sig.id === "sig-cyber" ? (
-                <CyberLock3D motionRef={consoleMotionRef} />
+                <CyberLock3D motionRef={consoleMotionRef} active={introVisible} />
               ) : sig.id === "sig-web" ? (
-                <WebPhone3D motionRef={consoleMotionRef} />
+                <WebPhone3D motionRef={consoleMotionRef} active={introVisible} />
               ) : (
-                <NextbotSlot />
+                <NextbotSlot visible={introVisible} />
               )}
             </div>
             <button
@@ -762,7 +872,11 @@ export function SigShowcase({
                   <img
                     src={member.photo}
                     alt={member.name}
-                    style={member.photoPosition ? { objectPosition: member.photoPosition } : undefined}
+                    loading="lazy"
+                    decoding="async"
+                    style={
+                      member.photoPosition ? { objectPosition: member.photoPosition } : undefined
+                    }
                   />
                   <div className="sv-tcard-scrim" />
                   <div className="sv-tcard-text">

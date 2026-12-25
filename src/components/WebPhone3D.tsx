@@ -1,5 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export type PhoneMotionState = {
   px: number;
@@ -862,8 +864,22 @@ function createLiquidGlassRimMaterial(glowHex: string) {
  * Renders a Blender-Cycles-styled Natural Titanium iPhone with a vibrant iOS wave screen,
  * top date & time display, and 12 larger Apple Liquid Glass iPhone apps emerging on scroll.
  */
-export function WebPhone3D({ motionRef }: { motionRef: React.MutableRefObject<PhoneMotionState> }) {
+export function WebPhone3D({
+  motionRef,
+  active = true,
+}: {
+  motionRef: React.MutableRefObject<PhoneMotionState>;
+  active?: boolean;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(active);
+  const syncActiveRef = useRef<(() => void) | null>(null);
+  activeRef.current = active;
+
+  useIsomorphicLayoutEffect(() => {
+    activeRef.current = active;
+    syncActiveRef.current?.();
+  }, [active]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -1302,9 +1318,9 @@ export function WebPhone3D({ motionRef }: { motionRef: React.MutableRefObject<Ph
     const smooth = { x: 0, y: 0, rotX: 0.04, rotY: -0.16, scale: 1 };
     let animationFrame = 0;
     let disposed = false;
+    let running = false;
 
-    const tick = (now: number) => {
-      if (disposed) return;
+    const renderFrame = (now: number, snap = false) => {
       const time = now * 0.001;
       if (!dragging) {
         drag.yaw *= 0.94;
@@ -1322,11 +1338,19 @@ export function WebPhone3D({ motionRef }: { motionRef: React.MutableRefObject<Ph
       const targetPitch = 0.04 - smoothstep(u) * 0.14 - motion.py * 0.22 + drag.pitch;
       const targetScale = 1 + Math.min(0.65, Math.max(0, motion.scale - 1) * 0.18);
 
-      smooth.x += (pointerX - smooth.x) * 0.1;
-      smooth.y += (pointerY - smooth.y) * 0.1;
-      smooth.rotX += (targetPitch - smooth.rotX) * 0.1;
-      smooth.rotY += (targetYaw - smooth.rotY) * 0.1;
-      smooth.scale += (targetScale - smooth.scale) * 0.1;
+      if (snap) {
+        smooth.x = pointerX;
+        smooth.y = pointerY;
+        smooth.rotX = targetPitch;
+        smooth.rotY = targetYaw;
+        smooth.scale = targetScale;
+      } else {
+        smooth.x += (pointerX - smooth.x) * 0.1;
+        smooth.y += (pointerY - smooth.y) * 0.1;
+        smooth.rotX += (targetPitch - smooth.rotX) * 0.1;
+        smooth.rotY += (targetYaw - smooth.rotY) * 0.1;
+        smooth.scale += (targetScale - smooth.scale) * 0.1;
+      }
 
       const idleBob = reducedMotion ? 0 : Math.sin(time * 1.45) * 0.032;
       phone.position.set(smooth.x, smooth.y + idleBob, 0);
@@ -1378,14 +1402,59 @@ export function WebPhone3D({ motionRef }: { motionRef: React.MutableRefObject<Ph
       });
 
       renderer.render(scene, camera);
+    };
+
+    const tick = (now: number) => {
+      animationFrame = 0;
+      if (disposed || !activeRef.current || document.hidden) {
+        running = false;
+        return;
+      }
+      renderFrame(now);
       animationFrame = requestAnimationFrame(tick);
     };
-    animationFrame = requestAnimationFrame(tick);
+
+    const syncActive = () => {
+      if (disposed) return;
+      const shouldRun = activeRef.current && !document.hidden;
+      if (!shouldRun) {
+        running = false;
+        if (animationFrame !== 0) {
+          cancelAnimationFrame(animationFrame);
+          animationFrame = 0;
+        }
+        return;
+      }
+      if (!running) {
+        running = true;
+        renderFrame(performance.now(), true);
+        if (animationFrame === 0) {
+          animationFrame = requestAnimationFrame(tick);
+        }
+      }
+    };
+    syncActiveRef.current = syncActive;
+
+    const onVisibilityChange = () => {
+      syncActive();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    // Always render at least one initial frame on mount
+    renderFrame(performance.now(), true);
+    if (activeRef.current && !document.hidden) {
+      running = true;
+      animationFrame = requestAnimationFrame(tick);
+    }
 
     return () => {
       disposed = true;
+      running = false;
+      syncActiveRef.current = null;
       cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
       observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       host.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);

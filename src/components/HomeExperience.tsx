@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   AmritaCampusAsciiCanvas,
   type BlueprintLuminanceSampler,
@@ -12,6 +12,13 @@ import {
 } from "@/components/acmLogoPaths";
 
 export type HomeNavTarget = "about" | "events" | "team" | "alumni";
+
+const HOME_NAV_PATHS: Record<HomeNavTarget, string> = {
+  about: "/sigs",
+  events: "/events",
+  team: "/core",
+  alumni: "/alumni",
+};
 
 type BlueprintMotionVariant = "white" | "starts" | "culture" | "outline";
 
@@ -130,7 +137,7 @@ function applyBlueprintWordMotion(
           ? `drop-shadow(0 0 8px rgba(${palette.strokeRgb}, ${(glowAlpha * 0.72).toFixed(3)}))`
           : "";
     } else {
-      charEl.style.setProperty("-webkit-text-fill-color", "transparent");
+      charEl.style.removeProperty("-webkit-text-fill-color");
       charEl.style.filter = "";
     }
   });
@@ -138,7 +145,7 @@ function applyBlueprintWordMotion(
 
 function renderBlueprintChars(word: string) {
   return Array.from(word).map((ch, idx) => (
-    <span key={`${word}-${idx}`} data-blueprint-char className="inline-block will-change-transform">
+    <span key={`${word}-${idx}`} data-blueprint-char className="inline-block">
       {ch}
     </span>
   ));
@@ -166,11 +173,7 @@ function SplitKineticText({ text }: { text: string }) {
         {words.map((word, wIdx) => (
           <span key={`${word}-${wIdx}`} className="inline-block whitespace-nowrap">
             {Array.from(word).map((ch, cIdx) => (
-              <span
-                key={`${wIdx}-${cIdx}-${ch}`}
-                data-kinetic-char
-                className="inline-block will-change-transform"
-              >
+              <span key={`${wIdx}-${cIdx}-${ch}`} data-kinetic-char className="inline-block">
                 {ch}
               </span>
             ))}
@@ -387,16 +390,16 @@ function PopupConfettiCanvas({ reducedMotion }: { reducedMotion: boolean }) {
 
 // Staged from the user's acm_home chapter & event photography folder
 const GALLERY_EVENT_PHOTOS = [
-  { src: "/home/home-01.jpeg", caption: "Amritapuri chapter members and award showcase" },
-  { src: "/home/home-02.jpeg", caption: "ACM India Annual Event 2026 recognition" },
-  { src: "/home/home-03.jpeg", caption: "Peer-led hands-on mentorship in the lab" },
-  { src: "/home/home-04.jpeg", caption: "Active Directory cybersecurity workshop" },
-  { src: "/home/home-05.jpeg", caption: "Full-house computer lab engineering session" },
-  { src: "/home/home-06.jpeg", caption: "EpochOn 2.0 winners and chapter mentors" },
-  { src: "/home/home-07.jpeg", caption: "Collaborative campus coding bootcamp" },
-  { src: "/home/home-08.jpeg", caption: "Students building together in the lab" },
-  { src: "/home/home-09.jpeg", caption: "Recognizing chapter achievers with faculty" },
-  { src: "/home/home-10.jpeg", caption: "Celebrating student builders in the lab" },
+  { src: "/home/home-01.webp", caption: "Amritapuri chapter members and award showcase" },
+  { src: "/home/home-02.webp", caption: "ACM India Annual Event 2026 recognition" },
+  { src: "/home/home-03.webp", caption: "Peer-led hands-on mentorship in the lab" },
+  { src: "/home/home-04.webp", caption: "Active Directory cybersecurity workshop" },
+  { src: "/home/home-05.webp", caption: "Full-house computer lab engineering session" },
+  { src: "/home/home-06.webp", caption: "EpochOn 2.0 winners and chapter mentors" },
+  { src: "/home/home-07.webp", caption: "Collaborative campus coding bootcamp" },
+  { src: "/home/home-08.webp", caption: "Students building together in the lab" },
+  { src: "/home/home-09.webp", caption: "Recognizing chapter achievers with faculty" },
+  { src: "/home/home-10.webp", caption: "Celebrating student builders in the lab" },
 ] as const;
 
 const ACM_LOGO_SVG_PATHS = [
@@ -504,23 +507,81 @@ export function HomeExperience({
 }) {
   const [localPopupDismissed, setLocalPopupDismissed] = useState(false);
   const isPopupVisible = showPopup && !localPopupDismissed;
+  const popupDialogRef = useRef<HTMLDivElement>(null);
+  const popupCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const popupReturnFocusRef = useRef<HTMLElement | null>(null);
+  const onDismissPopupRef = useRef(onDismissPopup);
+  onDismissPopupRef.current = onDismissPopup;
 
   const dismissPopup = () => {
     setLocalPopupDismissed(true);
-    onDismissPopup?.();
+    onDismissPopupRef.current?.();
+  };
+
+  const handleInternalLinkClick = (event: MouseEvent<HTMLAnchorElement>, target: HomeNavTarget) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(target);
   };
 
   useEffect(() => {
     if (!isPopupVisible) return;
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    popupReturnFocusRef.current = previouslyFocused;
+    popupCloseBtnRef.current?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setLocalPopupDismissed(true);
-        onDismissPopup?.();
+        onDismissPopupRef.current?.();
+        return;
+      }
+      if (e.key === "Tab") {
+        const dialog = popupDialogRef.current;
+        if (!dialog) return;
+        const focusables = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !dialog.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialog.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isPopupVisible, onDismissPopup]);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      const prev = popupReturnFocusRef.current;
+      popupReturnFocusRef.current = null;
+      if (prev && prev.isConnected) {
+        prev.focus();
+      }
+    };
+  }, [isPopupVisible]);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const blueprintCosmicRef = useRef<HTMLDivElement>(null);
@@ -539,7 +600,7 @@ export function HomeExperience({
   const blueprintLeftLineRef = useRef<HTMLDivElement>(null);
   const bottomWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const samplerRef = useRef<BlueprintLuminanceSampler | null>(null);
-  const syncContrastRef = useRef<(() => void) | null>(null);
+  const campusRenderRef = useRef<((progress: number) => void) | null>(null);
   const contrastModeRef = useRef<Record<"right" | "acm" | "left", "light" | "blue" | "dark">>({
     right: "light",
     acm: "light",
@@ -555,14 +616,12 @@ export function HomeExperience({
 
   const targetProgressRef = useRef(0);
   const smoothProgressRef = useRef(0);
-  const lastReportedProgressRef = useRef(0);
 
   const targetDiagPRef = useRef(0);
   const smoothDiagPRef = useRef(0);
   const targetFuelEnterRef = useRef(0);
   const smoothFuelEnterRef = useRef(0);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -583,6 +642,10 @@ export function HomeExperience({
 
     const scroller = runwayEl.closest(".overflow-y-auto") as HTMLElement | null;
 
+    // Sole decision between pinned and stacked story scenes; CSS follows data-stacked
+    const isStacked = (width: number, height: number) =>
+      reducedMotion || width < 640 || height < 520;
+
     const syncViewportSize = () => {
       const vpH =
         scroller && scroller.clientHeight > 0 ? scroller.clientHeight : window.innerHeight || 800;
@@ -590,13 +653,10 @@ export function HomeExperience({
         scroller && scroller.clientWidth > 0 ? scroller.clientWidth : window.innerWidth || 1280;
       stickyEl.style.height = `${vpH}px`;
       if (diagStickyEl && diagRunwayEl) {
-        if (vpW >= 640 && vpH >= 520) {
-          diagStickyEl.style.height = `${vpH}px`;
-          diagRunwayEl.style.height = "";
-        } else {
-          diagStickyEl.style.height = "auto";
-          diagRunwayEl.style.height = "auto";
-        }
+        const stacked = isStacked(vpW, vpH);
+        diagRunwayEl.toggleAttribute("data-stacked", stacked);
+        diagStickyEl.style.height = stacked ? "auto" : `${vpH}px`;
+        diagRunwayEl.style.height = stacked ? "auto" : "";
       }
     };
 
@@ -710,8 +770,11 @@ export function HomeExperience({
 
     const applyVisuals = (isReduced: boolean) => {
       const vp = getViewportMetrics();
-      const isStickyDiagonal = vp.width >= 640 && vp.height >= 520;
+      const stacked = isStacked(vp.width, vp.height);
       const p = smoothProgressRef.current;
+
+      // Render canvas imperatively before sampling adaptive contrast so contrast sees the current frame
+      campusRenderRef.current?.(p);
 
       // 1. Pinned 3D Logo -> Particle Scatter -> Building Blueprint -> Staggered Character Scroll Reveal
       // Top 3-line heading ("Innovation" / "Starts" / "Here") and bottom ("Curiosity is the Culture") animate character by character on scroll.
@@ -805,11 +868,6 @@ export function HomeExperience({
         scrollHintRef.current.style.opacity = (1 - smoothstep(0.01, 0.12, p)).toFixed(3);
       }
 
-      if (Math.abs(p - lastReportedProgressRef.current) > 0.002) {
-        lastReportedProgressRef.current = p;
-        setScrollProgress(p);
-      }
-
       // 3. Fueling Curiosity heading opposing horizontal entrance (from -100vw & +100vw into LEFT column)
       const fuelEnterT = isReduced ? 1 : sineInOut(smoothFuelEnterRef.current);
       const fuelLineOpacity = isReduced ? 1 : smoothstep(0.02, 0.28, smoothFuelEnterRef.current);
@@ -844,7 +902,7 @@ export function HomeExperience({
         const sceneEl = diagSceneRefs.current[i];
         if (!sceneEl) continue;
 
-        if (!isStickyDiagonal || isReduced) {
+        if (stacked) {
           sceneEl.style.opacity = "1";
           sceneEl.style.transform = "none";
           sceneEl.style.pointerEvents = "auto";
@@ -1054,15 +1112,7 @@ export function HomeExperience({
       ro.observe(scroller ?? stickyEl);
     }
 
-    const syncAllContrast = () => {
-      applyAdaptiveContrast("right", blueprintRightLineRef.current);
-      applyAdaptiveContrast("left", blueprintLeftLineRef.current);
-      applyAdaptiveContrast("acm", blueprintAcmRef.current);
-    };
-    syncContrastRef.current = syncAllContrast;
-
     return () => {
-      syncContrastRef.current = null;
       cancelAnimationFrame(rafId);
       scrollTarget.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", syncViewportSize);
@@ -1071,14 +1121,11 @@ export function HomeExperience({
     };
   }, [reducedMotion]);
 
-  useEffect(() => {
-    syncContrastRef.current?.();
-  }, [scrollProgress]);
-
   return (
     <div className="acm-home-typography abril-fatface-regular w-full overflow-x-clip bg-background text-foreground">
       {isPopupVisible && (
         <div
+          ref={popupDialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="ACM India Outstanding Chapter Activities Award 2025"
@@ -1089,11 +1136,12 @@ export function HomeExperience({
           <PopupConfettiCanvas reducedMotion={reducedMotion} />
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-20 w-fit max-w-[min(86vw,720px)] rounded-2xl border border-sky-300/35 bg-transparent p-0 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] sm:rounded-3xl ${
+            className={`relative z-20 w-full max-w-[min(94vw,1120px)] rounded-2xl border border-sky-300/35 bg-card/95 p-1.5 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] sm:rounded-3xl sm:p-2 ${
               reducedMotion ? "" : "acm-popup-pop"
             }`}
           >
             <button
+              ref={popupCloseBtnRef}
               type="button"
               onClick={dismissPopup}
               aria-label="Close popup"
@@ -1101,11 +1149,17 @@ export function HomeExperience({
             >
               <span aria-hidden="true">×</span>
             </button>
-            <div className="overflow-hidden rounded-2xl sm:rounded-3xl">
+            <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-2xl sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] sm:rounded-3xl">
               <img
-                src="/home/acm-award-chronicle.jpg"
-                alt="The ACM Chronicle: Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
-                className="block h-auto max-h-[68dvh] w-auto max-w-full object-contain"
+                src="/home/acm-award-text.webp"
+                alt="Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
+                className="block h-auto max-h-[30dvh] w-full object-contain sm:max-h-[78dvh]"
+                draggable={false}
+              />
+              <img
+                src="/home/acm-award-photo.webp"
+                alt="ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage"
+                className="block h-auto max-h-[52dvh] w-full rounded-lg object-contain sm:max-h-[80dvh] sm:rounded-xl"
                 draggable={false}
               />
             </div>
@@ -1141,7 +1195,8 @@ export function HomeExperience({
               />
             </div>
             <AmritaCampusAsciiCanvas
-              progress={scrollProgress}
+              progressRef={smoothProgressRef}
+              renderRef={campusRenderRef}
               carriedLogoSnapshot={carriedLogoSnapshot}
               reducedMotion={reducedMotion}
               samplerRef={samplerRef}
@@ -1362,13 +1417,13 @@ export function HomeExperience({
                     things intelligently, and learn alongside a seriously talented crew.
                   </p>
                   <div className="acm-home-nav mt-5 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("team")}
+                    <a
+                      href={HOME_NAV_PATHS.team}
+                      onClick={(e) => handleInternalLinkClick(e, "team")}
                       className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-6 sm:py-2.5"
                     >
                       Meet the team
-                    </button>
+                    </a>
                     <a
                       href="https://aseam.acm.org/join"
                       target="_blank"
@@ -1377,13 +1432,13 @@ export function HomeExperience({
                     >
                       Join ACM
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("events")}
+                    <a
+                      href={HOME_NAV_PATHS.events}
+                      onClick={(e) => handleInternalLinkClick(e, "events")}
                       className="px-2 py-2 text-sm font-semibold text-primary hover:underline"
                     >
                       See events ›
-                    </button>
+                    </a>
                   </div>
                 </div>
 
@@ -1420,20 +1475,20 @@ export function HomeExperience({
                     data-kinetic-line
                     className="acm-home-nav mt-5 flex flex-wrap items-center gap-3 will-change-transform sm:mt-7 sm:gap-4"
                   >
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("about")}
+                    <a
+                      href={HOME_NAV_PATHS.about}
+                      onClick={(e) => handleInternalLinkClick(e, "about")}
                       className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:px-6 sm:py-2.5"
                     >
                       Explore SIGs
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate("events")}
+                    </a>
+                    <a
+                      href={HOME_NAV_PATHS.events}
+                      onClick={(e) => handleInternalLinkClick(e, "events")}
                       className="px-2 py-2 text-sm font-semibold text-primary hover:underline"
                     >
                       See events ›
-                    </button>
+                    </a>
                   </div>
                 </div>
 

@@ -35,25 +35,25 @@ const ALUMNI_COMPANY_ROWS: readonly (readonly AlumniCompanyLogo[])[] = [
     {
       id: "amazon",
       name: "Amazon",
-      src: "/alumni-logos/01-amazon.png",
+      src: "/alumni-logos/01-amazon.webp",
       sizeClass: "h-[22px] sm:h-[30px]",
     },
     {
       id: "orange-chevrons",
       name: "Alumni partner company",
-      src: "/alumni-logos/02-orange-chevrons.png",
+      src: "/alumni-logos/02-orange-chevrons.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "relanto",
       name: "Relanto",
-      src: "/alumni-logos/03-relanto.png",
+      src: "/alumni-logos/03-relanto.webp",
       sizeClass: "h-[19px] sm:h-[26px]",
     },
     {
       id: "litmus7",
       name: "Litmus7",
-      src: "/alumni-logos/04-litmus7.png",
+      src: "/alumni-logos/04-litmus7.webp",
       sizeClass: "h-[23px] sm:h-[33px]",
     },
   ],
@@ -61,37 +61,37 @@ const ALUMNI_COMPANY_ROWS: readonly (readonly AlumniCompanyLogo[])[] = [
     {
       id: "doctreen",
       name: "Doctreen",
-      src: "/alumni-logos/05-doctreen.png",
+      src: "/alumni-logos/05-doctreen.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "cube-mark",
       name: "Alumni partner company",
-      src: "/alumni-logos/06-cube-mark.png",
+      src: "/alumni-logos/06-cube-mark.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "rockstar",
       name: "Rockstar Games",
-      src: "/alumni-logos/07-rockstar.png",
+      src: "/alumni-logos/07-rockstar.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "orange-spiral",
       name: "Alumni partner company",
-      src: "/alumni-logos/08-orange-spiral.png",
+      src: "/alumni-logos/08-orange-spiral.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "blue-circle",
       name: "Alumni partner company",
-      src: "/alumni-logos/09-blue-circle.png",
+      src: "/alumni-logos/09-blue-circle.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "accenture",
       name: "Accenture",
-      src: "/alumni-logos/10-accenture.png",
+      src: "/alumni-logos/10-accenture.webp",
       sizeClass: "h-[23px] sm:h-[33px]",
     },
   ],
@@ -99,37 +99,37 @@ const ALUMNI_COMPANY_ROWS: readonly (readonly AlumniCompanyLogo[])[] = [
     {
       id: "allianz",
       name: "Allianz",
-      src: "/alumni-logos/11-allianz.png",
+      src: "/alumni-logos/11-allianz.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "volvo",
       name: "Volvo",
-      src: "/alumni-logos/12-volvo.png",
+      src: "/alumni-logos/12-volvo.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "s-mark",
       name: "Alumni partner company",
-      src: "/alumni-logos/13-s-mark.png",
+      src: "/alumni-logos/13-s-mark.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "ey",
       name: "EY",
-      src: "/alumni-logos/14-ey.png",
+      src: "/alumni-logos/14-ey.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "ust",
       name: "UST",
-      src: "/alumni-logos/15-ust.png",
+      src: "/alumni-logos/15-ust.webp",
       sizeClass: "h-[25px] sm:h-[36px]",
     },
     {
       id: "pwc",
       name: "PwC",
-      src: "/alumni-logos/16-pwc.png",
+      src: "/alumni-logos/16-pwc.webp",
       sizeClass: "h-[21px] sm:h-[29px]",
     },
   ],
@@ -203,6 +203,7 @@ export function AlumniYearReel({
   const focusedSlotRef = useRef<number | null>(null);
   const hoverMixRef = useRef<number[]>([]);
   const lastTouchTimeRef = useRef<number>(-Infinity);
+  const wakeReelRef = useRef<(() => void) | null>(null);
 
   const [stageSize, setStageSize] = useState({ w: 1280, h: 460 });
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -218,13 +219,16 @@ export function AlumniYearReel({
   const stageWRef = useRef(stageSize.w);
   stageWRef.current = stageSize.w;
 
-  // Preload each unique cohort photograph once in the background without blocking render
-  useEffect(() => {
-    for (const c of cohorts) {
-      for (const photo of c.photos) {
-        preloadImage(photo);
-      }
+  const preloadCohort = (cohort: AlumniYearCardData | undefined) => {
+    if (!cohort) return;
+    for (const photo of cohort.photos) {
+      preloadImage(photo);
     }
+  };
+
+  // Preload only the primary cohort on mount; other cohorts preload on hover/focus/touch so lazy loading works
+  useEffect(() => {
+    preloadCohort(cohorts[0]);
   }, [cohorts]);
 
   useEffect(() => {
@@ -316,6 +320,7 @@ export function AlumniYearReel({
   // Continuous GPU-composited rAF marquee with smooth velocity damping, 3D arc depth, and collage parallax
   useEffect(() => {
     cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
 
     const count = cohorts.length;
     const totalSlots = count * REEL_COPIES;
@@ -325,7 +330,9 @@ export function AlumniYearReel({
       hoverMixRef.current = new Array<number>(totalSlots).fill(0);
     }
 
-    const applyTransforms = (dtSec: number) => {
+    let cancelled = false;
+
+    const applyTransforms = (dtSec: number): boolean => {
       const cur = metricsRef.current;
       const curW = Math.max(cur.cardW * 2, stageWRef.current);
       const step = cur.cardW + cur.gap;
@@ -337,6 +344,9 @@ export function AlumniYearReel({
       const targetSpeed = reducedMotion || isPaused ? 0 : BASE_SPEED_PX_PER_SEC;
       const speedAlpha = reducedMotion ? 1 : 1 - Math.exp(-SPEED_DAMPING * dtSec);
       speedRef.current += (targetSpeed - speedRef.current) * speedAlpha;
+      if (Math.abs(targetSpeed - speedRef.current) < 0.05) {
+        speedRef.current = targetSpeed;
+      }
 
       if (!reducedMotion && cycleWidth > 0) {
         scrollOffsetRef.current = (scrollOffsetRef.current + speedRef.current * dtSec) % cycleWidth;
@@ -347,6 +357,7 @@ export function AlumniYearReel({
       const hoverAlpha = reducedMotion ? 1 : 1 - Math.exp(-HOVER_DAMPING * dtSec);
       const activeSlot = hoveredSlotRef.current ?? focusedSlotRef.current;
       const centerAnchor = (count - 1) / 2;
+      let hoverSettled = true;
 
       for (let i = 0; i < totalSlots; i++) {
         const slotEl = slotRefs.current[i];
@@ -355,7 +366,12 @@ export function AlumniYearReel({
 
         const targetMix = activeSlot === i ? 1 : 0;
         const prevMix = hoverMixRef.current[i] ?? 0;
-        const mix = prevMix + (targetMix - prevMix) * hoverAlpha;
+        let mix = prevMix + (targetMix - prevMix) * hoverAlpha;
+        if (Math.abs(targetMix - mix) < 0.001) {
+          mix = targetMix;
+        } else {
+          hoverSettled = false;
+        }
         hoverMixRef.current[i] = mix;
 
         const rawPos = (i - centerAnchor) * step - scrollOffsetRef.current;
@@ -384,24 +400,76 @@ export function AlumniYearReel({
           collageEl.style.transform = `translate3d(${parallaxX.toFixed(2)}px, 0, 0) scale(${collageScale.toFixed(4)})`;
         }
       }
-    };
 
-    lastFrameRef.current = performance.now();
-    applyTransforms(0);
+      if (reducedMotion) return false;
+      const speedSettled = isPaused && speedRef.current === 0;
+      return !(speedSettled && hoverSettled);
+    };
 
     const tick = (now: number) => {
+      rafRef.current = 0;
+      if (cancelled || document.hidden || reducedMotion) return;
       const dtSec = Math.min(0.05, Math.max(0, (now - (lastFrameRef.current ?? now)) / 1000));
       lastFrameRef.current = now;
-      applyTransforms(dtSec);
-      rafRef.current = requestAnimationFrame(tick);
+      const needsMore = applyTransforms(dtSec);
+      if (needsMore && !cancelled && !document.hidden) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
     };
 
-    rafRef.current = requestAnimationFrame(tick);
+    const wake = () => {
+      if (cancelled) return;
+      if (reducedMotion) {
+        applyTransforms(0);
+        return;
+      }
+      if (document.hidden) return;
+      if (rafRef.current === 0) {
+        lastFrameRef.current = performance.now();
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    wakeReelRef.current = wake;
+
+    const onVisibilityChange = () => {
+      if (cancelled) return;
+      if (document.hidden) {
+        if (rafRef.current !== 0) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+      } else {
+        lastFrameRef.current = performance.now();
+        if (reducedMotion) {
+          applyTransforms(0);
+        } else {
+          const needsMore = applyTransforms(0);
+          if (needsMore && rafRef.current === 0) {
+            rafRef.current = requestAnimationFrame(tick);
+          }
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    lastFrameRef.current = performance.now();
+    const needsInitialLoop = applyTransforms(0);
+    if (!reducedMotion && !document.hidden && needsInitialLoop) {
+      rafRef.current = requestAnimationFrame(tick);
+    }
+
     return () => {
+      cancelled = true;
+      wakeReelRef.current = null;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
   }, [cohorts.length, reducedMotion]);
+
+  useEffect(() => {
+    wakeReelRef.current?.();
+  }, [metrics, stageSize.w]);
 
   const handleCardSelect = (year: string) => {
     cancelAnimationFrame(rafRef.current);
@@ -411,8 +479,9 @@ export function AlumniYearReel({
     onSelectYear(year);
   };
 
-  const handlePrimaryFocus = (slotIdx: number) => {
+  const handlePrimaryFocus = (slotIdx: number, cohort: AlumniYearCardData) => {
     focusedSlotRef.current = slotIdx;
+    preloadCohort(cohort);
     const count = cohorts.length;
     if (count === 0) return;
     const step = metricsRef.current.cardW + metricsRef.current.gap;
@@ -427,12 +496,13 @@ export function AlumniYearReel({
       const centeredOffset = ((slotIdx - centerAnchor) * step) % cycleWidth;
       scrollOffsetRef.current = (centeredOffset + cycleWidth) % cycleWidth;
     }
+    wakeReelRef.current?.();
   };
 
   const renderMosaicRow = (
     rowPhotos: string[],
     rowOffset: number,
-    isPrimary: boolean,
+    eagerLoad: boolean,
     year: string,
     cohort: AlumniYearCardData,
   ) => (
@@ -453,7 +523,7 @@ export function AlumniYearReel({
             <img
               src={src}
               alt=""
-              loading={isPrimary ? "eager" : "lazy"}
+              loading={eagerLoad ? "eager" : "lazy"}
               decoding="async"
               draggable={false}
               className="h-full w-full object-cover"
@@ -468,7 +538,7 @@ export function AlumniYearReel({
     </div>
   );
 
-  const renderCardBody = (cohort: AlumniYearCardData, slotIdx: number, isPrimary: boolean) => {
+  const renderCardBody = (cohort: AlumniYearCardData, slotIdx: number, eagerLoad: boolean) => {
     const [topRow, bottomRow] = splitMosaicRows(cohort.photos);
 
     return (
@@ -481,9 +551,9 @@ export function AlumniYearReel({
           style={{ willChange: "transform" }}
           className="absolute inset-0 flex flex-col gap-1.5 p-2 brightness-100 contrast-[1.03] transition-[filter] duration-300 group-hover:brightness-105 group-hover:saturate-110"
         >
-          {renderMosaicRow(topRow, 0, isPrimary, cohort.year, cohort)}
+          {renderMosaicRow(topRow, 0, eagerLoad, cohort.year, cohort)}
           {bottomRow.length > 0 &&
-            renderMosaicRow(bottomRow, topRow.length, isPrimary, cohort.year, cohort)}
+            renderMosaicRow(bottomRow, topRow.length, eagerLoad, cohort.year, cohort)}
         </div>
 
         {/* Focused lower scrim so year label stays crisp without darkening upper portraits */}
@@ -625,7 +695,7 @@ export function AlumniYearReel({
             className="relative flex items-center justify-center"
             style={{ width: 0, height: 0, transformStyle: "preserve-3d" }}
           >
-            {slots.map(({ slotIdx, isPrimary, cohort }) => (
+            {slots.map(({ slotIdx, cohortIdx, isPrimary, cohort }) => (
               <div
                 key={`reel-slot-${slotIdx}`}
                 ref={(el) => {
@@ -647,44 +717,61 @@ export function AlumniYearReel({
                     aria-label={cohort.year}
                     onClick={() => handleCardSelect(cohort.year)}
                     onPointerDown={(e) => {
+                      preloadCohort(cohort);
                       if (e.pointerType !== "mouse") {
                         lastTouchTimeRef.current = performance.now();
                         hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseEnter={() => {
+                      preloadCohort(cohort);
                       if (performance.now() - lastTouchTimeRef.current >= 700) {
                         hoveredSlotRef.current = slotIdx;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseLeave={() => {
-                      if (hoveredSlotRef.current === slotIdx) hoveredSlotRef.current = null;
+                      if (hoveredSlotRef.current === slotIdx) {
+                        hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
+                      }
                     }}
-                    onFocus={() => handlePrimaryFocus(slotIdx)}
+                    onFocus={() => handlePrimaryFocus(slotIdx, cohort)}
                     onBlur={() => {
-                      if (focusedSlotRef.current === slotIdx) focusedSlotRef.current = null;
+                      if (focusedSlotRef.current === slotIdx) {
+                        focusedSlotRef.current = null;
+                        wakeReelRef.current?.();
+                      }
                     }}
                     className={`${CARD_SHELL_CLASS} focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring`}
                   >
-                    {renderCardBody(cohort, slotIdx, true)}
+                    {renderCardBody(cohort, slotIdx, cohortIdx === 0)}
                   </button>
                 ) : (
                   <div
                     aria-hidden="true"
                     onClick={() => handleCardSelect(cohort.year)}
                     onPointerDown={(e) => {
+                      preloadCohort(cohort);
                       if (e.pointerType !== "mouse") {
                         lastTouchTimeRef.current = performance.now();
                         hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseEnter={() => {
+                      preloadCohort(cohort);
                       if (performance.now() - lastTouchTimeRef.current >= 700) {
                         hoveredSlotRef.current = slotIdx;
+                        wakeReelRef.current?.();
                       }
                     }}
                     onMouseLeave={() => {
-                      if (hoveredSlotRef.current === slotIdx) hoveredSlotRef.current = null;
+                      if (hoveredSlotRef.current === slotIdx) {
+                        hoveredSlotRef.current = null;
+                        wakeReelRef.current?.();
+                      }
                     }}
                     className={CARD_SHELL_CLASS}
                   >

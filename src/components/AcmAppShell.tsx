@@ -6,40 +6,20 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
+  type ComponentType,
+  type MouseEvent,
   type ReactNode,
 } from "react";
-import { RecordWall } from "@/components/RecordWall";
 import type { GalleryEvent } from "@/components/EventGallery";
 import { NextbotWarmProvider } from "@/components/NextbotWarmHost";
 import type { AlumniYearCardData } from "@/components/AlumniYearReel";
 import { HomeExperience } from "@/components/HomeExperience";
-import { AcmIntroLoader } from "@/components/AcmIntroLoader";
+import { AcmIntroLoader, preloadIntroThree } from "@/components/AcmIntroLoader";
 import { SearchAnimation } from "@/components/SearchAnimation";
-import { FACULTY_DATA } from "@/data/faculty";
-
-const EventGallery = lazy(() =>
-  import("@/components/EventGallery").then((m) => ({ default: m.EventGallery })),
-);
-const SigShowcase = lazy(() =>
-  import("@/components/SigShowcase").then((m) => ({ default: m.SigShowcase })),
-);
-const VanteRibbon = lazy(() =>
-  import("@/components/VanteRibbon").then((m) => ({ default: m.VanteRibbon })),
-);
-const AlumniCinematicGallery = lazy(() =>
-  import("@/components/AlumniCinematicGallery").then((m) => ({
-    default: m.AlumniCinematicGallery,
-  })),
-);
-const AlumniYearReel = lazy(() =>
-  import("@/components/AlumniYearReel").then((m) => ({ default: m.AlumniYearReel })),
-);
-const FacultyExperience = lazy(() =>
-  import("@/components/FacultyExperience").then((m) => ({ default: m.FacultyExperience })),
-);
 import {
   BookOpen,
   Calendar,
@@ -58,6 +38,126 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+
+type PreloadableComponent<P extends object> = ComponentType<P> & {
+  preload: () => Promise<ComponentType<P>>;
+  register: (component: ComponentType<P>) => void;
+};
+
+function createPreloadable<P extends object>(
+  loader: () => Promise<ComponentType<P>>,
+): PreloadableComponent<P> {
+  let resolved: ComponentType<P> | null = null;
+  let promise: Promise<ComponentType<P>> | null = null;
+
+  const preload = () => {
+    if (resolved) return Promise.resolve(resolved);
+    if (!promise) {
+      promise = loader()
+        .then((Comp) => {
+          resolved = Comp;
+          return Comp;
+        })
+        .catch((error) => {
+          promise = null;
+          throw error;
+        });
+    }
+    return promise;
+  };
+
+  const LazyComp = lazy(() => preload().then((Comp) => ({ default: Comp })));
+
+  const Wrapper = ((props: P) => {
+    if (resolved) {
+      const Resolved = resolved;
+      return <Resolved {...props} />;
+    }
+    return <LazyComp {...props} />;
+  }) as PreloadableComponent<P>;
+
+  Wrapper.preload = preload;
+  Wrapper.register = (component: ComponentType<P>) => {
+    resolved = component;
+  };
+  return Wrapper;
+}
+
+const LazyVanteRibbon = createPreloadable(() =>
+  import("@/components/VanteRibbon").then((m) => m.VanteRibbon),
+);
+const LazySigShowcase = createPreloadable(() =>
+  import("@/components/SigShowcase").then((m) => m.SigShowcase),
+);
+const LazyEventGallery = createPreloadable(() =>
+  import("@/components/EventGallery").then((m) => m.EventGallery),
+);
+const LazyRecordWall = createPreloadable(() =>
+  import("@/components/RecordWall").then((m) => m.RecordWall),
+);
+const LazyFacultyExperience = createPreloadable(() =>
+  import("@/components/FacultyExperience").then((m) => m.FacultyExperience),
+);
+const LazyAlumniYearReel = createPreloadable(() =>
+  import("@/components/AlumniYearReel").then((m) => m.AlumniYearReel),
+);
+const LazyAlumniCinematicGallery = createPreloadable(() =>
+  import("@/components/AlumniCinematicGallery").then((m) => m.AlumniCinematicGallery),
+);
+
+/** Preloads the lazy page module(s) for a route so SSR and navigation render immediately. */
+export async function preloadPage(page: PageId): Promise<void> {
+  switch (page) {
+    case "about":
+      await LazyVanteRibbon.preload();
+      return;
+    case "sig-ai":
+    case "sig-web":
+    case "sig-cyber":
+    case "sig-glitch":
+      await LazySigShowcase.preload();
+      return;
+    case "events":
+      await LazyEventGallery.preload();
+      return;
+    case "team":
+      await LazyRecordWall.preload();
+      return;
+    case "faculty":
+      await LazyFacultyExperience.preload();
+      return;
+    case "alumni":
+      await Promise.all([LazyAlumniYearReel.preload(), LazyAlumniCinematicGallery.preload()]);
+      return;
+    case "home":
+      return;
+  }
+}
+
+/** Synchronously binds a route-chunk component into the lazy page cache to avoid hydration flashes. */
+export function registerPreloadedPage(
+  page: "about" | "events" | "team" | "faculty" | "alumni",
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  component: ComponentType<any>,
+) {
+  switch (page) {
+    case "about":
+      LazyVanteRibbon.register(component);
+      return;
+    case "events":
+      LazyEventGallery.register(component);
+      return;
+    case "team":
+      LazyRecordWall.register(component);
+      return;
+    case "faculty":
+      LazyFacultyExperience.register(component);
+      return;
+    case "alumni":
+      LazyAlumniYearReel.register(component);
+      return;
+  }
+}
 
 export type PageId =
   | "home"
@@ -425,9 +525,25 @@ type IntroStage = "search" | "logo" | "done";
 
 let hasCompletedIntroInPageLifecycle = false;
 
+// Also read by the inline script in __root.tsx, which hides the server-rendered intro on reload.
+const INTRO_SEEN_KEY = "acm-intro-seen";
+
+function introSeenThisVisit() {
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Resets intro playback state for unit/integration tests. */
 export function resetIntroLoaderStateForTests() {
   hasCompletedIntroInPageLifecycle = false;
+  try {
+    window.sessionStorage.removeItem(INTRO_SEEN_KEY);
+  } catch {
+    // Storage may be blocked or unavailable
+  }
 }
 
 function AppShellView({
@@ -440,19 +556,35 @@ function AppShellView({
   const [minimized, setMinimized] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [dark, setDark] = useState(() => {
-    if (typeof window === "undefined") return true;
-    const saved = window.localStorage.getItem("acm-theme");
-    return saved ? saved === "dark" : true;
-  });
+  const [dark, setDark] = useState(true);
+  const [themeHydrated, setThemeHydrated] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const navToolbarRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
 
   useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("acm-theme");
+    } catch {
+      saved = null;
+    }
+    if (saved === "light" || saved === "dark") {
+      setDark(saved === "dark");
+    }
+    setThemeHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!themeHydrated) return;
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.style.colorScheme = dark ? "dark" : "light";
-    window.localStorage.setItem("acm-theme", dark ? "dark" : "light");
-  }, [dark]);
+    try {
+      window.localStorage.setItem("acm-theme", dark ? "dark" : "light");
+    } catch {
+      // Storage may be blocked or unavailable
+    }
+  }, [dark, themeHydrated]);
 
   const current = controller.tabs.find((t) => t.id === controller.activeId) ?? controller.tabs[0]!;
   // When mounted inside TanStack Router, routePage is authoritative except for internal SIG detail tabs under /sigs.
@@ -467,6 +599,20 @@ function AppShellView({
   const [startParticleMorph, setStartParticleMorph] = useState(false);
   const [carriedLogoSnapshot, setCarriedLogoSnapshot] = useState<HTMLCanvasElement | null>(null);
   const [homePopupDismissed, setHomePopupDismissed] = useState(false);
+
+  // The intro plays once per visit. The server cannot know this, so it is checked after hydration.
+  useLayoutEffect(() => {
+    if (!introSeenThisVisit()) return;
+    hasCompletedIntroInPageLifecycle = true;
+    setIntroStage("done");
+  }, []);
+
+  // Preload Three.js during Stage 1 SearchAnimation so Stage 2 3D intro starts without delay
+  useEffect(() => {
+    if (introStage === "search" && !introSeenThisVisit()) {
+      void preloadIntroThree().catch(() => {});
+    }
+  }, [introStage]);
 
   // Preload homepage Abril Fatface display font during intro so animations begin without font shifts
   useEffect(() => {
@@ -493,6 +639,11 @@ function AppShellView({
 
   const handleLogoComplete = useCallback(() => {
     hasCompletedIntroInPageLifecycle = true;
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // Storage may be blocked or unavailable; the intro then replays on reload
+    }
     setStartParticleMorph(true);
     setIntroStage("done");
   }, []);
@@ -529,14 +680,33 @@ function AppShellView({
     };
   }, [mobileMenuOpen]);
 
+  const isPlainLeftClick = (event: MouseEvent<HTMLAnchorElement>) =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey;
+
   const L = ({ to, children }: { to: PageId; children: ReactNode }) => (
-    <button
-      type="button"
-      onClick={() => controller.openPage(to)}
+    <a
+      href={PAGES[to].path}
+      onMouseEnter={() => {
+        void preloadPage(to);
+      }}
+      onFocus={() => {
+        void preloadPage(to);
+      }}
+      onClick={(e) => {
+        if (!isPlainLeftClick(e)) return;
+        e.preventDefault();
+        void preloadPage(to);
+        controller.openPage(to);
+      }}
       className="font-medium text-primary hover:underline"
     >
       {children}
-    </button>
+    </a>
   );
 
   return (
@@ -562,7 +732,7 @@ function AppShellView({
             (expanded ? " fixed inset-0 z-50" : "")
           }
         >
-          <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 backdrop-blur-xl sm:gap-2 sm:px-3">
+          <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 sm:gap-2 sm:px-3">
             <div className="mr-1 flex shrink-0 gap-1.5 pb-2 sm:mr-2 sm:gap-2">
               <button
                 type="button"
@@ -591,44 +761,78 @@ function AppShellView({
               aria-label="Open tabs"
               className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto"
             >
-              {controller.tabs.map((t) => {
-                const p = PAGES[t.page];
-                const on = t.id === controller.activeId && t.page === activePage;
-                const I = p.icon;
-                return (
-                  <div
-                    key={t.id}
-                    className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
-                      on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={on}
-                      onClick={() => {
-                        controller.switchTab(t.id);
-                      }}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
-                    >
-                      <I className="h-3.5 w-3.5 shrink-0" />
-                      <span className="flex-1 truncate">{p.title}</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Close ${p.title}`}
-                      onClick={() => controller.closeTab(t.id)}
-                      className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
-                        on
-                          ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100"
-                          : "opacity-0 group-hover:opacity-100"
+              {(() => {
+                const selectedIndex = controller.tabs.findIndex(
+                  (tab) => tab.id === controller.activeId && tab.page === activePage,
+                );
+                const rovingIndex = selectedIndex >= 0 ? selectedIndex : 0;
+                return controller.tabs.map((t, idx) => {
+                  const p = PAGES[t.page];
+                  const on = t.id === controller.activeId && t.page === activePage;
+                  const I = p.icon;
+                  return (
+                    <div
+                      key={t.id}
+                      className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
+                        on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
                       }`}
                     >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                );
-              })}
+                      <button
+                        ref={(el) => {
+                          if (el) {
+                            tabButtonRefs.current.set(t.id, el);
+                          } else {
+                            tabButtonRefs.current.delete(t.id);
+                          }
+                        }}
+                        type="button"
+                        role="tab"
+                        aria-selected={on}
+                        tabIndex={idx === rovingIndex ? 0 : -1}
+                        onClick={() => {
+                          controller.switchTab(t.id);
+                        }}
+                        onKeyDown={(e) => {
+                          const total = controller.tabs.length;
+                          if (total === 0) return;
+                          let nextIdx: number | null = null;
+                          if (e.key === "ArrowRight") {
+                            nextIdx = (idx + 1) % total;
+                          } else if (e.key === "ArrowLeft") {
+                            nextIdx = (idx - 1 + total) % total;
+                          } else if (e.key === "Home") {
+                            nextIdx = 0;
+                          } else if (e.key === "End") {
+                            nextIdx = total - 1;
+                          }
+                          if (nextIdx === null) return;
+                          e.preventDefault();
+                          const nextTab = controller.tabs[nextIdx];
+                          if (!nextTab) return;
+                          controller.switchTab(nextTab.id);
+                          tabButtonRefs.current.get(nextTab.id)?.focus();
+                        }}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
+                      >
+                        <I className="h-3.5 w-3.5 shrink-0" />
+                        <span className="flex-1 truncate">{p.title}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Close ${p.title}`}
+                        onClick={() => controller.closeTab(t.id)}
+                        className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
+                          on
+                            ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100"
+                            : "opacity-0 group-hover:opacity-100"
+                        }`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  );
+                });
+              })()}
               <button
                 type="button"
                 aria-label="New tab"
@@ -680,11 +884,22 @@ function AppShellView({
                   .map((k) => {
                     const isActive = activePage === k;
                     return (
-                      <button
+                      <a
                         key={k}
-                        type="button"
+                        href={PAGES[k].path}
                         aria-current={isActive ? "page" : undefined}
-                        onClick={() => controller.openPage(k)}
+                        onMouseEnter={() => {
+                          void preloadPage(k);
+                        }}
+                        onFocus={() => {
+                          void preloadPage(k);
+                        }}
+                        onClick={(e) => {
+                          if (!isPlainLeftClick(e)) return;
+                          e.preventDefault();
+                          void preloadPage(k);
+                          controller.openPage(k);
+                        }}
                         className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors ${
                           isActive
                             ? "bg-secondary font-medium text-foreground"
@@ -692,7 +907,7 @@ function AppShellView({
                         }`}
                       >
                         {PAGES[k].title}
-                      </button>
+                      </a>
                     );
                   })}
               </nav>
@@ -740,12 +955,21 @@ function AppShellView({
                       const Icon = p.icon;
                       const isActive = activePage === k;
                       return (
-                        <button
+                        <a
                           key={k}
-                          type="button"
+                          href={p.path}
                           tabIndex={mobileMenuOpen ? 0 : -1}
                           aria-current={isActive ? "page" : undefined}
-                          onClick={() => {
+                          onMouseEnter={() => {
+                            void preloadPage(k);
+                          }}
+                          onFocus={() => {
+                            void preloadPage(k);
+                          }}
+                          onClick={(e) => {
+                            if (!isPlainLeftClick(e)) return;
+                            e.preventDefault();
+                            void preloadPage(k);
                             controller.openPage(k);
                             setMobileMenuOpen(false);
                           }}
@@ -757,7 +981,7 @@ function AppShellView({
                         >
                           <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
                           <span className="truncate">{p.title}</span>
-                        </button>
+                        </a>
                       );
                     })}
                 </nav>
@@ -769,15 +993,25 @@ function AppShellView({
             key={`${current.id}-${activePage}-${controller.reloadKey}`}
             className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
           >
-            <Page
-              page={activePage}
-              L={L}
-              open={controller.openPage}
-              startParticleMorph={startParticleMorph}
-              carriedLogoSnapshot={carriedLogoSnapshot}
-              showHomePopup={introStage === "done" && !homePopupDismissed}
-              onDismissHomePopup={() => setHomePopupDismissed(true)}
-            />
+            <Suspense
+              fallback={
+                <div
+                  role="status"
+                  aria-label="Loading section"
+                  className="flex min-h-[240px] h-full w-full items-center justify-center bg-background"
+                />
+              }
+            >
+              <Page
+                page={activePage}
+                L={L}
+                open={controller.openPage}
+                startParticleMorph={startParticleMorph}
+                carriedLogoSnapshot={carriedLogoSnapshot}
+                showHomePopup={introStage === "done" && !homePopupDismissed}
+                onDismissHomePopup={() => setHomePopupDismissed(true)}
+              />
+            </Suspense>
           </div>
         </div>
       </main>
@@ -925,58 +1159,42 @@ const EVENTS: GalleryEvent[] = [
     ],
     aspect: 573 / 777,
   },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-1.webp", aspect: 573 / 777 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-2.webp", aspect: 1024 / 564 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-3.webp", aspect: 903 / 697 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-4.webp", aspect: 930 / 702 },
+  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-5.webp", aspect: 932 / 695 },
   {
     ...ACTIVE_DIRECTORY_WORKSHOP,
-    image: "/events/active-directory-workshop-1.jpg",
-    images: [
-      "/events/active-directory-workshop-1.jpg",
-      "/events/active-directory-workshop-2.jpg",
-      "/events/active-directory-workshop-3.jpg",
-    ],
+    image: "/events/active-directory-workshop-1.webp",
     aspect: 941 / 687,
   },
   {
-    ...AGENTIC_AI_WORKSHOP,
-    image: "/events/agentic-ai-workshop-1.jpg",
-    images: ["/events/agentic-ai-workshop-1.jpg", "/events/agentic-ai-workshop-2.jpg"],
-    aspect: 1024 / 560,
+    ...ACTIVE_DIRECTORY_WORKSHOP,
+    image: "/events/active-directory-workshop-2.webp",
+    aspect: 597 / 771,
   },
   {
-    ...BRIDGE_COURSE_2_0,
-    image: "/events/bridge-course-2-0-1.jpg",
-    images: [
-      "/events/bridge-course-2-0-1.jpg",
-      "/events/bridge-course-2-0-2.jpg",
-      "/events/bridge-course-2-0-3.jpg",
-      "/events/bridge-course-2-0-4.jpg",
-      "/events/bridge-course-2-0-5.jpg",
-    ],
-    aspect: 1024 / 586,
+    ...ACTIVE_DIRECTORY_WORKSHOP,
+    image: "/events/active-directory-workshop-3.webp",
+    aspect: 938 / 697,
   },
-  {
-    ...CYBER_TRENDS,
-    image: "/events/cyber-trends-1.jpg",
-    images: ["/events/cyber-trends-1.jpg", "/events/cyber-trends-2.jpg"],
-    aspect: 1024 / 740,
-  },
-  {
-    ...DEBUGGING_SESSION,
-    image: "/events/debugging-session-1.jpg",
-    images: ["/events/debugging-session-1.jpg", "/events/debugging-session-2.jpg"],
-    aspect: 593 / 735,
-  },
-  {
-    ...EPOCHON_2_0,
-    image: "/events/epochon-2-0-1.jpg",
-    images: [
-      "/events/epochon-2-0-1.jpg",
-      "/events/epochon-2-0-2.jpg",
-      "/events/epochon-2-0-3.jpg",
-      "/events/epochon-2-0-4.jpg",
-      "/events/epochon-2-0-5.jpg",
-    ],
-    aspect: 1024 / 676,
-  },
+  { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-1.webp", aspect: 1024 / 560 },
+  { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-2.webp", aspect: 1024 / 456 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-1.webp", aspect: 1024 / 586 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-2.webp", aspect: 1024 / 582 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-3.webp", aspect: 1024 / 761 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-4.webp", aspect: 1024 / 762 },
+  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-5.webp", aspect: 1024 / 760 },
+  { ...CYBER_TRENDS, image: "/events/cyber-trends-1.webp", aspect: 1024 / 740 },
+  { ...CYBER_TRENDS, image: "/events/cyber-trends-2.webp", aspect: 1024 / 753 },
+  { ...DEBUGGING_SESSION, image: "/events/debugging-session-1.webp", aspect: 593 / 735 },
+  { ...DEBUGGING_SESSION, image: "/events/debugging-session-2.webp", aspect: 1024 / 690 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-1.webp", aspect: 1024 / 676 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-2.webp", aspect: 1024 / 669 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-3.webp", aspect: 1024 / 650 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-4.webp", aspect: 1024 / 766 },
+  { ...EPOCHON_2_0, image: "/events/epochon-2-0-5.webp", aspect: 1024 / 759 },
 ];
 const CORE: Person[] = [
   {
@@ -1007,7 +1225,7 @@ const CORE: Person[] = [
     github: "https://github.com/PunitRaveendran",
   },
   {
-    ...P("Sai Anand", "Web Master", "/team/sai-anand.jpg", "SIG Web & App"),
+    ...P("Sai Anand", "Web Master", "/team/sai-anand-webmaster.webp", "SIG Web & App"),
     photoPosition: "100% 80%",
     photoScale: 1.38,
     photoOrigin: "98% 56%",
@@ -1042,19 +1260,13 @@ const CORE: Person[] = [
       "https://www.linkedin.com/in/mohith-dande-01b58a371?utm_source=share_via&utm_content=profile&utm_medium=member_android",
     github: "https://github.com/Mohith1-stack",
   },
-  P("Gowri Menon", "Web & App Co-Lead", "/team/web-gowri-menon.jpg", "SIG Web & App"),
-  {
-    ...P("Poonguzhali", "Cyber Co-Lead", "/team/poonguzhaly.webp", "SIG Cyber"),
-    instagram: "https://www.instagram.com/kuzhalikathiravan/",
-    linkedin:
-      "https://www.linkedin.com/in/poonguzhali-k-8804b9401?utm_source=share_via&utm_content=profile&utm_medium=member_android",
-    github: "https://github.com/poonguzhali20",
-  },
-  {
-    ...P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
-    instagram: "https://www.instagram.com/rajmohith_007/",
-    github: "https://github.com/rajmohith-reddy",
-  },
+  P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
+  P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
+  P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.webp", "SIG Glitch"),
+  P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.webp", "SIG AI"),
+  P("Gowri Menon", "Web & App Co-Lead", "/team/web-gowri-menon.webp", "SIG Web & App"),
+  P("Poonguzhali", "Cyber Co-Lead", "/team/poonguzhaly.webp", "SIG Cyber"),
+  P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
   P("Tenisha", "Cyber Core Member", "tenisha", "SIG Cyber"),
 ];
 const CLUB_SOCIALS = {
@@ -1079,12 +1291,12 @@ const ALUMNI: Record<string, Person[]> = {
     P("Abhinav G Nair", "Glitch Lead", "abhinavglitch"),
     P("Aditi S", "Media Lead", "aditi"),
     {
-      ...P("Vignesh", "2025–26 Batch", "/team/alumni-2025-26.jpg"),
+      ...P("Vignesh", "2025–26 Batch", "/team/alumni-2025-26.webp"),
       photoPosition: "50% 12%",
       photoScale: 1.04,
     },
     {
-      ...P("Karthik Kishor", "Alumni Member", "/team/karthik-kishor.jpg"),
+      ...P("Karthik Kishor", "Alumni Member", "/team/karthik-kishor.webp"),
       photoPosition: "55% 15%",
     },
     {
@@ -1173,48 +1385,18 @@ function Page({
         />
       );
     case "about":
-      return (
-        <Suspense
-          fallback={
-            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
-              Loading…
-            </div>
-          }
-        >
-          <VanteRibbon onNavigate={open} />
-        </Suspense>
-      );
+      return <LazyVanteRibbon onNavigate={open} />;
     case "sig-ai":
     case "sig-web":
     case "sig-cyber":
     case "sig-glitch":
-      return (
-        <Suspense
-          fallback={
-            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
-              Loading…
-            </div>
-          }
-        >
-          <SigShowcase id={page} onOpen={open} onBack={() => open("about")} />
-        </Suspense>
-      );
+      return <LazySigShowcase id={page} onOpen={open} onBack={() => open("about")} />;
     case "events":
-      return (
-        <Suspense
-          fallback={
-            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
-              Loading…
-            </div>
-          }
-        >
-          <EventGallery events={EVENTS} />
-        </Suspense>
-      );
+      return <LazyEventGallery events={EVENTS} />;
     case "team":
       return (
-        <div className="team-page flex min-h-full flex-col overflow-x-hidden md:h-full md:overflow-hidden">
-          <RecordWall
+        <div className="team-page flex min-h-full flex-col overflow-x-hidden">
+          <LazyRecordWall
             people={CORE.map((p) => ({ ...p, photo: img(p.photo) }))}
             socials={CLUB_SOCIALS}
           />
@@ -1224,17 +1406,7 @@ function Page({
         </div>
       );
     case "faculty":
-      return (
-        <Suspense
-          fallback={
-            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
-              Loading…
-            </div>
-          }
-        >
-          <FacultyExperience />
-        </Suspense>
-      );
+      return <LazyFacultyExperience />;
     case "alumni":
       return (
         <Suspense
@@ -1289,7 +1461,7 @@ function AlumniPage() {
   if (galleryYear) {
     const people = ALUMNI_GALLERY_PEOPLE[galleryYear] ?? [];
     return (
-      <AlumniCinematicGallery
+      <LazyAlumniCinematicGallery
         key={galleryYear}
         year={galleryYear}
         people={people}
@@ -1300,7 +1472,7 @@ function AlumniPage() {
 
   return (
     <div ref={containerRef} className="h-full min-h-[420px] w-full sm:min-h-[540px]">
-      <AlumniYearReel cohorts={ALUMNI_COHORTS} onSelectYear={openYearGallery} />
+      <LazyAlumniYearReel cohorts={ALUMNI_COHORTS} onSelectYear={openYearGallery} />
     </div>
   );
 }

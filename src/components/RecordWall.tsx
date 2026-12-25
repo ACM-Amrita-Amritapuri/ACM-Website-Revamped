@@ -56,6 +56,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
   const prevIdxRef = useRef(0);
 
   const [box, setBox] = useState({ w: 1152, h: 648 });
+  const [cramped, setCramped] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const [exitingIdx, setExitingIdx] = useState<number | null>(null);
   const [playing, setPlaying] = useState(true);
@@ -66,7 +67,12 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     const el = root.current;
     if (!el) return;
     const ro = new ResizeObserver(([e]) => {
-      if (e) setBox({ w: e.contentRect.width, h: e.contentRect.height });
+      if (!e) return;
+      setBox({ w: e.contentRect.width, h: e.contentRect.height });
+      // Sideways phones and upright tablets shrink the wall until it is unreadable or cut off.
+      // Keep in step with the .team-page media query.
+      const { innerWidth: vw, innerHeight: vh } = window;
+      setCramped(vh < 520 || (vh > vw && vw < 1100));
     });
     ro.observe(el);
     setNow(new Date());
@@ -77,6 +83,12 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
       clearTimeout(exitTimer.current);
     };
   }, []);
+
+  // Fetch every portrait up front so switching members never waits on the network.
+  const photoList = people.map((p) => p.photo).join("\n");
+  useEffect(() => {
+    for (const src of photoList.split("\n")) new Image().src = src;
+  }, [photoList]);
 
   // Trigger clean exit layer animation when switching members
   useEffect(() => {
@@ -104,7 +116,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
   const wallW = wx1 - wx0,
     cx = wallW / 2,
     narrow = wallW < 700,
-    isMobile = box.w < 768;
+    isMobile = box.w < 768 || cramped;
   const lx0 = Math.max(LEDGE.x0, vx0 + 8),
     lx1 = Math.min(LEDGE.x1, vx1 - 8);
   const pitch = Math.min(31.5, (lx1 - lx0) / Math.max(1, n)),
@@ -225,7 +237,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
       >
         <div className="relative z-20 flex items-start justify-between px-5 pt-4">
           <div>
-            <div className="text-[16px] font-medium leading-tight text-white/95">Core Team</div>
+            <h1 className="text-[16px] font-medium leading-tight text-white/95">Core Team</h1>
             <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
           </div>
           <div className="rw-mono text-white/55">
@@ -532,7 +544,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
           {/* Top Header Chrome */}
           <div className="relative z-20 flex items-start justify-between px-7 pt-[20px]">
             <div>
-              <div className="text-[17px] font-medium leading-tight text-white/95">Core Team</div>
+              <h1 className="text-[17px] font-medium leading-tight text-white/95">Core Team</h1>
               <div className="rw-soft text-[11px]">ACM Amritapuri · {n} members</div>
             </div>
 

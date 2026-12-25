@@ -1,19 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import type * as ThreeTypes from "three";
+import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
-import { preloadNextbotScene } from "@/lib/splineNextbot";
+import { prefetchNextbotAssets } from "@/lib/splineNextbot";
+import { useWarmNextbot } from "@/components/NextbotWarmHost";
 import {
   createSigLiquidBackground,
   type SigLiquidBackgroundController,
 } from "./sigLiquidBackground";
 
-const WORK = SIG_GROUPS.map((sig) => ({
-  id: sig.id,
-  title: sig.title,
-  src: sig.video,
-  image: sig.image,
-}));
+const WORK = SIG_GROUPS.map((sig) => ({ id: sig.id, title: sig.title, src: sig.video }));
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -35,18 +31,19 @@ export function VanteRibbon({
 }: {
   onNavigate: (page: (typeof SIG_GROUPS)[number]["id"]) => void;
 }) {
+  useWarmNextbot();
   const track = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null),
     bgStatic = useRef<HTMLDivElement>(null),
     bgCanvas = useRef<HTMLCanvasElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     ready = useRef(false);
-  const [webglFailed, setWebglFailed] = useState(false);
   const onNavigateRef = useRef(onNavigate);
   onNavigateRef.current = onNavigate;
   const line1 = useRef<HTMLDivElement>(null),
     line2 = useRef<HTMLDivElement>(null),
     labels = useRef<Array<HTMLButtonElement | null>>([]);
+  const [webglFailed, setWebglFailed] = useState(false);
   useEffect(() => {
     const root = track.current,
       view = stage.current,
@@ -59,57 +56,67 @@ export function VanteRibbon({
       target = 0.1,
       p = 0.1,
       scrollProgress = 0,
-      renderer: ThreeTypes.WebGLRenderer | undefined,
+      renderer: THREE.WebGLRenderer | undefined,
       liquidBg: SigLiquidBackgroundController | null = null,
-      scrollerResizeObserver: ResizeObserver | undefined,
-      cleanupListeners = () => {};
+      scrollerResizeObserver: ResizeObserver | undefined;
+    const scene = new THREE.Scene(),
+      camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     const cards: Array<{
       i: number;
       title: string;
       video?: HTMLVideoElement;
-      texture: ThreeTypes.Texture;
-      geo: ThreeTypes.PlaneGeometry;
-      mat: ThreeTypes.ShaderMaterial;
-      mesh: ThreeTypes.Mesh;
+      texture: THREE.Texture;
+      geo: THREE.PlaneGeometry;
+      mat: THREE.ShaderMaterial;
+      mesh: THREE.Mesh;
       rect: GridRect | null;
     }> = [];
-    const points: ThreeTypes.Vector3[] = [],
-      tangents: ThreeTypes.Vector3[] = [];
-    const mobileQuery = window.matchMedia("(max-width: 767px), (pointer: coarse)");
-    let isMobile = mobileQuery.matches;
-    const S = isMobile ? 720 : 1200,
+    const points: THREE.Vector3[] = [],
+      tangents: THREE.Vector3[] = [];
+    const op = new THREE.Vector3(),
+      ot = new THREE.Vector3(),
+      up = new THREE.Vector3(),
+      vp = new THREE.Vector3(),
+      Y = new THREE.Vector3(0, 1, 0);
+    const S = 1200,
       PH0 = -1.5,
       PH1 = Math.PI * 2 + 1.35,
       CW = 2.1,
       CH = 1.32,
       GAP = 0.03,
       STEP = CW + GAP,
-      NX = isMobile ? 18 : 28,
-      NY = isMobile ? 2 : 3,
+      NX = 28,
+      NY = 3,
       GZ = 8;
     let pathLength = 1,
       W = 1,
       H = 1,
-      lastRenderW = 0,
-      lastRenderH = 0,
-      lastDpr = 0,
       asp = 1,
       cols = 2,
       rows = 2,
-      tanH = 0.3153,
-      dirty = true,
-      liquidActiveUntil = 0;
+      tanH = 0.3153;
     const cursor = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mobileQuery = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    let isMobile = mobileQuery.matches;
+    let scheduleLoop: (() => void) | null = null;
+    const wake = () => {
+      scheduleLoop?.();
+    };
     const syncMobileState = () => {
       isMobile = mobileQuery.matches;
       if (bgGl) bgGl.style.display = isMobile ? "none" : "block";
       if (bgFallback) bgFallback.style.display = isMobile ? "block" : "none";
-      if (isMobile && liquidBg) {
-        liquidBg.dispose();
-        liquidBg = null;
-      } else if (!isMobile && !liquidBg && bgGl) {
-        liquidBg = createSigLiquidBackground(bgGl);
+      if (isMobile) {
+        if (liquidBg) {
+          liquidBg.dispose();
+          liquidBg = null;
+        }
+      } else if (renderer && bgGl && !liquidBg) {
+        liquidBg = createSigLiquidBackground(bgGl, undefined, () => {
+          wake();
+        });
+        liquidBg?.resize(W, H);
       }
     };
     syncMobileState();
@@ -117,14 +124,14 @@ export function VanteRibbon({
       const rect = view.getBoundingClientRect();
       const nx = (event.clientX - rect.left) / Math.max(1, rect.width);
       const ny = (event.clientY - rect.top) / Math.max(1, rect.height);
-      if (!isMobile) {
-        liquidBg?.handlePointerMove(nx, 1 - ny);
-        liquidActiveUntil = performance.now() + 2400;
+      liquidBg?.handlePointerMove(nx, 1 - ny);
+      if (event.pointerType === "touch") {
+        wake();
+        return;
       }
-      dirty = true;
-      if (event.pointerType === "touch") return;
       cursor.targetX = Math.max(-1, Math.min(1, (nx - 0.5) * 2));
       cursor.targetY = Math.max(-1, Math.min(1, (ny - 0.5) * 2));
+      wake();
     };
     const onPointerMove = (event: PointerEvent) => {
       updatePointer(event);
@@ -133,18 +140,10 @@ export function VanteRibbon({
       cursor.targetX = 0;
       cursor.targetY = 0;
       liquidBg?.handlePointerLeave();
-      if (!isMobile) liquidActiveUntil = performance.now() + 2400;
-      dirty = true;
+      wake();
     };
     const scroller = root.parentElement;
-    const nextbotPreloadTimer = window.setTimeout(
-      () => {
-        if (dead) return;
-        preloadNextbotScene();
-        void import("./SplineNextbot");
-      },
-      isMobile ? 1800 : 400,
-    );
+    prefetchNextbotAssets();
     let lastPlayAttempt = 0;
     const playAll = () => {
       const now = performance.now();
@@ -160,312 +159,298 @@ export function VanteRibbon({
           scroller.scrollTop / Math.max(1, root.offsetHeight - scroller.clientHeight),
         );
         target = mix(0.1, 1, scrollProgress);
-        dirty = true;
       }
       playAll();
+      wake();
+    };
+    const build = () => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 160; i++) {
+        const t = i / 160,
+          ph = mix(PH0, PH1, t),
+          cs = Math.cos(ph),
+          u = 2 * t - 1,
+          depth = cs > 0 ? 7.6 + 16.4 * cs ** 0.9 : 7.6 + 2.2 * cs,
+          edge = 0.84 + 0.5 * span(0.14 - t, 0, 0.14) + 0.8 * span(t, 0.84, 1);
+        pts.push(
+          new THREE.Vector3(
+            edge * Math.sin(ph) * depth * 0.561,
+            0.5 * Math.sign(u) * Math.abs(u) ** 1.4 * depth * 0.63,
+            -depth,
+          ),
+        );
+      }
+      const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
+      curve.arcLengthDivisions = 1500;
+      pathLength = curve.getLength();
+      points.length = tangents.length = 0;
+      for (let i = 0; i <= S; i++) {
+        points.push(curve.getPointAt(i / S));
+        tangents.push(curve.getTangentAt(i / S));
+      }
+    };
+    const at = (s: number) => {
+      const f = clamp(s / pathLength) * S,
+        i = Math.min(S - 1, Math.floor(f)),
+        k = f - i,
+        a = points[i],
+        b = points[i + 1],
+        c = tangents[i],
+        d = tangents[i + 1];
+      if (a && b && c && d) {
+        op.lerpVectors(a, b, k);
+        ot.lerpVectors(c, d, k).normalize();
+      }
+    };
+    const grid = (i: number): GridRect => {
+      const vh = 2 * GZ * tanH,
+        vw = vh * asp,
+        // Half the width suits a laptop; on an upright screen it left the cards unreadably small.
+        gw = vw * (asp < 1 ? 0.92 : 0.5),
+        gap = gw * 0.017,
+        cw = (gw - gap * (cols - 1)) / cols,
+        ch = cw / (CW / CH),
+        gh = ch * rows + gap * 1.6 * (rows - 1),
+        c = i % cols,
+        r = Math.floor(i / cols);
+      return {
+        x: -gw / 2 + cw / 2 + c * (cw + gap),
+        y: gh / 2 - ch / 2 - r * (ch + gap * 1.6),
+        w: cw,
+        h: ch,
+        vw,
+        vh,
+        c,
+        r,
+      };
+    };
+    const resize = () => {
+      if (!renderer) return;
+      const viewportHeight = scroller?.clientHeight || window.innerHeight;
+      root.style.setProperty("--vante-vp-h", `${viewportHeight}px`);
+      root.style.setProperty("--vante-track-h", `${viewportHeight * 9.6}px`);
+      W = view.clientWidth;
+      H = view.clientHeight;
+      asp = W / H;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(W, H, false);
+      const prevLiquid = liquidBg;
+      syncMobileState();
+      if (!isMobile && liquidBg && liquidBg === prevLiquid) liquidBg.resize(W, H);
+      camera.aspect = asp;
+      camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : 35;
+      camera.updateProjectionMatrix();
+      tanH = Math.tan((camera.fov * Math.PI) / 360);
+      cols = 2;
+      rows = 2;
+      read();
+    };
+    const ribbon = (c: (typeof cards)[number], head: number) => {
+      const pos = c.geo.attributes["position"];
+      if (!pos) return;
+      const centre = head - c.i * STEP;
+      for (let y = 0; y <= NY; y++)
+        for (let x = 0; x <= NX; x++) {
+          const k = y * (NX + 1) + x;
+          at(centre + (x / NX - 0.5) * CW);
+          up.copy(Y).addScaledVector(ot, -Y.dot(ot)).normalize();
+          vp.copy(op).addScaledVector(up, (0.5 - y / NY) * CH);
+          pos.setXYZ(k, vp.x, vp.y, vp.z);
+        }
+      pos.needsUpdate = true;
+    };
+    const land = (c: (typeof cards)[number], q: number) => {
+      const g = grid(c.i),
+        pos = c.geo.attributes["position"];
+      if (!pos) return;
+      const dx = (g.c - (cols - 1) / 2) * 1.2,
+        dy = g.r < rows / 2 ? 1 : -1,
+        ox = dx * g.vw * 0.62 * (1 - q),
+        oy = dy * g.vh * (g.c === 1 ? 0.95 : 0.34) * (1 - q),
+        tilt = (1 - q) * 0.22 * (g.c - 1 || 0.5) * dy,
+        cs = Math.cos(tilt),
+        sn = Math.sin(tilt);
+      for (let y = 0; y <= NY; y++)
+        for (let x = 0; x <= NX; x++) {
+          const k = y * (NX + 1) + x,
+            xx = (x / NX - 0.5) * g.w,
+            yy = (0.5 - y / NY) * g.h;
+          pos.setXYZ(
+            k,
+            g.x + ox + xx * cs - yy * sn,
+            g.y + oy + xx * sn + yy * cs,
+            -GZ - (1 - q) * 0.6 * Math.sin((x / NX) * Math.PI),
+          );
+        }
+      pos.needsUpdate = true;
+      c.rect = g;
+    };
+    const render = () => {
+      ready.current = p >= 0.72;
+      const rise = 1 - out(span(p, 0, 0.12)),
+        run = mix(-50, 76, span(p, 0, 0.58));
+      if (line1.current) line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
+      if (line2.current) line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
+      const pr = span(p, 0.14, 0.63),
+        head = mix(0, pathLength + cards.length * STEP, pr);
+      for (const c of cards) {
+        const s = head - c.i * STEP,
+          end = pathLength - CW;
+        if (s < end) {
+          c.mesh.visible = s > CW;
+          c.rect = null;
+          if (c.mesh.visible) ribbon(c, head);
+        } else if (c.i < cols * rows) {
+          const st = mix(0.14, 0.63, (end + c.i * STEP) / (pathLength + cards.length * STEP)),
+            q = out(span(p, st, st + 0.13));
+          c.mesh.visible = q > 0.001;
+          if (c.mesh.visible) land(c, q);
+        } else {
+          c.mesh.visible = false;
+          c.rect = null;
+        }
+      }
+      const cursorX = reducedMotion.matches ? 0 : cursor.targetX;
+      const cursorY = reducedMotion.matches ? 0 : cursor.targetY;
+      cursor.x += (cursorX - cursor.x) * 0.08;
+      cursor.y += (cursorY - cursor.y) * 0.08;
+      if (Math.abs(cursorX - cursor.x) < 0.0005) cursor.x = cursorX;
+      if (Math.abs(cursorY - cursor.y) < 0.0005) cursor.y = cursorY;
+      const cursorMoving = cursor.x !== cursorX || cursor.y !== cursorY;
+      const normScroll = clamp((p - 0.1) / 0.9);
+      let liquidActive = false;
+      if (isMobile) {
+        if (bgFallback) bgFallback.style.opacity = "1";
+      } else {
+        liquidActive = Boolean(
+          liquidBg?.update({
+            timeSec: performance.now() * 0.001,
+            scrollProgress: normScroll,
+            reducedMotion: reducedMotion.matches,
+          }),
+        );
+      }
+      camera.position.set(cursor.x * 0.3, -cursor.y * 0.2, 0);
+      camera.rotation.set(-cursor.y * 0.025, cursor.x * 0.04, 0);
+      camera.updateMatrixWorld();
+      cards.forEach((c) => {
+        const el = labels.current[c.i],
+          g = c.rect;
+        if (!el) return;
+        el.setAttribute("aria-disabled", String(!ready.current));
+        el.tabIndex = ready.current ? 0 : -1;
+        el.style.pointerEvents = ready.current && g ? "auto" : "none";
+        if (g && p > 0.6) {
+          const a = new THREE.Vector3(g.x - g.w / 2, g.y + g.h / 2, -GZ).project(camera),
+            b = new THREE.Vector3(g.x + g.w / 2, g.y - g.h / 2, -GZ).project(camera);
+          const left = (a.x * 0.5 + 0.5) * W,
+            top = (-a.y * 0.5 + 0.5) * H,
+            right = (b.x * 0.5 + 0.5) * W,
+            bottom = (-b.y * 0.5 + 0.5) * H;
+          el.style.left = `${left}px`;
+          el.style.top = `${top}px`;
+          el.style.width = `${right - left}px`;
+          el.style.height = `${bottom - top}px`;
+          el.style.opacity = String(ease(span(p, 0.6, 0.68)));
+        } else {
+          el.style.opacity = "0";
+        }
+      });
+      renderer?.render(scene, camera);
+      return cursorMoving || liquidActive;
+    };
+    const ray = new THREE.Raycaster(),
+      ndc = new THREE.Vector2();
+    const clickCard = (e: MouseEvent) => {
+      if ((e.target as HTMLElement).closest(".vante-card-label")) return;
+      const bounds = view.getBoundingClientRect();
+      if (ready.current) {
+        const nx = (e.clientX - bounds.left) / bounds.width - 0.5,
+          ny = 0.5 - (e.clientY - bounds.top) / bounds.height;
+        for (const c of cards) {
+          const g = c.rect,
+            sig = SIG_GROUPS[c.i];
+          if (
+            g &&
+            sig &&
+            Math.abs(nx * g.vw - g.x) < g.w / 2 &&
+            Math.abs(ny * g.vh - g.y) < g.h / 2
+          ) {
+            onNavigateRef.current(sig.id);
+            return;
+          }
+        }
+      }
+      ndc.set(
+        ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
+        -((e.clientY - bounds.top) / bounds.height) * 2 + 1,
+      );
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObjects(
+        cards.filter((c) => c.mesh.visible).map((c) => c.mesh),
+        false,
+      )[0]?.object;
+      const card = cards.find((c) => c.mesh === hit);
+      const sig = card ? SIG_GROUPS[card.i] : undefined;
+      if (sig) onNavigateRef.current(sig.id);
+    };
+    const loop = () => {
+      raf = 0;
+      if (dead || document.hidden) return;
+      for (const c of cards) {
+        if (
+          c.video?.readyState &&
+          c.video.readyState >= 2 &&
+          c.mat.uniforms["ready"]?.value === 0
+        ) {
+          const va = c.video.videoWidth / c.video.videoHeight,
+            ca = CW / CH;
+          if (va > 0) {
+            c.mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+            c.mat.uniforms["ready"]!.value = 1;
+          }
+        }
+      }
+      p += (target - p) * 0.1;
+      if (Math.abs(target - p) < 0.00005) p = target;
+      const keepAnimating = render();
+      const scrollMoving = Math.abs(target - p) >= 0.00005;
+      const hasPlayingVideo = cards.some((c) =>
+        Boolean(c.video && !c.video.paused && !c.video.ended && c.video.readyState >= 2),
+      );
+      if (keepAnimating || scrollMoving || hasPlayingVideo) {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    scheduleLoop = () => {
+      if (dead || document.hidden || raf !== 0) return;
+      raf = requestAnimationFrame(loop);
+    };
+    const onVisibilityChange = () => {
+      if (dead) return;
+      if (document.hidden) {
+        if (raf !== 0) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      } else {
+        wake();
+      }
+    };
+    const onMediaChange = () => {
+      if (dead) return;
+      syncMobileState();
+      wake();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      playAll();
+      updatePointer(event);
     };
     const init = async () => {
       try {
-        const THREE = await import("three");
-        if (dead) return;
-        const scene = new THREE.Scene(),
-          camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-        const op = new THREE.Vector3(),
-          ot = new THREE.Vector3(),
-          up = new THREE.Vector3(),
-          vp = new THREE.Vector3(),
-          projA = new THREE.Vector3(),
-          projB = new THREE.Vector3(),
-          Y = new THREE.Vector3(0, 1, 0);
-
-        const build = () => {
-          const pts: ThreeTypes.Vector3[] = [];
-          for (let i = 0; i <= 160; i++) {
-            const t = i / 160,
-              ph = mix(PH0, PH1, t),
-              cs = Math.cos(ph),
-              u = 2 * t - 1,
-              depth = cs > 0 ? 7.6 + 16.4 * cs ** 0.9 : 7.6 + 2.2 * cs,
-              edge = 0.84 + 0.5 * span(0.14 - t, 0, 0.14) + 0.8 * span(t, 0.84, 1);
-            pts.push(
-              new THREE.Vector3(
-                edge * Math.sin(ph) * depth * 0.561,
-                0.5 * Math.sign(u) * Math.abs(u) ** 1.4 * depth * 0.63,
-                -depth,
-              ),
-            );
-          }
-          const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal");
-          curve.arcLengthDivisions = 1500;
-          pathLength = curve.getLength();
-          points.length = tangents.length = 0;
-          for (let i = 0; i <= S; i++) {
-            points.push(curve.getPointAt(i / S));
-            tangents.push(curve.getTangentAt(i / S));
-          }
-        };
-        const at = (s: number) => {
-          const f = clamp(s / pathLength) * S,
-            i = Math.min(S - 1, Math.floor(f)),
-            k = f - i,
-            a = points[i],
-            b = points[i + 1],
-            c = tangents[i],
-            d = tangents[i + 1];
-          if (a && b && c && d) {
-            op.lerpVectors(a, b, k);
-            ot.lerpVectors(c, d, k).normalize();
-          }
-        };
-        const grid = (i: number): GridRect => {
-          const vh = 2 * GZ * tanH,
-            vw = vh * asp,
-            isPortrait = asp < 0.85,
-            gw = vw * (isPortrait ? 0.88 : 0.5),
-            gap = gw * (isPortrait ? 0.035 : 0.017),
-            cw = (gw - gap * (cols - 1)) / cols,
-            ch = cw / (CW / CH),
-            gh = ch * rows + gap * 1.6 * (rows - 1),
-            c = i % cols,
-            r = Math.floor(i / cols);
-          return {
-            x: -gw / 2 + cw / 2 + c * (cw + gap),
-            y: gh / 2 - ch / 2 - r * (ch + gap * 1.6),
-            w: cw,
-            h: ch,
-            vw,
-            vh,
-            c,
-            r,
-          };
-        };
-        const resize = () => {
-          if (!renderer) return;
-          syncMobileState();
-          const viewportHeight = Math.max(1, scroller?.clientHeight || window.innerHeight);
-          const trackMultiplier = isMobile ? 5.0 : 9.6;
-          root.style.setProperty("--vante-vp-h", `${viewportHeight}px`);
-          root.style.setProperty("--vante-track-h", `${viewportHeight * trackMultiplier}px`);
-          W = Math.max(1, view.clientWidth);
-          H = Math.max(1, view.clientHeight);
-          asp = W / H;
-          const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
-          if (dpr !== lastDpr) {
-            renderer.setPixelRatio(dpr);
-            lastDpr = dpr;
-          }
-          if (W !== lastRenderW || H !== lastRenderH) {
-            renderer.setSize(W, H, false);
-            lastRenderW = W;
-            lastRenderH = H;
-          }
-          if (!isMobile) liquidBg?.resize(W, H);
-          camera.aspect = asp;
-          camera.fov = asp < 16 / 9 ? (Math.atan(0.561 / asp) * 360) / Math.PI : 35;
-          camera.updateProjectionMatrix();
-          tanH = Math.tan((camera.fov * Math.PI) / 360);
-          cols = 2;
-          rows = 2;
-          dirty = true;
-          read();
-        };
-        const ribbon = (c: (typeof cards)[number], head: number) => {
-          const pos = c.geo.attributes["position"],
-            centre = head - c.i * STEP;
-          if (!pos) return;
-          for (let x = 0; x <= NX; x++) {
-            at(centre + (x / NX - 0.5) * CW);
-            up.copy(Y).addScaledVector(ot, -Y.dot(ot)).normalize();
-            for (let y = 0; y <= NY; y++) {
-              const k = y * (NX + 1) + x;
-              vp.copy(op).addScaledVector(up, (0.5 - y / NY) * CH);
-              pos.setXYZ(k, vp.x, vp.y, vp.z);
-            }
-          }
-          pos.needsUpdate = true;
-        };
-        const land = (c: (typeof cards)[number], q: number) => {
-          const g = grid(c.i),
-            pos = c.geo.attributes["position"],
-            dx = (g.c - (cols - 1) / 2) * 1.2,
-            dy = g.r < rows / 2 ? 1 : -1,
-            ox = dx * g.vw * 0.62 * (1 - q),
-            oy = dy * g.vh * (g.c === 1 ? 0.95 : 0.34) * (1 - q),
-            tilt = (1 - q) * 0.22 * (g.c - 1 || 0.5) * dy,
-            cs = Math.cos(tilt),
-            sn = Math.sin(tilt);
-          if (!pos) return;
-          for (let y = 0; y <= NY; y++)
-            for (let x = 0; x <= NX; x++) {
-              const k = y * (NX + 1) + x,
-                xx = (x / NX - 0.5) * g.w,
-                yy = (0.5 - y / NY) * g.h;
-              pos.setXYZ(
-                k,
-                g.x + ox + xx * cs - yy * sn,
-                g.y + oy + xx * sn + yy * cs,
-                -GZ - (1 - q) * 0.6 * Math.sin((x / NX) * Math.PI),
-              );
-            }
-          pos.needsUpdate = true;
-          c.rect = g;
-        };
-        const render = () => {
-          ready.current = p >= 0.72;
-          const rise = 1 - out(span(p, 0, 0.12)),
-            run = mix(-50, 76, span(p, 0, 0.58));
-          if (line1.current)
-            line1.current.style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
-          if (line2.current)
-            line2.current.style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
-          const pr = span(p, 0.14, 0.63),
-            head = mix(0, pathLength + cards.length * STEP, pr);
-          for (const c of cards) {
-            const s = head - c.i * STEP,
-              end = pathLength - CW;
-            if (s < end) {
-              c.mesh.visible = s > CW;
-              c.rect = null;
-              if (c.mesh.visible) ribbon(c, head);
-            } else if (c.i < cols * rows) {
-              const st = mix(0.14, 0.63, (end + c.i * STEP) / (pathLength + cards.length * STEP)),
-                q = out(span(p, st, st + 0.13));
-              c.mesh.visible = q > 0.001;
-              if (c.mesh.visible) land(c, q);
-            } else {
-              c.mesh.visible = false;
-              c.rect = null;
-            }
-          }
-          const cursorX = reducedMotion.matches ? 0 : cursor.targetX;
-          const cursorY = reducedMotion.matches ? 0 : cursor.targetY;
-          cursor.x += (cursorX - cursor.x) * 0.08;
-          cursor.y += (cursorY - cursor.y) * 0.08;
-          const normScroll = clamp((p - 0.1) / 0.9);
-          if (isMobile) {
-            if (bgFallback) bgFallback.style.opacity = "1";
-          } else {
-            liquidBg?.update({
-              timeSec: performance.now() * 0.001,
-              scrollProgress: normScroll,
-              reducedMotion: reducedMotion.matches,
-            });
-          }
-          camera.position.set(cursor.x * 0.3, -cursor.y * 0.2, 0);
-          camera.rotation.set(-cursor.y * 0.025, cursor.x * 0.04, 0);
-          camera.updateMatrixWorld();
-          cards.forEach((c) => {
-            const el = labels.current[c.i],
-              g = c.rect;
-            if (!el) return;
-            el.setAttribute("aria-disabled", String(!ready.current));
-            el.tabIndex = ready.current ? 0 : -1;
-            el.style.pointerEvents = ready.current && g ? "auto" : "none";
-            if (g && p > 0.6) {
-              projA.set(g.x - g.w / 2, g.y + g.h / 2, -GZ).project(camera);
-              projB.set(g.x + g.w / 2, g.y - g.h / 2, -GZ).project(camera);
-              const left = (projA.x * 0.5 + 0.5) * W,
-                top = (-projA.y * 0.5 + 0.5) * H,
-                right = (projB.x * 0.5 + 0.5) * W,
-                bottom = (-projB.y * 0.5 + 0.5) * H;
-              el.style.left = `${left}px`;
-              el.style.top = `${top}px`;
-              el.style.width = `${right - left}px`;
-              el.style.height = `${bottom - top}px`;
-              el.style.opacity = String(ease(span(p, 0.6, 0.68)));
-            } else {
-              el.style.opacity = "0";
-            }
-          });
-          renderer?.render(scene, camera);
-        };
-        const ray = new THREE.Raycaster(),
-          ndc = new THREE.Vector2();
-        const clickCard = (e: MouseEvent) => {
-          if ((e.target as HTMLElement).closest(".vante-card-label")) return;
-          const bounds = view.getBoundingClientRect();
-          if (ready.current) {
-            const nx = (e.clientX - bounds.left) / bounds.width - 0.5,
-              ny = 0.5 - (e.clientY - bounds.top) / bounds.height;
-            for (const c of cards) {
-              const g = c.rect,
-                sig = SIG_GROUPS[c.i];
-              if (
-                g &&
-                sig &&
-                Math.abs(nx * g.vw - g.x) < g.w / 2 &&
-                Math.abs(ny * g.vh - g.y) < g.h / 2
-              ) {
-                onNavigateRef.current(sig.id);
-                return;
-              }
-            }
-          }
-          ndc.set(
-            ((e.clientX - bounds.left) / bounds.width) * 2 - 1,
-            -((e.clientY - bounds.top) / bounds.height) * 2 + 1,
-          );
-          ray.setFromCamera(ndc, camera);
-          const hit = ray.intersectObjects(
-            cards.filter((c) => c.mesh.visible).map((c) => c.mesh),
-            false,
-          )[0]?.object;
-          const card = cards.find((c) => c.mesh === hit);
-          const sig = card ? SIG_GROUPS[card.i] : undefined;
-          if (sig) onNavigateRef.current(sig.id);
-        };
-        const loop = () => {
-          if (dead) return;
-          let hasVideoPlaying = false;
-          for (const c of cards) {
-            if (c.video) {
-              hasVideoPlaying = true;
-              if (c.video.readyState >= 2 && c.mat.uniforms["ready"]?.value === 0) {
-                const va = c.video.videoWidth / c.video.videoHeight,
-                  ca = CW / CH;
-                if (va > 0) {
-                  c.mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-                  c.mat.uniforms["ready"]!.value = 1;
-                  dirty = true;
-                }
-              }
-            }
-          }
-          const pMoving = Math.abs(target - p) >= 0.00005;
-          if (pMoving) {
-            p += (target - p) * 0.1;
-            if (Math.abs(target - p) < 0.00005) p = target;
-            dirty = true;
-          }
-          const cursorMoving =
-            !reducedMotion.matches &&
-            (Math.abs(cursor.targetX - cursor.x) >= 0.0005 ||
-              Math.abs(cursor.targetY - cursor.y) >= 0.0005);
-          const liquidMoving = !isMobile && performance.now() < liquidActiveUntil;
-          if (dirty || cursorMoving || liquidMoving || hasVideoPlaying) {
-            render();
-            dirty = false;
-          }
-          raf = requestAnimationFrame(loop);
-        };
-        const onPointerDown = (event: PointerEvent) => {
-          playAll();
-          updatePointer(event);
-        };
-        const onContextLost = (event: Event) => {
-          event.preventDefault();
-          if (!dead) setWebglFailed(true);
-        };
-        liquidBg = !isMobile && bgGl ? createSigLiquidBackground(bgGl) : null;
-        renderer = new THREE.WebGLRenderer({
-          canvas: gl,
-          antialias: !isMobile,
-          alpha: true,
-          powerPreference: "high-performance",
-        });
+        renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
         renderer.setClearColor(0, 0);
         renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-        gl.addEventListener("webglcontextlost", onContextLost);
         const vs =
           "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
         const fs = `uniform sampler2D map;uniform vec2 cover;uniform float ready;varying vec2 vUv;void main(){vec2 q=(abs(vUv-.5)-.5)*vec2(1.59,1.)+.022;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.022;float px=fwidth(d),a=1.-smoothstep(-px,px,d);if(a<.01)discard;vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;vec3 col=mix(vec3(.075),texture2D(map,(uv-vec2(.5,.508))*(cover*.972)+.5).rgb,ready);float border=smoothstep(-.0055-px,-.0055+px,d);gl_FragColor=vec4(mix(col,vec3(.96),border*.92),a);}`;
@@ -487,28 +472,21 @@ export function VanteRibbon({
                 ready: { value: 0 },
               },
             });
-            const texture = new THREE.TextureLoader().load(
-              src,
-              (loadedTex) => {
-                if (dead) {
-                  loadedTex.dispose();
-                  return;
-                }
-                const image = (loadedTex ?? texture).image as
-                  { width?: number; height?: number } | undefined;
-                if (image?.width && image.height) {
-                  const va = image.width / image.height;
-                  const ca = CW / CH;
-                  mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-                  mat.uniforms["ready"]!.value = 1;
-                  dirty = true;
-                }
-              },
-              undefined,
-              () => {
-                if (!dead) setWebglFailed(true);
-              },
-            );
+            const texture = new THREE.TextureLoader().load(src, (loadedTex) => {
+              if (dead) {
+                loadedTex?.dispose();
+                return;
+              }
+              const image = (loadedTex ?? texture).image as
+                { width?: number; height?: number } | undefined;
+              if (image?.width && image.height) {
+                const va = image.width / image.height;
+                const ca = CW / CH;
+                mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+                mat.uniforms["ready"]!.value = 1;
+              }
+              wake();
+            });
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.minFilter = THREE.LinearFilter;
             texture.magFilter = THREE.LinearFilter;
@@ -526,7 +504,7 @@ export function VanteRibbon({
           video.loop = true;
           video.playsInline = true;
           video.autoplay = true;
-          video.preload = "metadata";
+          video.preload = "auto";
           video.setAttribute("muted", "");
           video.setAttribute("playsinline", "");
           video.src = src;
@@ -554,6 +532,7 @@ export function VanteRibbon({
             mat.uniforms["cover"]?.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
             if (mat.uniforms["ready"]) mat.uniforms["ready"].value = 1;
             void video.play().catch(() => {});
+            wake();
           };
           video.addEventListener("loadeddata", onVideoReady);
           video.addEventListener("canplay", onVideoReady);
@@ -573,33 +552,39 @@ export function VanteRibbon({
         view.addEventListener("pointerleave", onPointerLeave, { passive: true });
         scroller?.addEventListener("scroll", read, { passive: true });
         window.addEventListener("resize", resize);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+        mobileQuery.addEventListener("change", onMediaChange);
+        reducedMotion.addEventListener("change", onMediaChange);
         if (scroller) {
           scrollerResizeObserver = new ResizeObserver(resize);
           scrollerResizeObserver.observe(scroller);
         }
         read();
-        loop();
-        cleanupListeners = () => {
-          gl.removeEventListener("webglcontextlost", onContextLost);
-          view.removeEventListener("click", clickCard);
-          view.removeEventListener("pointerdown", onPointerDown);
-          view.removeEventListener("pointermove", onPointerMove);
-          view.removeEventListener("pointerleave", onPointerLeave);
-          scroller?.removeEventListener("scroll", read);
-          window.removeEventListener("resize", resize);
-        };
+        wake();
       } catch (err) {
         console.error("Vante video ribbon initialization failed", err);
-        if (!dead) setWebglFailed(true);
+        if (!dead) {
+          if (bgFallback) bgFallback.style.display = "block";
+          if (bgGl) bgGl.style.display = "none";
+          setWebglFailed(true);
+        }
       }
     };
     void init();
     return () => {
       dead = true;
-      window.clearTimeout(nextbotPreloadTimer);
       cancelAnimationFrame(raf);
-      cleanupListeners();
+      raf = 0;
+      view.removeEventListener("click", clickCard);
+      view.removeEventListener("pointerdown", onPointerDown);
+      view.removeEventListener("pointermove", onPointerMove);
+      view.removeEventListener("pointerleave", onPointerLeave);
+      scroller?.removeEventListener("scroll", read);
       scrollerResizeObserver?.disconnect();
+      window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      mobileQuery.removeEventListener("change", onMediaChange);
+      reducedMotion.removeEventListener("change", onMediaChange);
       liquidBg?.dispose();
       cards.forEach((c) => {
         if (c.video) {
@@ -616,66 +601,90 @@ export function VanteRibbon({
   }, []);
   return (
     <div
-      className={`vante-track ${webglFailed ? "vante-track--fallback" : ""}`}
+      className="vante-track"
+      data-fallback={webglFailed ? "true" : undefined}
       ref={(element) => {
         track.current = element;
       }}
     >
-      <main className="vante-stage" ref={stage}>
+      <section className="vante-stage" aria-label="Special Interest Groups" ref={stage}>
         <div className="vante-bg-static" ref={bgStatic} aria-hidden="true" />
         <canvas className="vante-bg-canvas" ref={bgCanvas} aria-hidden="true" />
-        <h1 className="vante-heading" aria-label="Our SIGs">
-          <div
-            className="vante-hl"
-            ref={line1}
-            style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
-          >
-            <span>OUR</span>
+        {webglFailed ? (
+          <div className="vante-fallback">
+            <h1 className="vante-fallback-heading">Our SIGs</h1>
+            <div className="vante-fallback-grid">
+              {SIG_GROUPS.map((sig) => (
+                <article className="vante-fallback-card" key={sig.id}>
+                  <img
+                    className="vante-fallback-img"
+                    src={sig.image}
+                    alt={sig.title}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="vante-fallback-body">
+                    <h2 className="vante-fallback-title">{sig.title}</h2>
+                    <button
+                      type="button"
+                      className="vante-fallback-btn"
+                      onClick={() => onNavigateRef.current(sig.id)}
+                    >
+                      Explore {sig.title}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <div
-            className="vante-hl"
-            ref={line2}
-            style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
-          >
-            <span>SIGS</span>
-          </div>
-        </h1>
-        <canvas className="vante-canvas" ref={canvas} />
-        <div
-          className={`vante-card-labels ${webglFailed ? "vante-card-labels--fallback" : ""}`}
-          aria-label="SIG navigation"
-        >
-          {WORK.map((sig, i) => (
-            <button
-              type="button"
-              className="vante-card-label"
-              key={sig.title}
-              ref={(el) => {
-                labels.current[i] = el;
-              }}
-              aria-label={`Open ${sig.title} page`}
-              aria-disabled={!webglFailed && !ready.current}
-              tabIndex={webglFailed || ready.current ? 0 : -1}
-              onClick={() => {
-                if (webglFailed || ready.current) onNavigateRef.current(sig.id);
-              }}
-              onKeyDown={(e) => {
-                if ((webglFailed || ready.current) && (e.key === "Enter" || e.key === " ")) {
-                  e.preventDefault();
-                  onNavigateRef.current(sig.id);
-                }
-              }}
-            >
-              {webglFailed && (
-                <>
-                  <img className="vante-fallback-img" src={sig.image} alt={sig.title} />
-                  <span className="vante-fallback-label">{sig.title}</span>
-                </>
-              )}
-            </button>
-          ))}
-        </div>
-      </main>
+        ) : (
+          <>
+            <h1 className="vante-heading" aria-label="Our SIGs">
+              <div
+                className="vante-hl"
+                ref={line1}
+                style={{ transform: "translate3d(-28.2759vw,0.1574vh,0)" }}
+              >
+                <span>OUR</span>
+              </div>
+              <div
+                className="vante-hl"
+                ref={line2}
+                style={{ transform: "translate3d(28.2759vw,0.1574vh,0)" }}
+              >
+                <span>SIGS</span>
+              </div>
+            </h1>
+            <canvas className="vante-canvas" ref={canvas} />
+            <div className="vante-card-labels" aria-label="SIG navigation">
+              {WORK.map((sig, i) => (
+                <button
+                  type="button"
+                  className="vante-card-label"
+                  key={sig.title}
+                  ref={(el) => {
+                    labels.current[i] = el;
+                  }}
+                  aria-label={`Open ${sig.title} page`}
+                  aria-disabled={!ready.current}
+                  tabIndex={ready.current ? 0 : -1}
+                  onClick={() => {
+                    if (ready.current) onNavigateRef.current(sig.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (ready.current && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      onNavigateRef.current(sig.id);
+                    }
+                  }}
+                >
+                  {/* Keep the card clickable without a visible title overlay. */}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

@@ -98,6 +98,20 @@ function typePoster(e: GalleryEvent) {
   return c;
 }
 
+/** Picks the phone or desktop layout and the text scale for the gallery's size. */
+function sizeGallery(el: HTMLElement, width: number, height: number) {
+  const W = Math.max(1, width),
+    Hh = Math.max(1, height),
+    portrait = Hh > W,
+    small = W < 820 || (portrait && W < 1100) || (!portrait && Hh <= 500);
+  el.toggleAttribute("data-small", small);
+  el.toggleAttribute("data-low", !portrait && Hh <= 500);
+  el.style.setProperty("--u", small ? "1px" : `${Math.min(W / 1440, Hh / 900)}px`);
+  el.style.setProperty("--w", small ? "1px" : `${W / 1440}px`);
+  el.setAttribute("data-sized", "");
+  return { W, Hh, portrait, small };
+}
+
 export function EventGallery({ events }: { events: GalleryEvent[] }) {
   const n = events.length;
   const root = useRef<HTMLDivElement>(null);
@@ -192,6 +206,12 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seq]);
 
+  // Lay out right away: waiting for the 3D scene made phones jump from the desktop layout.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (el) sizeGallery(el, el.clientWidth, el.clientHeight);
+  }, []);
+
   // The 3D passage.
   useEffect(() => {
     const el = root.current,
@@ -200,6 +220,8 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
     let dead = false;
     let cleanup = () => {};
     (async () => {
+      let createdRenderer: import("three").WebGLRenderer | null = null;
+      const disposables: { dispose: () => void }[] = [];
       try {
         const THREE = await import("three");
         const faces = [
@@ -209,18 +231,28 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           '500 20px "DM Mono"',
           '600 100px "Oswald"',
         ];
-        await Promise.race([
-          document.fonts
-            ? Promise.all(faces.map((f) => document.fonts.load(f)))
-            : Promise.resolve(),
-          new Promise((r) => setTimeout(r, 2500)),
-        ]).catch(() => {});
+        if (document.fonts && typeof document.fonts.load === "function") {
+          await Promise.race([
+            Promise.all(faces.map((f) => document.fonts.load(f))),
+            new Promise((r) => setTimeout(r, 2500)),
+          ]).catch(() => {});
+        }
         if (dead) return;
 
         const posters = events.map((e) => (e.image ? null : typePoster(e)));
-        setImgs(events.map((e, i) => e.image ?? posters[i]?.toDataURL("image/jpeg", 0.9) ?? ""));
+        setImgs(
+          events.map((e, i) => {
+            if (e.image) return e.image;
+            try {
+              return posters[i]?.toDataURL("image/jpeg", 0.9) ?? "";
+            } catch {
+              return "";
+            }
+          }),
+        );
 
         const renderer = new THREE.WebGLRenderer({ antialias: true });
+        createdRenderer = renderer;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.NoToneMapping;
@@ -229,7 +261,6 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         scene.background = new THREE.Color("#00233d");
         scene.fog = new THREE.Fog("#00233d", 14, 50);
         const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 100);
-        const disposables: { dispose: () => void }[] = [];
         const keep = <T extends { dispose: () => void }>(x: T) => {
           disposables.push(x);
           return x;
@@ -304,20 +335,36 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
 
         // Pictures.
         let pending = 0,
-          started = false;
+          started = false,
+          compiled = false;
+        let last = performance.now(),
+          raf = 0,
+          paused = viewRef.current !== "gallery",
+          pausedAt: number | null = paused || document.hidden ? last : null,
+          needsRender = true;
+        let scheduleFrame: (() => void) | null = null;
+        const wake = () => {
+          needsRender = true;
+          scheduleFrame?.();
+        };
         const start = () => {
-          if (started || dead) return;
+          if (started || dead || !compiled) return;
           started = true;
           const w = walk(D());
+          const now = performance.now();
           glide = {
             from: { ...w, th: w.th + 0.16, r: w.r - 0.35 },
             to: w,
-            t0: performance.now(),
+            t0: now,
             dur: ms(1400),
             intro: true,
             then: "walk",
           };
+          if (paused || document.hidden) {
+            pausedAt = now;
+          }
           setReady(true);
+          wake();
         };
         const loader = new THREE.TextureLoader();
         const heights = events.map((e) => PW / (e.image ? (e.aspect ?? TYPE_ASPECT) : TYPE_ASPECT));
@@ -331,10 +378,12 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
                 e.image,
                 () => {
                   if (--pending === 0) start();
+                  wake();
                 },
                 undefined,
                 () => {
                   if (--pending === 0) start();
+                  wake();
                 },
               ),
             );
@@ -487,44 +536,57 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         const goFocus = (p: InstanceType<typeof THREE.Mesh>) => {
           focusOn = p;
           mode = "focus";
+          const now = performance.now();
           glide = {
             from: { ...pose },
             to: focusPose(p, pose.th),
-            t0: performance.now(),
+            t0: now,
             dur: ms(950),
             then: "focus",
           };
+          if (paused || document.hidden) {
+            pausedAt = now;
+          }
           setFocused(true);
+          wake();
         };
         const back = () => {
           if (mode !== "focus") return;
           mode = "walk";
           focusOn = null;
           target = pose.th + D();
+          const now = performance.now();
           glide = {
             from: { ...pose },
             to: walk(target),
-            t0: performance.now(),
+            t0: now,
             dur: ms(950),
             then: "walk",
           };
+          if (paused || document.hidden) {
+            pausedAt = now;
+          }
           setFocused(false);
           hidePill();
+          wake();
         };
         const step = (d: number) => {
           if (mode === "focus") return back();
           if (glide) return;
           target = (Math.round((target - D()) / STEP) - d) * STEP + D();
+          wake();
         };
 
-        let last = performance.now(),
-          raf = 0,
-          paused = false;
+        const POSE_EPS = 1e-4;
         const frame = (now: number) => {
-          raf = requestAnimationFrame(frame);
-          const dt = Math.min(0.05, (now - last) / 1000);
+          raf = 0;
+          if (dead || !compiled || paused || document.hidden) {
+            if (pausedAt === null) pausedAt = now;
+            return;
+          }
+          const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
           last = now;
-          if (paused) return;
+          let moving = false;
           if (glide) {
             const k = glide.dur ? clamp01((now - glide.t0) / glide.dur) : 1;
             const e = (p: number) =>
@@ -543,13 +605,47 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
               glide = null;
               if (small && focusOn && pill.current)
                 Object.assign(pill.current.style, { opacity: "1", left: "50%", top: "55%" });
+            } else {
+              moving = true;
             }
           } else if (mode === "walk") {
-            const th = still() ? target : pose.th + (target - pose.th) * (1 - Math.exp(-dt / 0.8));
-            pose = walk(th);
+            const diff = target - pose.th;
+            if (still() || Math.abs(diff) <= POSE_EPS) {
+              pose = walk(target);
+            } else {
+              const th = pose.th + diff * (1 - Math.exp(-dt / 0.8));
+              pose = walk(th);
+              moving = Math.abs(target - th) > POSE_EPS;
+            }
           }
           apply();
           renderer.render(scene, camera);
+          needsRender = false;
+          if (moving || glide !== null || needsRender) {
+            raf = requestAnimationFrame(frame);
+          }
+        };
+        scheduleFrame = () => {
+          if (dead || paused || document.hidden || raf !== 0) return;
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        };
+        const syncPauseState = () => {
+          if (dead) return;
+          if (paused || document.hidden) {
+            if (pausedAt === null) pausedAt = performance.now();
+            if (raf !== 0) {
+              cancelAnimationFrame(raf);
+              raf = 0;
+            }
+            return;
+          }
+          const now = performance.now();
+          if (pausedAt !== null) {
+            if (glide) glide.t0 += now - pausedAt;
+            pausedAt = null;
+          }
+          wake();
         };
 
         // Input.
@@ -608,9 +704,11 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
                 return;
               }
             }
-            if (down.moved && !glide)
+            if (down.moved && !glide) {
               target =
                 down.t0 + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * (small ? 0.0042 : 0.0022);
+              wake();
+            }
             return;
           }
           if (ev.pointerType === "touch") return;
@@ -631,7 +729,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           const d = down;
           down = null;
           host.style.cursor = "grab";
-          if (!d || d.moved || (ev.target as Element).closest("button, a")) return;
+          if (!d || d.moved || (ev.target as Element | null)?.closest?.("button, a")) return;
           const hit = pick(ev);
           if (hit && hit === focusOn && mode === "focus") {
             if (!glide) {
@@ -644,7 +742,10 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         const onWheel = (ev: WheelEvent) => {
           ev.preventDefault();
           if (mode === "focus") return back();
-          if (!glide) target -= ev.deltaY * (ev.deltaMode === 1 ? 33 : 1) * 0.00035;
+          if (!glide) {
+            target -= ev.deltaY * (ev.deltaMode === 1 ? 33 : 1) * 0.00035;
+            wake();
+          }
         };
         const onKey = (ev: KeyboardEvent) => {
           if (viewRef.current !== "gallery") {
@@ -665,23 +766,18 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         window.addEventListener("pointerup", onUp);
         host.addEventListener("wheel", onWheel, { passive: false });
         window.addEventListener("keydown", onKey);
+        document.addEventListener("visibilitychange", syncPauseState);
 
         const ro = new ResizeObserver(([e]) => {
           if (!e) return;
-          W = Math.max(1, e.contentRect.width);
-          Hh = Math.max(1, e.contentRect.height);
-          portrait = Hh > W;
-          small = W < 820 || (portrait && W < 1100) || (!portrait && Hh <= 500);
-          el.toggleAttribute("data-small", small);
-          el.toggleAttribute("data-low", !portrait && Hh <= 500);
-          el.style.setProperty("--u", small ? "1px" : `${Math.min(W / 1440, Hh / 900)}px`);
-          el.style.setProperty("--w", small ? "1px" : `${W / 1440}px`);
+          ({ W, Hh, portrait, small } = sizeGallery(el, e.contentRect.width, e.contentRect.height));
           renderer.setSize(W, Hh, false);
           camera.aspect = W / Hh;
           camera.fov = W >= Hh ? 56 : 70;
           camera.updateProjectionMatrix();
           if (!glide && mode === "walk") pose = walk(pose.th);
           else if (!glide && focusOn) pose = focusPose(focusOn, pose.th);
+          wake();
         });
         ro.observe(el);
 
@@ -690,6 +786,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           back,
           pause: (p) => {
             paused = p;
+            syncPauseState();
           },
           show: (i) => {
             const copies = prints.filter((p) => p.userData["ei"] === i && p.userData["outer"]);
@@ -701,29 +798,31 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
             goFocus(p);
           },
         };
-        if (pending === 0) start();
         const failsafe = setTimeout(start, 4000);
-        raf = requestAnimationFrame(frame);
-
-        const onContextLost = (ev: Event) => {
-          ev.preventDefault();
-          if (dead) return;
-          setWebglFailed(true);
-          setView((prev) => (prev === "page" ? "page" : "list"));
-          setReady(true);
-        };
-        renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+        // Build the shaders off the main thread; drawing before that would freeze the page.
+        void Promise.race([
+          renderer.compileAsync(scene, camera),
+          new Promise((r) => setTimeout(r, 2500)),
+        ])
+          .catch(() => {})
+          .then(() => {
+            if (dead) return;
+            compiled = true;
+            if (pending === 0) start();
+            wake();
+          });
 
         cleanup = () => {
           cancelAnimationFrame(raf);
+          raf = 0;
           clearTimeout(failsafe);
-          renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
           ro.disconnect();
           host.removeEventListener("pointerdown", onDown);
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
           host.removeEventListener("wheel", onWheel);
           window.removeEventListener("keydown", onKey);
+          document.removeEventListener("visibilitychange", syncPauseState);
           disposables.forEach((d) => d.dispose());
           renderer.dispose();
           renderer.domElement.remove();
@@ -731,11 +830,16 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         };
       } catch (err) {
         console.error("EventGallery WebGL initialization failed, switching to list view", err);
-        if (!dead) {
-          setWebglFailed(true);
-          setView("list");
-          setReady(true);
+        disposables.forEach((d) => d.dispose());
+        if (createdRenderer) {
+          createdRenderer.dispose();
+          createdRenderer.domElement.remove();
         }
+        api.current = null;
+        if (dead) return;
+        setWebglFailed(true);
+        setView("list");
+        setReady(true);
       }
     })();
     return () => {
@@ -830,7 +934,10 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
 
       <section ref={pageRef} className="eg-page" aria-hidden={view !== "page"}>
         <header className="eg-bar">
-          <button className="eg-back eg-mono" onClick={() => toGallery(cur)}>
+          <button
+            className="eg-back eg-mono"
+            onClick={() => (webglFailed ? setView("list") : toGallery(cur))}
+          >
             {webglFailed ? "← Back to all events" : "← Back to the gallery"}
           </button>
           <Toggle />
@@ -909,14 +1016,14 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
       </section>
 
       <section className="eg-list" aria-hidden={view !== "list"}>
-        <header className="eg-bar">
-          {!webglFailed && (
+        {!webglFailed && (
+          <header className="eg-bar">
             <button className="eg-back eg-mono" onClick={() => toGallery()}>
               ← Back to the gallery
             </button>
-          )}
-          <Toggle />
-        </header>
+            <Toggle />
+          </header>
+        )}
         <h2 className="eg-cond">ACM Events — all {n}</h2>
         <div className="eg-grid">
           {events.map((_, i) => (

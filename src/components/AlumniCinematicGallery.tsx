@@ -163,6 +163,7 @@ export function AlumniCinematicGallery({
   const marqueePxRef = useRef<number>(0);
   const lastFrameTimeRef = useRef<number | null>(null);
   const cosmicProgressRef = useRef<number>(0.24);
+  const renderOnDemandRef = useRef<(() => void) | null>(null);
 
   // Pointer/touch/wheel interaction state
   const activePointerIdRef = useRef<number | null>(null);
@@ -316,7 +317,9 @@ export function AlumniCinematicGallery({
       return;
     }
 
-    const startTime = performance.now();
+    let startTime = performance.now();
+    let hiddenAt: number | null = document.hidden ? startTime : null;
+    let reducedTimer = 0;
     lastFrameTimeRef.current = startTime;
     ringAngleRef.current = 0;
     marqueePxRef.current = 0;
@@ -331,11 +334,11 @@ export function AlumniCinematicGallery({
     const tileW = 240;
     const totalTrackW = Math.max(tileW, list.length * tileW);
 
-    const tick = (now: number) => {
+    const renderFrame = (now: number) => {
       if (cancelled) return;
       const currentPeople = peopleRef.current;
       const totalPeople = currentPeople.length;
-      const elapsed = now - startTime;
+      const elapsed = Math.max(0, now - startTime);
       const dtSec = Math.min(0.05, Math.max(0, (now - (lastFrameTimeRef.current ?? now)) / 1000));
       lastFrameTimeRef.current = now;
 
@@ -528,17 +531,98 @@ export function AlumniCinematicGallery({
         lastFrontIdx = bestFrontIdx;
         setFrontRingIndex(bestFrontIdx);
       }
-
-      rafRef.current = requestAnimationFrame(tick);
     };
 
-    rafRef.current = requestAnimationFrame(tick);
+    const scheduleReducedStep = () => {
+      window.clearTimeout(reducedTimer);
+      reducedTimer = 0;
+      if (cancelled || !reducedMotion || document.hidden || lastPhase === "complete") return;
+      const now = performance.now();
+      const elapsed = Math.max(0, now - startTime);
+      const nextStepIdx = Math.floor(elapsed / REVEAL_STEP_MS) + 1;
+      const nextStepAt = startTime + Math.min(totalRevealMs, nextStepIdx * REVEAL_STEP_MS);
+      const delay = Math.max(0, nextStepAt - now);
+      reducedTimer = window.setTimeout(() => {
+        reducedTimer = 0;
+        if (cancelled || document.hidden) return;
+        renderFrame(performance.now());
+        scheduleReducedStep();
+      }, delay);
+    };
+
+    const tick = (now: number) => {
+      rafRef.current = 0;
+      if (cancelled || document.hidden || reducedMotion) return;
+      renderFrame(now);
+      if (!cancelled && !document.hidden && !reducedMotion) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    renderOnDemandRef.current = () => {
+      if (cancelled || document.hidden) return;
+      renderFrame(performance.now());
+    };
+
+    const onVisibilityChange = () => {
+      if (cancelled) return;
+      if (document.hidden) {
+        if (hiddenAt === null) hiddenAt = performance.now();
+        if (rafRef.current !== 0) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+        window.clearTimeout(reducedTimer);
+        reducedTimer = 0;
+        return;
+      }
+      const now = performance.now();
+      if (hiddenAt !== null) {
+        const hiddenDuration = Math.max(0, now - hiddenAt);
+        startTime += hiddenDuration;
+        for (const key of Object.keys(ringJoinTimeRef.current)) {
+          const idx = Number(key);
+          if (ringJoinTimeRef.current[idx] !== undefined) {
+            ringJoinTimeRef.current[idx] += hiddenDuration;
+          }
+        }
+        hiddenAt = null;
+      }
+      lastFrameTimeRef.current = now;
+      if (reducedMotion) {
+        renderFrame(now);
+        scheduleReducedStep();
+      } else if (rafRef.current === 0) {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    if (reducedMotion) {
+      if (!document.hidden) {
+        renderFrame(startTime);
+        scheduleReducedStep();
+      }
+    } else if (!document.hidden) {
+      rafRef.current = requestAnimationFrame(tick);
+    }
+
     return () => {
       cancelled = true;
+      renderOnDemandRef.current = null;
+      window.clearTimeout(reducedTimer);
+      reducedTimer = 0;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
   }, [cohortKey, reducedMotion]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      renderOnDemandRef.current?.();
+    }
+  }, [reducedMotion, ringCount, phase, spotlightIndex, hoveredIndex, stageSize]);
 
   const isComplete = phase === "complete";
   const currentSpotlightIdx = isComplete ? spotlightIndex : revealIndex;
@@ -657,6 +741,9 @@ export function AlumniCinematicGallery({
     }
     dragLastPtRef.current = { x: e.clientX, y: e.clientY };
     dragLastTimeRef.current = now;
+    if (reducedMotion) {
+      renderOnDemandRef.current?.();
+    }
   };
 
   const endPointerInteraction = (e: React.PointerEvent<HTMLDivElement>) => {

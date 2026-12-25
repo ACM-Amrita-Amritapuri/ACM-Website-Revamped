@@ -7,7 +7,17 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig, type LovableViteTanstackOptions } from "@lovable.dev/vite-tanstack-config";
+
+// @lovable.dev/vite-tanstack-config forwards the nitro object verbatim to nitro(),
+// though its published type only declares a subset of Nitro v3's preset keys.
+const nitroConfig = {
+  vercel: {
+    functions: {
+      regions: ["bom1"],
+    },
+  },
+} as NonNullable<LovableViteTanstackOptions["nitro"]>;
 
 export default defineConfig({
   tanstackStart: {
@@ -22,4 +32,5 @@ export default defineConfig({
       allowedHosts: ["doe-roster-beds-boolean.trycloudflare.com"],
     },
   },
+  nitro: nitroConfig,
 });

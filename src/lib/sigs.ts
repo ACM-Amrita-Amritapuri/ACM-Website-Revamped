@@ -39,6 +39,8 @@ export type SigMember = {
   specialty?: string;
   photo?: string;
   photoPosition?: string;
+  photoScale?: number;
+  photoOrigin?: string;
 };
 
 const TEAM_PHOTOS: Record<string, string> = {
@@ -48,18 +50,18 @@ const TEAM_PHOTOS: Record<string, string> = {
   sreelaya: "/team/sreelaya.webp",
   "punit raveendran": "/team/punit.webp",
   punit: "/team/punit.webp",
-  "sai anand": "/team/sai-anand.jpg",
+  "sai anand": "/team/sai-anand-webmaster.webp",
   semin: "/team/semin.webp",
   monish: "/team/mounish.webp",
   mounish: "/team/mounish.webp",
-  "mohith dande": "/team/ai-mohith.jpg",
-  mohith: "/team/ai-mohith.jpg",
-  "ashwani nanda": "/team/web-ashwani-nanda.jpg",
-  "devu manoj": "/team/web-devu-manoj.jpg",
-  "sriha gara": "/team/web-sriha-gara.jpg",
-  varshith: "/team/web-varshith.jpg",
-  "koushik gopathi": "/team/web-koushik-gopathi.jpg",
-  "gowri menon": "/team/web-gowri-menon.jpg",
+  "mohith dande": "/team/ai-mohith.webp",
+  mohith: "/team/ai-mohith.webp",
+  "ashwani nanda": "/team/web-ashwani-nanda.webp",
+  "devu manoj": "/team/web-devu-manoj.webp",
+  "sriha gara": "/team/web-sriha-gara.webp",
+  varshith: "/team/web-varshith.webp",
+  "koushik gopathi": "/team/web-koushik-gopathi.webp",
+  "gowri menon": "/team/web-gowri-menon.webp",
   poonguzhali: "/team/poonguzhaly.webp",
   "anirudh suresh": "/team/anirudh.webp",
   "raj mohith": "/team/rajmohith.webp",
@@ -173,18 +175,9 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "AI SIG - TRAIN THE SIGNAL - ",
     words: ["models", "datasets", "predictions", "neural nets", "agents"],
-    image: "/sigs/sig-ai-card.png",
-    video: "/sigs/sig-ai-card.png",
+    image: "/sigs/sig-ai-card.webp",
+    video: "/sigs/sig-ai-card.webp",
     desc: "Explore machine learning from beginner-friendly notebooks to vision, NLP, and deployable AI tools.",
-    details:
-      "From first models to research-grade systems — experiment, break things, and understand how AI works under the hood.",
-    focus: [
-      "GenAI & LLMs",
-      "Reinforcement & Quantum AI",
-      "NLP & Voice AI",
-      "Computer Vision",
-      "Robotics & Embodied AI",
-    ],
     details:
       "From first models to research-grade systems — experiment, break things, and understand how AI works under the hood.",
     focus: [
@@ -217,20 +210,12 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         "Learn by Breaking Things",
         "Research + Engineering Blend",
       ],
-      points: [
-        "Build Real AI Systems",
-        "Work on What's Next",
-        "Learn by Breaking Things",
-        "Research + Engineering Blend",
-      ],
       paragraphs: [
         "Go beyond notebooks and actually ship models as usable tools — APIs, assistants, and intelligent systems people can interact with.",
         "Read papers, reproduce ideas, and leave with experiments and GitHub work that prove what you can build.",
       ],
     },
     domainsHeading: ["AI Domains", "& Labs"],
-    domainsDescription:
-      "Five specialized tracks bridging deep learning research, language systems, computer vision, and embodied robotics.",
     domainsDescription:
       "Five specialized tracks bridging deep learning research, language systems, computer vision, and embodied robotics.",
     domains: [
@@ -265,39 +250,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       heading: ["Model", "Anomalies"],
       description:
         "The experiments that never made it to a paper — LLM hacks, agent loops, vision chaos, and late-night notebook runs.",
-      description:
-        "The experiments that never made it to a paper — LLM hacks, agent loops, vision chaos, and late-night notebook runs.",
       items: [
-        {
-          title: "LLM Playground",
-          desc: "Tried to break, bend, and outsmart language models with prompts, tools, and edge cases.",
-          tags: ["LLMs", "Prompting"],
-        },
-        {
-          title: "Agent Experiments",
-          desc: "Built small autonomous agents that sometimes worked and sometimes did their own thing.",
-          tags: ["Agents", "RAG"],
-        },
-        {
-          title: "Vision Chaos",
-          desc: "Made models see things in images that humans missed — and sometimes hallucinated.",
-          tags: ["CV", "PyTorch"],
-        },
-        {
-          title: "Voice Lab",
-          desc: "Turned speech into commands, conversations, and occasionally confusion.",
-          tags: ["Speech", "NLP"],
-        },
-        {
-          title: "RL Sandbox",
-          desc: "Watched agents learn, fail, retry, and eventually figure things out on their own.",
-          tags: ["RL", "Gym"],
-        },
-        {
-          title: "Quantum Curiosity",
-          desc: "Explored what happens when quantum ideas meet machine learning.",
-          tags: ["Quantum", "ML"],
-        },
         {
           title: "LLM Playground",
           desc: "Tried to break, bend, and outsmart language models with prompts, tools, and edge cases.",
@@ -331,31 +284,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       ],
     },
     projects: [
-      {
-        title: "LLM Playground",
-        desc: "Prompting, tool use, and reasoning edge-case exploration across language models.",
-        tags: ["LLMs", "RAG"],
-      },
-      {
-        title: "Agent Experiments",
-        desc: "Autonomous multi-step loops and RAG workflows built inside the lab.",
-        tags: ["Agents", "LangChain"],
-      },
-      {
-        title: "Vision Chaos",
-        desc: "Real-time perception, object detection, and edge Vision Transformer prototypes.",
-        tags: ["PyTorch", "YOLO"],
-      },
-      {
-        title: "Voice Lab",
-        desc: "Speech recognition and conversational NLP pipelines using Whisper and Transformers.",
-        tags: ["Whisper", "NLP"],
-      },
-      {
-        title: "RL & Robotics Sandbox",
-        desc: "Embodied control systems and decision-making agents bridging sensors and ROS.",
-        tags: ["RL", "ROS"],
-      },
       {
         title: "LLM Playground",
         desc: "Prompting, tool use, and reasoning edge-case exploration across language models.",
@@ -415,16 +343,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         venue: "ACL Student Workshop",
         year: "Jul 2025",
       },
-      {
-        title: "Lightweight Vision Transformers for Edge Devices",
-        venue: "ICVGIP 2025",
-        year: "Dec 2025",
-      },
-      {
-        title: "Attention Sparsity in Low-Resource NLP",
-        venue: "ACL Student Workshop",
-        year: "Jul 2025",
-      },
     ],
     competitionWins: [
       "Agentic AI Workshop (Dec 2025) & Epochon 2.0 Hackathon (Feb 2025)",
@@ -433,58 +351,33 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     ],
     members: [
       { name: "Punit Raveendran", tier: "Core", role: "AI Lead", photo: "/team/punit.webp" },
-      { name: "Mohith Dande", tier: "Core", role: "AI Co-Lead", photo: "/team/ai-mohith.jpg" },
-      { name: "Sanjay", tier: "Core", role: "ACM Vice-Chair", photo: "/team/sanjay.webp" },
+      { name: "Mohith Dande", tier: "Core", role: "AI Co-Lead", photo: "/team/ai-mohith.webp" },
       { name: "Nishanth D", tier: "Core", role: "ACM Vice-Chair", photo: "/team/nishanth.webp" },
-      { name: "Nandana", tier: "Member", photo: "/team/ai-nandana.jpg" },
-      { name: "Nitish", tier: "Member", photo: "/team/ai-nitish.jpg" },
-      { name: "Sanjana", tier: "Member", photo: "/team/ai-sanjana.jpg" },
-      { name: "Sujith", tier: "Member", photo: "/team/ai-sujith.jpg" },
-      { name: "Vaishnav", tier: "Member", photo: "/team/ai-vaishnav.jpg" },
-      { name: "Gautam", tier: "Member", photo: "/team/ai-gautam.jpg" },
-      { name: "Jayakanth", tier: "Member", photo: "/team/ai-jayakanth.jpg" },
-      { name: "Joshith", tier: "Member", photo: "/team/ai-joshith.jpg" },
-      { name: "Kawshik", tier: "Member", photo: "/team/ai-kawshik.jpg" },
+      { name: "Nandana", tier: "Member", photo: "/team/ai-nandana.webp" },
+      { name: "Nitish", tier: "Member", photo: "/team/ai-nitish.webp" },
+      { name: "Sanjana", tier: "Member", photo: "/team/ai-sanjana.webp" },
+      { name: "Sujith", tier: "Member", photo: "/team/ai-sujith.webp" },
+      { name: "Vaishnav", tier: "Member", photo: "/team/ai-vaishnav.webp" },
+      { name: "Gautam", tier: "Member", photo: "/team/ai-gautam.webp" },
+      { name: "Jayakanth", tier: "Member", photo: "/team/ai-jayakanth.webp" },
+      { name: "Joshith", tier: "Member", photo: "/team/ai-joshith.webp" },
+      { name: "Kawshik", tier: "Member", photo: "/team/ai-kawshik.webp" },
       { name: "Vamsika", tier: "Member", photo: "/team/ai-vamsika.jpg" },
       { name: "Joshitha", tier: "Member", photo: "/team/ai-joshitha.jpg" },
-      { name: "Koushik", tier: "Member", photo: "/team/ai-koushik.jpg" },
-      { name: "Govardhan", tier: "Member", photo: "/team/ai-govardhan.jpg" },
-      { name: "Mehrin", tier: "Member", photo: "/team/ai-mehrin.jpg" },
-      { name: "Amrutha Tsavatapallo", tier: "Member", photo: "/team/ai-amrutha.jpg" },
-      { name: "S. Jayachandrahasan", tier: "Member", photo: "/team/ai-jayachandrahasan.jpg" },
-      { name: "Ragini Gupta", tier: "Member", photo: "/team/ai-ragini.jpg" },
-      { name: "Anusree", tier: "Member", photo: "/team/ai-anusree.jpg" },
-      { name: "Khyathi", tier: "Member", photo: "/team/ai-khyathi.jpg" },
+      { name: "Koushik", tier: "Member", photo: "/team/ai-koushik.webp" },
+      { name: "Govardhan", tier: "Member", photo: "/team/ai-govardhan.webp" },
+      { name: "Mehrin", tier: "Member", photo: "/team/ai-mehrin.webp" },
+      { name: "Amrutha Tsavatapalli", tier: "Member", photo: "/team/ai-amrutha.webp" },
+      { name: "S. Jayachandrahasan", tier: "Member", photo: "/team/ai-jayachandrahasan.webp" },
+      { name: "Ragini Gupta", tier: "Member", photo: "/team/ai-ragini.webp" },
+      { name: "Anusree", tier: "Member", photo: "/team/ai-anusree.webp" },
+      { name: "Khyathi", tier: "Member", photo: "/team/ai-khyathi.webp" },
     ],
     whyJoin: {
       eyebrow: "WHY JOIN AI",
       title: "From first models to research-grade systems",
       description: "Experiment, break things, and understand how AI works under the hood.",
       benefits: [
-        {
-          title: "Build Real AI Systems",
-          desc: "Ship models as usable APIs, assistants, and intelligent tools — not just static notebooks.",
-        },
-        {
-          title: "Work on What's Next",
-          desc: "Dive into LLMs, agents, RL, and quantum AI — what is evolving right now.",
-        },
-        {
-          title: "Learn by Breaking Things",
-          desc: "Test limits, explore edge cases, and uncover why models fail.",
-        },
-        {
-          title: "Research + Engineering Blend",
-          desc: "Read papers, reproduce ideas, and turn theory into working systems.",
-        },
-        {
-          title: "Strong Tech Network",
-          desc: "Collaborate across ML, systems, and robotics with teams that execute complex ideas.",
-        },
-        {
-          title: "Proof Over Claims",
-          desc: "Leave with projects, experiments, and GitHub work that demonstrate what you can build.",
-        },
         {
           title: "Build Real AI Systems",
           desc: "Ship models as usable APIs, assistants, and intelligent tools — not just static notebooks.",
@@ -518,8 +411,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       landingTitle: ["Teach machines to", "notice the strange"],
       intro:
         "Explore machine learning from beginner-friendly notebooks to vision, NLP, autonomous agents, and deployable AI systems.",
-      intro:
-        "Explore machine learning from beginner-friendly notebooks to vision, NLP, autonomous agents, and deployable AI systems.",
       projectTitle: ["AI Research", "& Systems"],
       sphereLabel: ["Five core", "AI domains"],
       captureTitle: ["Model anomalies", "& publications"],
@@ -542,17 +433,9 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "WEB SIG — SHIP THE SIGNAL — RENDER THE REAL — CARRY THE FUTURE — ",
     words: ["components", "APIs", "interfaces", "mobile apps", "smart contracts"],
-    image: "/sigs/sig-web-card.png",
-    video: "/sigs/sig-web-card.png",
+    image: "/sigs/sig-web-card.webp",
+    video: "/sigs/sig-web-card.webp",
     desc: "Every app begins with an idea. Every website starts with a vision. We turn ideas into fast, impactful digital experiences.",
-    details:
-      "Design. Develop. Deploy. Spanning Full Stack Web, Mobile Apps, Blockchain smart contracts, and Cloud Engineering.",
-    focus: [
-      "Full Stack Development",
-      "Blockchain Development",
-      "App Development",
-      "Cloud Engineering",
-    ],
     details:
       "Design. Develop. Deploy. Spanning Full Stack Web, Mobile Apps, Blockchain smart contracts, and Cloud Engineering.",
     focus: [
@@ -582,18 +465,12 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         "Global Canvas (5B+ reach on zero-install web)",
         "Mobile Edge (offline-first native & Flutter experiences)",
       ],
-      points: [
-        "Global Canvas (5B+ reach on zero-install web)",
-        "Mobile Edge (offline-first native & Flutter experiences)",
-      ],
       paragraphs: [
         "To build for the browser and the pocket is to design the gateways through which humanity interacts with the digital world.",
         "From decentralized ledgers that no single party controls to the cloud infrastructure that scales modern apps.",
       ],
     },
     domainsHeading: ["Engineering", "Tracks"],
-    domainsDescription:
-      "From responsive interfaces and mobile apps to Solidity smart contracts and cloud automation.",
     domainsDescription:
       "From responsive interfaces and mobile apps to Solidity smart contracts and cloud automation.",
     domains: [
@@ -667,15 +544,11 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       {
         title:
           "Explainable Transformer-Based Attention Network for Temporal Relation Modeling and Context-Aware Fine-Grained Video Captioning",
-        title:
-          "Explainable Transformer-Based Attention Network for Temporal Relation Modeling and Context-Aware Fine-Grained Video Captioning",
         venue: "Accepted, TQCEBT’26",
         year: "2026",
         author: "Vignesh",
       },
       {
-        title:
-          "Facial Expression Recognition Using Multi-Modal Deep Learning with Graph Attention Networks",
         title:
           "Facial Expression Recognition Using Multi-Modal Deep Learning with Graph Attention Networks",
         venue: "Accepted, ICCCNT, IIT Indore",
@@ -685,15 +558,11 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       {
         title:
           "Developing a Sustainable Solution for the Increase in Agricultural Production: A Case from Sera Village, Uttarakhand",
-        title:
-          "Developing a Sustainable Solution for the Increase in Agricultural Production: A Case from Sera Village, Uttarakhand",
         venue: "Accepted, SSRN (ICSRF 2025)",
         year: "2025",
         author: "Keerthana",
       },
       {
-        title:
-          "Analytical Assessment of Urban Waste-to-Energy Conversion and Biomass Power Potential",
         title:
           "Analytical Assessment of Urban Waste-to-Energy Conversion and Biomass Power Potential",
         venue: "Accepted, IEEE ICEARS 2026",
@@ -712,15 +581,22 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         name: "Gowri Menon",
         tier: "Core",
         role: "Web & App Co-Lead",
-        photo: "/team/web-gowri-menon.jpg",
+        photo: "/team/web-gowri-menon.webp",
       },
-      { name: "Sai Anand", tier: "Core", role: "Web Master" },
-      { name: "Ashwani Nanda", tier: "Member", photo: "/team/web-ashwani-nanda.jpg" },
-      { name: "Devu Manoj", tier: "Member", photo: "/team/web-devu-manoj.jpg" },
-      { name: "Sriha Gara", tier: "Member", photo: "/team/web-sriha-gara.jpg" },
-      { name: "Varshith", tier: "Member", photo: "/team/web-varshith.jpg" },
-      { name: "Koushik Gopathi", tier: "Member", photo: "/team/web-koushik-gopathi.jpg" },
-      { name: "Adhvaith", tier: "Member", photo: "/team/web-adhvaith.jpg" },
+      {
+        name: "Sai Anand",
+        tier: "Core",
+        role: "Web Master",
+        photo: "/team/sai-anand-webmaster.webp",
+        photoPosition: "100% 80%",
+        photoScale: 1.38,
+        photoOrigin: "98% 56%",
+      },
+      { name: "Ashwani Nanda", tier: "Member", photo: "/team/web-ashwani-nanda.webp" },
+      { name: "Devu Manoj", tier: "Member", photo: "/team/web-devu-manoj.webp" },
+      { name: "Sriha Gara", tier: "Member", photo: "/team/web-sriha-gara.webp" },
+      { name: "Varshith", tier: "Member", photo: "/team/web-varshith.webp" },
+      { name: "Koushik Gopathi", tier: "Member", photo: "/team/web-koushik-gopathi.webp" },
       { name: "Mival Maria", tier: "Member" },
       { name: "Muhammed Yazeen", tier: "Member" },
     ],
@@ -729,33 +605,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       title: "Ledger to infrastructure",
       description:
         "Learn how modern systems are trusted, deployed, and scaled — from smart contracts to multi-cloud architecture.",
-      description:
-        "Learn how modern systems are trusted, deployed, and scaled — from smart contracts to multi-cloud architecture.",
       benefits: [
-        {
-          title: "No Single Point of Control",
-          desc: "Work with ledgers running across a global network of nodes instead of a single server.",
-        },
-        {
-          title: "Records That Can't Be Rewritten",
-          desc: "See how cryptographic hashing locks every block to detect tampering immediately.",
-        },
-        {
-          title: "Smart Contracts, Not Just Theory",
-          desc: "Write, test, and audit Solidity contracts on testnets before production.",
-        },
-        {
-          title: "Rent Infrastructure, Don't Just Buy It",
-          desc: "Provision storage, databases, and compute on AWS, Azure, and GCP.",
-        },
-        {
-          title: "Public, Private & Hybrid Cloud",
-          desc: "Work across shared infrastructure, single-org clouds, and hybrid deployments.",
-        },
-        {
-          title: "A Portfolio That Proves It",
-          desc: "Ship deployed apps, contracts, and cloud architectures recruiters can open directly.",
-        },
         {
           title: "No Single Point of Control",
           desc: "Work with ledgers running across a global network of nodes instead of a single server.",
@@ -789,8 +639,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       landingTitle: ["Design the doorway.", "Code the world"],
       intro:
         "Every app begins with an idea. Every website starts with a vision. Design · Develop · Deploy across browser, mobile, chain & cloud.",
-      intro:
-        "Every app begins with an idea. Every website starts with a vision. Design · Develop · Deploy across browser, mobile, chain & cloud.",
       projectTitle: ["The Digital", "Frontier"],
       sphereLabel: ["Four core", "engineering tracks"],
       captureTitle: ["Shipped apps,", "sites & chains"],
@@ -813,11 +661,9 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "CYBER SECURITY SIG - BREACH DETECTED - ",
     words: ["CTFs", "forensics", "exploits", "defense", "red team"],
-    image: "/sigs/sig-cyber-card.png",
-    video: "/sigs/sig-cyber-card.png",
+    image: "/sigs/sig-cyber-card.webp",
+    video: "/sigs/sig-cyber-card.webp",
     desc: "Learn ethical hacking, digital forensics, web security, and the mindset needed to protect real systems.",
-    details:
-      "ACM Cyber turns curiosity into capability — building practical offensive and defensive skills for CTFs, research, and industry.",
     details:
       "ACM Cyber turns curiosity into capability — building practical offensive and defensive skills for CTFs, research, and industry.",
     focus: ["Web Security", "Cryptography", "Digital Forensics", "Reverse Engineering"],
@@ -843,11 +689,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         "Supply-chain critical infrastructure target",
         "Confidential iPhone 18 Pro & Tesla trade-secret drawings",
       ],
-      points: [
-        "1.4 TB alleged exfiltration",
-        "Supply-chain critical infrastructure target",
-        "Confidential iPhone 18 Pro & Tesla trade-secret drawings",
-      ],
       paragraphs: [
         "Tata Electronics manufactures critical components behind the scenes — showing how ransomware and supply-chain breaches hit companies far outside consumer view.",
         "ACM Cyber exists to train students who can investigate, defend, and secure that critical infrastructure.",
@@ -859,8 +700,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       ],
     },
     domainsHeading: ["Our", "Mission"],
-    domainsDescription:
-      "Practical cybersecurity skills across web exploitation, cryptography, digital forensics, and binary reversing.",
     domainsDescription:
       "Practical cybersecurity skills across web exploitation, cryptography, digital forensics, and binary reversing.",
     domains: [
@@ -916,36 +755,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         desc: "Safe, sandboxed simulation teaching encryption, key handling, and incident response.",
         tags: ["Malware Sim", "Security"],
       },
-      {
-        title: "WebFuzzer",
-        desc: "Custom coverage-guided web fuzzing engine for automated crash discovery and bug hunting.",
-        tags: ["Fuzzing", "Python"],
-      },
-      {
-        title: "CrumbJack",
-        desc: "Session hijacking research tool extracting and converting browser cookies for security testing.",
-        tags: ["Session Security", "Python"],
-      },
-      {
-        title: "IDS DoS Firewall",
-        desc: "Real-time intrusion detection script monitoring packet rates to flag and mitigate DoS traffic.",
-        tags: ["IDS", "Networking"],
-      },
-      {
-        title: "Epochon - GreenEra",
-        desc: "Precision farming platform tackling crop disease diagnosis at scale.",
-        tags: ["Hackathon", "ML"],
-      },
-      {
-        title: "Fingerprint Deepfake Detection",
-        desc: "Deep learning detector for silicone, 3D-printed, and AI-generated fingerprint spoofs.",
-        tags: ["Deep Learning", "Biometrics"],
-      },
-      {
-        title: "Ransomware Simulation",
-        desc: "Safe, sandboxed simulation teaching encryption, key handling, and incident response.",
-        tags: ["Malware Sim", "Security"],
-      },
     ],
     events: [
       {
@@ -954,15 +763,11 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         date: "Completed",
         summary:
           "Hands-on session covering security principals, GPO precedence, and Windows authentication.",
-        summary:
-          "Hands-on session covering security principals, GPO precedence, and Windows authentication.",
       },
       {
         title: "ISEA MeitY Initiative: Foundations of Cybersecurity",
         kind: "Workshop (CISAI × ACM)",
         date: "Completed",
-        summary:
-          "Joint workshop with CISAI under ISEA Phase-III, MeitY featuring live digital safety demos.",
         summary:
           "Joint workshop with CISAI under ISEA Phase-III, MeitY featuring live digital safety demos.",
       },
@@ -974,18 +779,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       { company: "Amroha Police Cyber Security", role: "Cyber Security Intern", person: "Anvesh" },
     ],
     papers: [
-      {
-        title: "A Chaos Game Representation Approach for Genome Analysis",
-        venue: "International Conference",
-        year: "2026",
-        author: "Rushik",
-      },
-      {
-        title: "Federated Learning-Based Secure Access Control in IoMT Systems",
-        venue: "IEEE Publication",
-        year: "2026",
-        author: "Neha Manoj",
-      },
       {
         title: "A Chaos Game Representation Approach for Genome Analysis",
         venue: "International Conference",
@@ -1016,57 +809,55 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     ],
     hackathonNote:
       "Co-organized ISEA Phase III (MeitY) cybersecurity workshop with CISAI at Amrita Vishwa Vidyapeetham.",
-    hackathonNote:
-      "Co-organized ISEA Phase III (MeitY) cybersecurity workshop with CISAI at Amrita Vishwa Vidyapeetham.",
     members: [
       { name: "Semin", tier: "Core", role: "Cyber Lead" },
       { name: "Poonguzhali", tier: "Core", role: "Cyber Co-Lead" },
-      { name: "Tenisha", tier: "Core", role: "Core Member", photo: "/team/cyber-tenisha.png" },
+      { name: "Tenisha", tier: "Core", role: "Core Member", photo: "/team/cyber-tenisha.webp" },
       { name: "Rajmohith", tier: "Core", role: "Core Member", photo: "/team/rajmohith.webp" },
       {
         name: "Rushik",
         tier: "Member",
-        photo: "/team/cyber-rushik.png",
+        photo: "/team/cyber-rushik.webp",
       },
       {
         name: "Nandana",
         tier: "Member",
-        photo: "/team/cyber-nandana.png",
+        photo: "/team/cyber-nandana.webp",
       },
       {
         name: "Jeevita",
         tier: "Member",
-        photo: "/team/cyber-jeevita.png",
+        photo: "/team/cyber-jeevita.webp",
       },
       {
         name: "Aashiq",
         tier: "Member",
-        photo: "/team/cyber-aashiq.png",
+        photo: "/team/cyber-aashiq.webp",
       },
       {
         name: "Adwaith",
         tier: "Member",
-        photo: "/team/cyber-adwaith.png",
+        photo: "/team/cyber-adwaith.webp",
       },
       {
         name: "Karthika",
         tier: "Member",
-        photo: "/team/cyber-karthika.png",
+        photo: "/team/cyber-karthika.webp",
       },
       {
         name: "Navneeth",
         tier: "Member",
-        photo: "/team/cyber-navneeth.png",
+        photo: "/team/cyber-navneeth.webp",
       },
       {
         name: "Shriya",
         tier: "Member",
-        photo: "/team/cyber-shriya.png",
+        photo: "/team/cyber-shriya.webp",
       },
       {
         name: "Nithilan",
         tier: "Member",
-        photo: "/team/cyber-nithilan.png",
+        photo: "/team/cyber-nithilan.webp",
       },
       { name: "Anvesh", tier: "Member" },
       { name: "Arjun", tier: "Member" },
@@ -1078,25 +869,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       title: "Curiosity turned into capability",
       description:
         "Hands-on workshops, custom security tooling, CTFs, publications, and industry security roles.",
-      description:
-        "Hands-on workshops, custom security tooling, CTFs, publications, and industry security roles.",
       benefits: [
-        {
-          title: "Real Security Tooling",
-          desc: "Ship fuzzers, IDS firewalls, deepfake detectors, and sandboxed malware labs.",
-        },
-        {
-          title: "National CTF Pedigree",
-          desc: "Compete alongside teams ranked Top 4 nationally and Top 8% on TryHackMe.",
-        },
-        {
-          title: "Hands-on Workshops",
-          desc: "Deep dives into Active Directory, Web Exploitation, Forensics, and Reversing.",
-        },
-        {
-          title: "Industry & Research Path",
-          desc: "Members placed at Groww, Ericsson, Bosch, Innspark, and Breachsimrange.",
-        },
         {
           title: "Real Security Tooling",
           desc: "Ship fuzzers, IDS firewalls, deepfake detectors, and sandboxed malware labs.",
@@ -1122,8 +895,6 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       landingTitle: ["You scan", "a QR code"],
       intro:
         "Nothing looks suspicious — and that's the point. Enter the lab to trace threats, reverse binaries, and defend real systems.",
-      intro:
-        "Nothing looks suspicious — and that's the point. Enter the lab to trace threats, reverse binaries, and defend real systems.",
       projectTitle: ["Case File:", "Tata Breach"],
       sphereLabel: ["Four security", "disciplines"],
       captureTitle: ["Project log", "& workshops"],
@@ -1146,19 +917,9 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     email: "acmchapter@am.amrita.edu",
     marquee: "GLITCH SIG - BUILD THE WORLD - ",
     words: ["engines", "shaders", "worlds", "npcs", "mechanics", "experiences"],
-    image: "/sigs/sig-glitch-card.png",
-    video: "/sigs/sig-glitch-card.png",
+    image: "/sigs/sig-glitch-card.webp",
+    video: "/sigs/sig-glitch-card.webp",
     desc: "Go from your first game engine project to shipping playable worlds — gameplay, AI, graphics, multiplayer, and optimization.",
-    details:
-      "The world doesn't remember software — it remembers experiences. ACM Glitch is where creators become game & simulation engineers.",
-    focus: [
-      "Gameplay Programming",
-      "Game AI",
-      "Level Design",
-      "Graphics & Shaders",
-      "Multiplayer Systems",
-      "Optimization",
-    ],
     details:
       "The world doesn't remember software — it remembers experiences. ACM Glitch is where creators become game & simulation engineers.",
     focus: [
@@ -1198,39 +959,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     domainsHeading: ["Choose your", "skill tree"],
     domainsDescription:
       "Every skill tree starts beginner-friendly and levels up into real studio production complexity.",
-    domainsDescription:
-      "Every skill tree starts beginner-friendly and levels up into real studio production complexity.",
     domains: [
-      {
-        title: "Gameplay Programming",
-        desc: "Build mechanics, combat systems, inventories, movement, and core loop logic.",
-        tags: ["C#", "C++", "Unity"],
-      },
-      {
-        title: "Game AI",
-        desc: "Create intelligent NPCs using pathfinding, behavior trees, state machines, and procedural logic.",
-        tags: ["Behavior Trees", "Pathfinding", "FSMs"],
-      },
-      {
-        title: "Level Design",
-        desc: "Design immersive worlds, puzzles, progression systems, and memorable player flow.",
-        tags: ["World Building", "Puzzles"],
-      },
-      {
-        title: "Graphics & Shaders",
-        desc: "Explore lighting, rendering pipelines, VFX, post-processing, and custom shaders.",
-        tags: ["Shaders", "VFX", "Rendering"],
-      },
-      {
-        title: "Multiplayer Systems",
-        desc: "Build online games with state sync, matchmaking, and low-latency networking.",
-        tags: ["Networking", "Sync", "Matchmaking"],
-      },
-      {
-        title: "Optimization",
-        desc: "Profile frame times, memory budgets, streaming systems, and scalable engine architecture.",
-        tags: ["Profiling", "Perf"],
-      },
       {
         title: "Gameplay Programming",
         desc: "Build mechanics, combat systems, inventories, movement, and core loop logic.",
@@ -1288,39 +1017,12 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
         desc: "3D third-person fantasy RPG sandbox showcasing atmospheric lighting and character mechanics.",
         tags: ["3D RPG", "Unreal Engine", "Graphics"],
       },
-      {
-        title: "Brick Breaker",
-        desc: "Arcade classic reimagined with glowing neon aesthetics, custom collision physics, and scaling levels.",
-        tags: ["Arcade", "Unity", "C#"],
-      },
-      {
-        title: "Gravity Flip",
-        desc: "Reflex platformer driven by real-time physics vector manipulation and gravity inversion.",
-        tags: ["2D Platformer", "Mechanics", "Unity"],
-      },
-      {
-        title: "Shadow Memory",
-        desc: "Tactical grid puzzle focused on procedural memory validation and movement array tracking.",
-        tags: ["Puzzle", "Grid-Based", "C#"],
-      },
-      {
-        title: "Asteroid Blast",
-        desc: "Space shooter handling momentum shifts, object transforms, and projectile hit detection.",
-        tags: ["Space Shooter", "Arcade", "2D"],
-      },
-      {
-        title: "Death Strike",
-        desc: "3D third-person fantasy RPG sandbox showcasing atmospheric lighting and character mechanics.",
-        tags: ["3D RPG", "Unreal Engine", "Graphics"],
-      },
     ],
     events: [
       {
         title: "Evolumin National Level Hackathon",
         kind: "Top 10 National Finalists",
         date: "Team Cobra (Bussa Surya)",
-        summary:
-          "Advanced through national stages to finish among the Top 10 teams nationwide at Evolumin.",
         summary:
           "Advanced through national stages to finish among the Top 10 teams nationwide at Evolumin.",
       },
@@ -1332,40 +1034,41 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       "Shipped 2D, physics platformer, tactical puzzle, space shooter & 3D Unreal Engine builds",
     ],
     members: [
-      { name: "Parth", tier: "Core", role: "Glitch Lead", specialty: "Lead", photo: "/team/parth-glitch-lead.jpg" },
-      { name: "Marella Jaswanth", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/marella-jaswanth.jpg", photoPosition: "50% 82%" },
-      { name: "Alandev JS", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/alandev-js.jpg" },
-      { name: "Meera Krishna S", tier: "Member", role: "Glitch Member", specialty: "Member", photo: "/team/meera-krishna-s.jpg" },
+      {
+        name: "Parth",
+        tier: "Core",
+        role: "Glitch Lead",
+        specialty: "Lead",
+        photo: "/team/parth-glitch-lead.webp",
+      },
+      {
+        name: "Marella Jaswanth",
+        tier: "Member",
+        role: "Glitch Member",
+        specialty: "Member",
+        photo: "/team/marella-jaswanth.webp",
+        photoPosition: "50% 82%",
+      },
+      {
+        name: "Alandev JS",
+        tier: "Member",
+        role: "Glitch Member",
+        specialty: "Member",
+        photo: "/team/alandev-js.webp",
+      },
+      {
+        name: "Meera Krishna S",
+        tier: "Member",
+        role: "Glitch Member",
+        specialty: "Member",
+        photo: "/team/meera-krishna-s.webp",
+      },
     ],
     whyJoin: {
       eyebrow: "WHY JOIN GLITCH",
       title: "From Player To Creator",
       description: "Anyone can play. Creators design the worlds.",
       benefits: [
-        {
-          title: "Build Real Games, Not Just Demos",
-          desc: "Ship 2D, 3D, multiplayer, and mobile builds instead of toy assignments.",
-        },
-        {
-          title: "Every CS Discipline, One Build",
-          desc: "Combine AI, graphics, physics, networking, and optimization in one project.",
-        },
-        {
-          title: "Beyond Games: VR, AR & Simulation",
-          desc: "Master engines powering medical sims, digital twins, film, and robotics.",
-        },
-        {
-          title: "Learn By Shipping",
-          desc: "Jams, sprints, and prototypes where every bug levels up your engineering.",
-        },
-        {
-          title: "Tools Real Studios Use",
-          desc: "Build in Unity, Unreal Engine, Godot, C#, C++, Blender, and Aseprite.",
-        },
-        {
-          title: "Portfolio Of Playable Work",
-          desc: "Leave with shipped games and jam entries people can actually open and play.",
-        },
         {
           title: "Build Real Games, Not Just Demos",
           desc: "Ship 2D, 3D, multiplayer, and mobile builds instead of toy assignments.",
@@ -1410,31 +1113,11 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       "Software Engineering",
       "Open Source",
     ],
-    arsenal: [
-      "Unity",
-      "Unreal Engine",
-      "Godot",
-      "C#",
-      "C++",
-      "Blender",
-      "Git & GitHub",
-      "Aseprite",
-    ],
-    endgame: [
-      "Game Development",
-      "Graphics Engineering",
-      "AR/VR",
-      "Simulation Engineering",
-      "Software Engineering",
-      "Open Source",
-    ],
     showcase: {
       wordmark: ["GLITCH", "GAME DEV"],
       navLabels: ["Accept Quest", "Skill Tree", "Builds & Party"],
       landingKicker: "ACM GLITCH · GAME / 04",
       landingTitle: ["Anyone can play.", "Creators build"],
-      intro:
-        "The world doesn't remember software — it remembers experiences. Build worlds with AI, shaders, physics, and multiplayer engines.",
       intro:
         "The world doesn't remember software — it remembers experiences. Build worlds with AI, shaders, physics, and multiplayer engines.",
       projectTitle: ["Why Game", "Development?"],

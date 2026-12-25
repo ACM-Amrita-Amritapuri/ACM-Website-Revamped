@@ -13,6 +13,7 @@ import { BrowserTabsProvider, RootAppShell } from "@/components/AcmAppShell";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CHAPTER_AUTHOR, DEFAULT_ROBOTS, SITE_NAME } from "@/lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -76,20 +77,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
+    // Each content route, / included, sets its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ACM" },
-      { name: "description", content: "ACM student coding club website" },
-      { name: "author", content: "ACM" },
-      { property: "og:title", content: "ACM" },
-      { property: "og:description", content: "ACM student coding club website" },
+      { title: "ACM Amritapuri — Amrita ACM Student Chapter" },
+      {
+        name: "description",
+        content:
+          "Official website of the ACM Student Chapter at Amrita Vishwa Vidyapeetham, Amritapuri — Special Interest Groups, events, workshops, research, core team, faculty mentors, and alumni.",
+      },
+      { name: "author", content: CHAPTER_AUTHOR },
+      { name: "robots", content: DEFAULT_ROBOTS },
+      { name: "google-site-verification", content: "jSfkZTgG_QOndCiT00ncC4dzp-sA1cZYCnihybKjJMA" },
+      { name: "theme-color", content: "#070a14", media: "(prefers-color-scheme: dark)" },
+      { name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_IN" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -101,13 +108,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://prod.spline.design", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Abril+Fatface&family=DM+Mono:wght@400;500&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Oswald:wght@500;600&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "alternate", type: "text/plain", title: "LLMs.txt", href: "/llms.txt" },
     ],
   }),
   shellComponent: RootShell,
@@ -124,7 +131,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('acm-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}}catch(e){}",
+              "try{var t=localStorage.getItem('acm-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}}catch(e){}try{if(sessionStorage.getItem('acm-intro-seen'))document.documentElement.classList.add('acm-intro-seen');}catch(e){}",
           }}
         />
       </head>
