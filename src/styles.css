@@ -604,6 +604,12 @@
 .eg-gui button {
   pointer-events: auto;
 }
+/* On screens that may get the phone layout, wait for it so nothing jumps. */
+@media (max-width: 1099px), (max-height: 600px) {
+  .eg:not([data-sized]) .eg-gui {
+    visibility: hidden;
+  }
+}
 .eg-mask {
   display: block;
   overflow: hidden;
