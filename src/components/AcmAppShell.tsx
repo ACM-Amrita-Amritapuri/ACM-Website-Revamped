@@ -1336,7 +1336,7 @@ function Page({
       return <LazyEventGallery events={EVENTS} />;
     case "team":
       return (
-        <div className="team-page flex min-h-full flex-col overflow-x-hidden md:h-full md:overflow-hidden">
+        <div className="team-page flex min-h-full flex-col overflow-x-hidden">
           <LazyRecordWall
             people={CORE.map((p) => ({ ...p, photo: img(p.photo) }))}
             socials={CLUB_SOCIALS}

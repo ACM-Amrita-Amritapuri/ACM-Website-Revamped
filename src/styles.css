@@ -207,6 +207,15 @@
   user-select: none;
   letter-spacing: 0;
 }
+/* The wide record wall fits the window without scrolling. Keep in step with RecordWall's check. */
+@media (min-width: 768px) and (min-height: 520px) and (orientation: landscape),
+  (min-width: 1100px) and (min-height: 520px) {
+  .team-page {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 .rw-backdrop {
   transition: background 1s var(--rw-ease);
 }
