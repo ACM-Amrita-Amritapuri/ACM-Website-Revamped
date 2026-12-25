@@ -8,6 +8,7 @@ const threeMockState = vi.hoisted(() => ({
   renderSpy: vi.fn(),
   disposeSpy: vi.fn(),
   setSizeSpy: vi.fn(),
+  compile: () => Promise.resolve() as Promise<unknown>,
   textureCallbacks: [] as Array<{
     url: string;
     onLoad?: (() => void) | undefined;
@@ -28,6 +29,7 @@ vi.mock("three", async () => {
         }
       });
       setSize = threeMockState.setSizeSpy;
+      compileAsync = () => threeMockState.compile();
       render = threeMockState.renderSpy;
       dispose = threeMockState.disposeSpy;
       outputColorSpace = "";
@@ -83,6 +85,7 @@ describe("EventGallery WebGL fallback", () => {
     threeMockState.disposeSpy.mockClear();
     threeMockState.setSizeSpy.mockClear();
     threeMockState.textureCallbacks.length = 0;
+    threeMockState.compile = () => Promise.resolve();
 
     vi.stubGlobal(
       "ResizeObserver",
@@ -143,6 +146,45 @@ describe("EventGallery WebGL fallback", () => {
     expect(container.querySelector(".eg-stage canvas")).toBeNull();
   });
 
+  it.each([
+    ["phone", 390, 844, true],
+    ["desktop", 1600, 800, false],
+  ])("lays out for a %s before the 3D scene has loaded", (_, width, height, small) => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(height);
+    const { container } = render(<EventGallery events={SAMPLE_EVENTS} />);
+    const root = container.firstElementChild as HTMLElement;
+
+    expect(root.hasAttribute("data-sized")).toBe(true);
+    expect(root.hasAttribute("data-small")).toBe(small);
+  });
+
+  it.each([
+    ["finish", (done: () => void, _fail: () => void) => done()],
+    ["fail", (_done: () => void, fail: () => void) => fail()],
+  ])("draws nothing until the shaders %s compiling", async (_, settle) => {
+    let done = () => {};
+    let fail = () => {};
+    const compiling = new Promise<void>((resolve, reject) => {
+      done = resolve;
+      fail = () => reject(new Error("context lost"));
+    });
+    threeMockState.compile = () => compiling;
+    const { container } = render(<EventGallery events={SAMPLE_EVENTS} />);
+    const root = container.firstElementChild as HTMLElement;
+    await waitFor(() => expect(threeMockState.textureCallbacks).toHaveLength(1));
+
+    // The photo arriving first must not start the gallery on unbuilt shaders.
+    act(() => threeMockState.textureCallbacks[0]?.onLoad?.());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(threeMockState.renderSpy).not.toHaveBeenCalled();
+    expect(root.hasAttribute("data-ready")).toBe(false);
+
+    await act(async () => settle(done, fail));
+    await waitFor(() => expect(root.hasAttribute("data-ready")).toBe(true));
+    await waitFor(() => expect(threeMockState.renderSpy).toHaveBeenCalled());
+  });
+
   it("stays in gallery view and keeps gallery controls when WebGL initializes normally", async () => {
     const { container } = render(<EventGallery events={SAMPLE_EVENTS} />);
     const root = container.firstElementChild as HTMLElement;
@@ -189,6 +231,7 @@ describe("EventGallery demand-driven render loop", () => {
     threeMockState.disposeSpy.mockClear();
     threeMockState.setSizeSpy.mockClear();
     threeMockState.textureCallbacks.length = 0;
+    threeMockState.compile = () => Promise.resolve();
 
     Object.defineProperty(document, "hidden", {
       configurable: true,

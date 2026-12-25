@@ -117,6 +117,7 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
         name: "ACM India Outstanding Chapter Activities Award 2025",
       }),
     ).toBeInTheDocument();
+    expect(window.sessionStorage.getItem("acm-intro-seen")).toBe("1");
   }, 15000);
 
   it("does not replay SearchAnimation or AcmIntroLoader when navigating between pages", async () => {
@@ -154,6 +155,24 @@ describe("Three-stage intro sequence: SearchAnimation -> AcmIntroLoader -> Homep
     expect(screen.queryByTestId("acm-intro-loader")).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   }, 15000);
+
+  it("plays once per visit: a reload goes straight to the homepage", async () => {
+    window.sessionStorage.setItem("acm-intro-seen", "1");
+    await renderAppAtPath("/");
+
+    await waitFor(() => expect(screen.getByText(/Fueling curiosity\./i)).toBeInTheDocument());
+    expect(screen.queryByTestId("acm-search-animation")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("acm-intro-loader")).not.toBeInTheDocument();
+  });
+
+  it("still plays when session storage is blocked", async () => {
+    vi.spyOn(window, "sessionStorage", "get").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    await renderAppAtPath("/");
+
+    expect(screen.getByTestId("acm-search-animation")).toBeInTheDocument();
+  });
 
   it("opens non-home routes directly without blocking on Stage 1 or Stage 2 overlays", async () => {
     await renderAppAtPath("/events");

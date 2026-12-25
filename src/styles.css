@@ -207,6 +207,15 @@
   user-select: none;
   letter-spacing: 0;
 }
+/* The wide record wall fits the window without scrolling. Keep in step with RecordWall's check. */
+@media (min-width: 768px) and (min-height: 520px) and (orientation: landscape),
+  (min-width: 1100px) and (min-height: 520px) {
+  .team-page {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 .rw-backdrop {
   transition: background 1s var(--rw-ease);
 }
@@ -526,7 +535,8 @@
   --eg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   position: relative;
   height: 100%;
-  min-height: 440px;
+  /* Never taller than the window, or a sideways phone loses the title and controls. */
+  min-height: min(440px, calc(100dvh - 88px));
   overflow: hidden;
   background: var(--eg-wall);
   color: var(--eg-ink);
@@ -603,6 +613,12 @@
 }
 .eg-gui button {
   pointer-events: auto;
+}
+/* On screens that may get the phone layout, wait for it so nothing jumps. */
+@media (max-width: 1099px), (max-height: 600px) {
+  .eg:not([data-sized]) .eg-gui {
+    visibility: hidden;
+  }
 }
 .eg-mask {
   display: block;
@@ -1068,6 +1084,18 @@
 .eg[data-low] .eg-gui .eg-toggle {
   top: auto;
   bottom: 24px;
+}
+/* A sideways phone is both small and low: keep the title above the arrows. */
+.eg[data-small][data-low] .eg-caption {
+  left: 14px;
+  bottom: 76px;
+}
+.eg[data-small][data-low] .eg-headrow {
+  flex-direction: row;
+  align-items: flex-end;
+}
+.eg[data-small][data-low] .eg-headrow h1 {
+  font-size: 18cqh;
 }
 .eg[data-small] .eg-wrap {
   display: block;
@@ -1754,9 +1782,11 @@
   font-weight: 900;
   font-synthesis-weight: auto;
   letter-spacing: 0.03em;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: clamp(1.3px, 0.024em, 2.4px);
+  /* The dark fill is painted over the stroke: it hides the font's overlapping inner contours
+     and keeps the campus drawing from showing through the letters. */
+  color: #050b1c;
+  -webkit-text-fill-color: #050b1c;
+  -webkit-text-stroke-width: clamp(2.6px, 0.048em, 4.8px);
   -webkit-text-stroke-color: #ffffff;
   paint-order: stroke fill;
 }

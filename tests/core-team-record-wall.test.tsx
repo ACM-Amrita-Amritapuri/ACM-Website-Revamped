@@ -74,6 +74,57 @@ describe("Core Team page", () => {
     expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
   });
 
+  it("downloads every portrait when the page opens, before any member is picked", async () => {
+    const requested: string[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        set src(value: string) {
+          requested.push(value);
+        }
+      },
+    );
+    const IndexComp = Route.options.component!;
+    render(<IndexComp />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
+    await screen.findByRole("button", { name: /Anaswara A's record/i }, { timeout: 5000 });
+
+    expect(requested).toContain("/team/sreelaya.webp");
+    expect(requested).toContain("/team/tenisha.webp");
+    expect(requested).toContain("/team/ai-mohith.webp");
+  });
+
+  it.each([
+    ["sideways phone", 844, 390, true],
+    ["upright tablet", 768, 1024, true],
+    ["tablet on its side", 1024, 768, false],
+    ["laptop", 1366, 700, false],
+  ])("picks a readable layout for a %s", async (_, width, height, stacked) => {
+    vi.stubGlobal("innerWidth", width);
+    vi.stubGlobal("innerHeight", height);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private cb: ResizeObserverCallback) {}
+        observe(target: Element) {
+          const entry = { target, contentRect: { width, height } } as ResizeObserverEntry;
+          this.cb([entry], this as unknown as ResizeObserver);
+        }
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    const IndexComp = Route.options.component!;
+    const { container } = render(<IndexComp />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
+    await screen.findByRole("button", { name: /Anaswara A's record/i }, { timeout: 5000 });
+
+    // The scaled desktop wall is the only layout with this canvas.
+    expect(container.querySelector(".rw-stage-canvas") === null).toBe(stacked);
+  });
+
   it("includes Anirudh and Gowri in the Core Team cards", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);

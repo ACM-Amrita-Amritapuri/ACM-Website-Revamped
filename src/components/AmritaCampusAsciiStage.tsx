@@ -544,7 +544,9 @@ export function getCampusAspectScale(aspect: number, scrollZoom = 1): number {
   const aspectMaxScrollZoom = Math.min(1.32, Math.max(1.18, 1.1 + safeAspect * 0.14));
   const growProgress = clamp01((scrollZoom - 1.0) / 0.32);
   const effectiveScrollZoom = lerp(1.0, aspectMaxScrollZoom, growProgress);
-  return baseAspectScale / effectiveScrollZoom;
+  const fitted = baseAspectScale / effectiveScrollZoom;
+  // On wide screens the zoom would push the base of the building under the footer bar.
+  return safeAspect >= 1.2 ? Math.max(0.94, fitted) : fitted;
 }
 
 /**
@@ -714,8 +716,13 @@ function getCampusSignageTextures(): CampusSignageTextures | null {
       }
     };
 
-    drawTrackedLine(line1, 88, `400 41px ${fontFamily}`, 3.8, "orange");
-    drawTrackedLine(line2, 186, `400 62px ${fontFamily}`, 8.5, "ice");
+    // Solid name board, so the letters are not lost in the ASCII characters behind them.
+    if (variant === "shadow" && typeof ctx.fillRect === "function") {
+      ctx.fillStyle = "rgba(3, 9, 22, 0.96)";
+      ctx.fillRect(0, 20, FACADE_SIGN_TEX_W, FACADE_SIGN_TEX_H - 40);
+    }
+    drawTrackedLine(line1, 90, `400 52px ${fontFamily}`, 3, "orange");
+    drawTrackedLine(line2, 184, `400 84px ${fontFamily}`, 10, "ice");
     return c;
   };
 
