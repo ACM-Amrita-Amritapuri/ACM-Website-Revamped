@@ -205,7 +205,8 @@ export function VanteRibbon({
     const grid = (i: number): GridRect => {
       const vh = 2 * GZ * tanH,
         vw = vh * asp,
-        gw = vw * 0.5,
+        // Half the width suits a laptop; on an upright screen it left the cards unreadably small.
+        gw = vw * (asp < 1 ? 0.92 : 0.5),
         gap = gw * 0.017,
         cw = (gw - gap * (cols - 1)) / cols,
         ch = cw / (CW / CH),
