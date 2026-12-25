@@ -1754,9 +1754,11 @@
   font-weight: 900;
   font-synthesis-weight: auto;
   letter-spacing: 0.03em;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-width: clamp(1.3px, 0.024em, 2.4px);
+  /* The dark fill is painted over the stroke: it hides the font's overlapping inner contours
+     and keeps the campus drawing from showing through the letters. */
+  color: #050b1c;
+  -webkit-text-fill-color: #050b1c;
+  -webkit-text-stroke-width: clamp(2.6px, 0.048em, 4.8px);
   -webkit-text-stroke-color: #ffffff;
   paint-order: stroke fill;
 }
