@@ -44,7 +44,7 @@ vi.mock("@splinetool/runtime", () => ({
   Application: splineMock.MockApplication,
 }));
 
-import { NextbotSlot, NextbotWarmProvider } from "@/components/NextbotWarmHost";
+import { NextbotSlot, NextbotWarmProvider, useWarmNextbot } from "@/components/NextbotWarmHost";
 import {
   fetchNextbotSceneBuffer,
   NEXBOT_SCENE_URL,
@@ -275,5 +275,74 @@ describe("NEXBOT scene prefetch and lifecycle", () => {
     expect(app.requestRender.mock.calls.length).toBeGreaterThan(renderCallsBeforeRemount);
 
     rectSpy.mockRestore();
+  });
+
+  function Warmer() {
+    useWarmNextbot();
+    return null;
+  }
+
+  const stubViewport = (phone: boolean) => vi.stubGlobal("matchMedia", () => ({ matches: phone }));
+
+  it("builds the robot hidden and paused, then hands the same one to the slot", async () => {
+    stubViewport(false);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+      makeDomRect(0, 0, 640, 480),
+    );
+    const { rerender } = render(
+      <NextbotWarmProvider>
+        <Warmer />
+      </NextbotWarmProvider>,
+    );
+
+    await waitFor(() => expect(splineMock.instances[0]?.stop).toHaveBeenCalledTimes(1));
+    const app = splineMock.instances[0]!;
+
+    rerender(
+      <NextbotWarmProvider>
+        <NextbotSlot visible={true} />
+      </NextbotWarmProvider>,
+    );
+
+    await waitFor(() => expect(app.play).toHaveBeenCalled());
+    expect(splineMock.instances).toHaveLength(1);
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["a phone", true, false],
+    ["data saver", false, true],
+  ])("does not build the robot ahead of time on %s", async (_case, phone, saveData) => {
+    stubViewport(phone);
+    Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData } });
+
+    render(
+      <NextbotWarmProvider>
+        <Warmer />
+      </NextbotWarmProvider>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    expect(splineMock.instances).toHaveLength(0);
+    delete (navigator as { connection?: unknown }).connection;
+  });
+
+  it("builds nothing when the scene cannot be downloaded", async () => {
+    stubViewport(false);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+
+    render(
+      <NextbotWarmProvider>
+        <Warmer />
+      </NextbotWarmProvider>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
+    expect(splineMock.instances).toHaveLength(0);
   });
 });

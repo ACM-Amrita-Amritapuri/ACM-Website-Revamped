@@ -98,6 +98,20 @@ function typePoster(e: GalleryEvent) {
   return c;
 }
 
+/** Picks the phone or desktop layout and the text scale for the gallery's size. */
+function sizeGallery(el: HTMLElement, width: number, height: number) {
+  const W = Math.max(1, width),
+    Hh = Math.max(1, height),
+    portrait = Hh > W,
+    small = W < 820 || (portrait && W < 1100) || (!portrait && Hh <= 500);
+  el.toggleAttribute("data-small", small);
+  el.toggleAttribute("data-low", !portrait && Hh <= 500);
+  el.style.setProperty("--u", small ? "1px" : `${Math.min(W / 1440, Hh / 900)}px`);
+  el.style.setProperty("--w", small ? "1px" : `${W / 1440}px`);
+  el.setAttribute("data-sized", "");
+  return { W, Hh, portrait, small };
+}
+
 export function EventGallery({ events }: { events: GalleryEvent[] }) {
   const n = events.length;
   const root = useRef<HTMLDivElement>(null);
@@ -189,6 +203,12 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seq]);
+
+  // Lay out right away: waiting for the 3D scene made phones jump from the desktop layout.
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (el) sizeGallery(el, el.clientWidth, el.clientHeight);
+  }, []);
 
   // The 3D passage.
   useEffect(() => {
@@ -313,7 +333,8 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
 
         // Pictures.
         let pending = 0,
-          started = false;
+          started = false,
+          compiled = false;
         let last = performance.now(),
           raf = 0,
           paused = viewRef.current !== "gallery",
@@ -325,7 +346,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           scheduleFrame?.();
         };
         const start = () => {
-          if (started || dead) return;
+          if (started || dead || !compiled) return;
           started = true;
           const w = walk(D());
           const now = performance.now();
@@ -557,7 +578,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         const POSE_EPS = 1e-4;
         const frame = (now: number) => {
           raf = 0;
-          if (dead || paused || document.hidden) {
+          if (dead || !compiled || paused || document.hidden) {
             if (pausedAt === null) pausedAt = now;
             return;
           }
@@ -747,14 +768,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
 
         const ro = new ResizeObserver(([e]) => {
           if (!e) return;
-          W = Math.max(1, e.contentRect.width);
-          Hh = Math.max(1, e.contentRect.height);
-          portrait = Hh > W;
-          small = W < 820 || (portrait && W < 1100) || (!portrait && Hh <= 500);
-          el.toggleAttribute("data-small", small);
-          el.toggleAttribute("data-low", !portrait && Hh <= 500);
-          el.style.setProperty("--u", small ? "1px" : `${Math.min(W / 1440, Hh / 900)}px`);
-          el.style.setProperty("--w", small ? "1px" : `${W / 1440}px`);
+          ({ W, Hh, portrait, small } = sizeGallery(el, e.contentRect.width, e.contentRect.height));
           renderer.setSize(W, Hh, false);
           camera.aspect = W / Hh;
           camera.fov = W >= Hh ? 56 : 70;
@@ -782,9 +796,19 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
             goFocus(p);
           },
         };
-        if (pending === 0) start();
         const failsafe = setTimeout(start, 4000);
-        wake();
+        // Build the shaders off the main thread; drawing before that would freeze the page.
+        void Promise.race([
+          renderer.compileAsync(scene, camera),
+          new Promise((r) => setTimeout(r, 2500)),
+        ])
+          .catch(() => {})
+          .then(() => {
+            if (dead) return;
+            compiled = true;
+            if (pending === 0) start();
+            wake();
+          });
 
         cleanup = () => {
           cancelAnimationFrame(raf);

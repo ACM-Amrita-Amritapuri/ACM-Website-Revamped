@@ -137,7 +137,7 @@ function applyBlueprintWordMotion(
           ? `drop-shadow(0 0 8px rgba(${palette.strokeRgb}, ${(glowAlpha * 0.72).toFixed(3)}))`
           : "";
     } else {
-      charEl.style.setProperty("-webkit-text-fill-color", "transparent");
+      charEl.style.removeProperty("-webkit-text-fill-color");
       charEl.style.filter = "";
     }
   });

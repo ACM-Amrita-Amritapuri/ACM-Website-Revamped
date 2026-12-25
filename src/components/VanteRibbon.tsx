@@ -3,6 +3,7 @@ import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 import { prefetchNextbotAssets } from "@/lib/splineNextbot";
+import { useWarmNextbot } from "@/components/NextbotWarmHost";
 import {
   createSigLiquidBackground,
   type SigLiquidBackgroundController,
@@ -30,6 +31,7 @@ export function VanteRibbon({
 }: {
   onNavigate: (page: (typeof SIG_GROUPS)[number]["id"]) => void;
 }) {
+  useWarmNextbot();
   const track = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null),
     bgStatic = useRef<HTMLDivElement>(null),
@@ -203,7 +205,8 @@ export function VanteRibbon({
     const grid = (i: number): GridRect => {
       const vh = 2 * GZ * tanH,
         vw = vh * asp,
-        gw = vw * 0.5,
+        // Half the width suits a laptop; on an upright screen it left the cards unreadably small.
+        gw = vw * (asp < 1 ? 0.92 : 0.5),
         gap = gw * 0.017,
         cw = (gw - gap * (cols - 1)) / cols,
         ch = cw / (CW / CH),

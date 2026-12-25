@@ -448,6 +448,9 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     expect(getCampusAspectScale(390 / 756, 1)).toBeLessThan(1.6);
     expect(getCampusAspectScale(390 / 756, 1.32)).toBeLessThan(getCampusAspectScale(390 / 756, 1));
     expect(getCampusAspectScale(1280 / 800, 1)).toBeCloseTo(1.94 / (1280 / 800), 4);
+    // Wide, short windows stop zooming before the building slides under the footer bar.
+    expect(getCampusAspectScale(2.17, 1.32)).toBe(0.94);
+    expect(getCampusAspectScale(2.17, 1)).toBe(1);
     const canvasWrap = canvas.parentElement as HTMLElement;
     expect(canvasWrap.getAttribute("data-blueprint-building-wrap")).not.toBeNull();
     expect(signageCanvas.parentElement).not.toBe(canvasWrap);

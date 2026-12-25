@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { fetchNextbotSceneBuffer } from "@/lib/splineNextbot";
 
 type SplineNextbotProps = {
   active?: boolean;
@@ -27,6 +28,7 @@ interface NextbotWarmContextValue {
   frameNode: HTMLDivElement | null;
   offscreenHost: HTMLDivElement | null;
   isReady: boolean;
+  warm: () => void;
   activate: (visible: boolean) => void;
   setActive: (visible: boolean) => void;
   deactivate: () => void;
@@ -43,6 +45,10 @@ export function NextbotWarmProvider({ children }: { children: ReactNode }) {
 
   const handleLoad = useCallback(() => {
     setIsReady(true);
+  }, []);
+
+  const warm = useCallback(() => {
+    setHasActivated(true);
   }, []);
 
   const activate = useCallback((visible: boolean) => {
@@ -63,11 +69,12 @@ export function NextbotWarmProvider({ children }: { children: ReactNode }) {
       frameNode,
       offscreenHost,
       isReady,
+      warm,
       activate,
       setActive,
       deactivate,
     }),
-    [frameNode, offscreenHost, isReady, activate, setActive, deactivate],
+    [frameNode, offscreenHost, isReady, warm, activate, setActive, deactivate],
   );
 
   return (
@@ -81,6 +88,9 @@ export function NextbotWarmProvider({ children }: { children: ReactNode }) {
           position: "fixed",
           left: "-9999px",
           top: 0,
+          // Its on-screen size, so the hidden robot is built once at the right resolution.
+          width: "min(96vw, 960px)",
+          height: "min(74dvh, 760px)",
           opacity: 0,
           pointerEvents: "none",
           overflow: "hidden",
@@ -96,6 +106,31 @@ export function NextbotWarmProvider({ children }: { children: ReactNode }) {
       </div>
     </NextbotWarmContext.Provider>
   );
+}
+
+/**
+ * Builds the robot hidden while the visitor is still choosing a SIG, so it is ready when they
+ * open SIG AI. Skipped on phones and data saver, where the extra work costs more than it saves.
+ */
+export function useWarmNextbot() {
+  const warm = useContext(NextbotWarmContext)?.warm;
+
+  useEffect(() => {
+    if (!warm) return;
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData || window.matchMedia?.("(max-width: 767px)").matches) return;
+
+    let cancelled = false;
+    void fetchNextbotSceneBuffer().then(
+      () => {
+        if (!cancelled) warm();
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [warm]);
 }
 
 export function NextbotSlot({ visible = true }: { visible?: boolean }) {
