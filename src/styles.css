@@ -535,7 +535,8 @@
   --eg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   position: relative;
   height: 100%;
-  min-height: 440px;
+  /* Never taller than the window, or a sideways phone loses the title and controls. */
+  min-height: min(440px, calc(100dvh - 88px));
   overflow: hidden;
   background: var(--eg-wall);
   color: var(--eg-ink);
@@ -1083,6 +1084,18 @@
 .eg[data-low] .eg-gui .eg-toggle {
   top: auto;
   bottom: 24px;
+}
+/* A sideways phone is both small and low: keep the title above the arrows. */
+.eg[data-small][data-low] .eg-caption {
+  left: 14px;
+  bottom: 76px;
+}
+.eg[data-small][data-low] .eg-headrow {
+  flex-direction: row;
+  align-items: flex-end;
+}
+.eg[data-small][data-low] .eg-headrow h1 {
+  font-size: 18cqh;
 }
 .eg[data-small] .eg-wrap {
   display: block;
