@@ -1149,17 +1149,11 @@ export function HomeExperience({
             >
               <span aria-hidden="true">×</span>
             </button>
-            <div className="grid grid-cols-1 gap-2 overflow-hidden rounded-2xl sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] sm:rounded-3xl">
+            <div className="overflow-hidden rounded-2xl sm:rounded-3xl">
               <img
-                src="/home/acm-award-text.webp"
-                alt="Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
-                className="block h-auto max-h-[30dvh] w-full object-contain sm:max-h-[78dvh]"
-                draggable={false}
-              />
-              <img
-                src="/home/acm-award-photo.webp"
-                alt="ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage"
-                className="block h-auto max-h-[52dvh] w-full rounded-lg object-contain sm:max-h-[80dvh] sm:rounded-xl"
+                src="/home/acm-award-chronicle.jpg"
+                alt="The ACM Chronicle — Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
+                className="block h-auto max-h-[82dvh] w-full object-contain"
                 draggable={false}
               />
             </div>
