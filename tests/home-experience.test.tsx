@@ -518,7 +518,7 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
     );
     expect(kineticChars.length).toBeGreaterThan(10);
     expect(kineticChars[0]!.className).not.toContain("will-change-transform");
-    expect(kineticChars[0]!.style.transform).toContain("skewX(0.00deg)");
+    expect(kineticChars[0]!.style.transform).toMatch(/skewX\(0(?:\.00)?deg\)/);
 
     scrollTopSim = 3592;
     fireEvent.scroll(scroller);
