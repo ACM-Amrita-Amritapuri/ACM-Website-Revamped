@@ -1089,7 +1089,7 @@ export function HomeExperience({
           <PopupConfettiCanvas reducedMotion={reducedMotion} />
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`relative z-20 w-full max-w-[min(94vw,1120px)] rounded-2xl border border-sky-300/35 bg-card/95 p-1.5 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] backdrop-blur-xl sm:rounded-3xl sm:p-2 ${
+            className={`relative z-20 w-fit max-w-[min(86vw,720px)] rounded-2xl border border-sky-300/35 bg-transparent p-0 shadow-[0_32px_90px_-16px_rgba(2,6,23,0.78),0_0_48px_-12px_rgba(56,189,248,0.32)] sm:rounded-3xl ${
               reducedMotion ? "" : "acm-popup-pop"
             }`}
           >
@@ -1101,17 +1101,11 @@ export function HomeExperience({
             >
               <span aria-hidden="true">×</span>
             </button>
-            <div className="grid max-h-[88dvh] grid-cols-1 items-center gap-2 overflow-hidden rounded-xl bg-white p-2 shadow-inner sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)] sm:gap-3 sm:rounded-2xl sm:p-3">
+            <div className="overflow-hidden rounded-2xl sm:rounded-3xl">
               <img
-                src="/home/acm-award-text.jpg"
-                alt="Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
-                className="block h-auto max-h-[30dvh] w-full object-contain sm:max-h-[78dvh]"
-                draggable={false}
-              />
-              <img
-                src="/home/acm-award-photo.jpg"
-                alt="ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage"
-                className="block h-auto max-h-[52dvh] w-full rounded-lg object-contain sm:max-h-[80dvh] sm:rounded-xl"
+                src="/home/acm-award-chronicle.jpg"
+                alt="The ACM Chronicle: Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025"
+                className="block h-auto max-h-[68dvh] w-auto max-w-full object-contain"
                 draggable={false}
               />
             </div>

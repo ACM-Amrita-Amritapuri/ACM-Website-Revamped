@@ -157,10 +157,33 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
 
   const links = activePerson
     ? [
-        { label: "Instagram", href: activePerson.instagram ?? socials.instagram, Icon: Instagram },
-        { label: "LinkedIn", href: activePerson.linkedin ?? socials.linkedin, Icon: Linkedin },
-        { label: "GitHub", href: activePerson.github ?? socials.github, Icon: Github },
-      ]
+        {
+          label: "Instagram",
+          href: activePerson.instagram ?? socials.instagram,
+          isPersonal: Boolean(activePerson.instagram),
+          Icon: Instagram,
+        },
+        {
+          label: "LinkedIn",
+          href: activePerson.linkedin ?? socials.linkedin,
+          isPersonal: Boolean(activePerson.linkedin),
+          Icon: Linkedin,
+        },
+        {
+          label: "GitHub",
+          href: activePerson.github ?? socials.github,
+          isPersonal: Boolean(activePerson.github),
+          Icon: Github,
+        },
+      ].map((item) => ({
+        ...item,
+        ariaLabel: item.isPersonal
+          ? `${activePerson.name} on ${item.label}`
+          : `ACM Amritapuri on ${item.label}`,
+        title: item.isPersonal
+          ? `${activePerson.name} on ${item.label}`
+          : `ACM Amritapuri on ${item.label} (chapter account)`,
+      }))
     : [];
 
   // Album cover & vinyl geometry centered cleanly on wall stage
@@ -416,14 +439,15 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                 <ChevronRight className="h-4 w-4" />
               </button>
               <div className="mx-1 h-4 w-px bg-white/15" aria-hidden="true" />
-              {links.map(({ label, href, Icon }) => (
+              {links.map(({ label, href, ariaLabel, title, isPersonal, Icon }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`${activePerson.name} on ${label}`}
-                  title={label}
+                  aria-label={ariaLabel}
+                  title={title}
+                  data-social-scope={isPersonal ? "member" : "chapter"}
                   className="rw-social !h-9 !w-9"
                   style={{
                     borderColor: `color-mix(in srgb, ${activeColor} 40%, rgba(255,255,255,0.22))`,
@@ -663,7 +687,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                 className="absolute z-20 flex flex-wrap items-center gap-2"
                 style={{
                   left: narrow ? 20 : 32,
-                top: coverTop + coverSize + (narrow ? 22 : 34) - 24,
+                  top: coverTop + coverSize + (narrow ? 22 : 34) - 24,
                 }}
               >
                 <button
@@ -683,14 +707,15 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                   <ChevronRight className="h-4 w-4" />
                 </button>
                 <div className="mx-1 h-4 w-px bg-white/15" aria-hidden="true" />
-                {links.map(({ label, href, Icon }) => (
+                {links.map(({ label, href, ariaLabel, title, isPersonal, Icon }) => (
                   <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`${activePerson.name} on ${label}`}
-                    title={label}
+                    aria-label={ariaLabel}
+                    title={title}
+                    data-social-scope={isPersonal ? "member" : "chapter"}
                     className="rw-social !h-9 !w-9"
                     style={{
                       borderColor: `color-mix(in srgb, ${activeColor} 40%, rgba(255,255,255,0.22))`,

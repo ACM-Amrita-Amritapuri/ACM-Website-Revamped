@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700;800;900&display=swap');
-.vante-track{height:var(--vante-track-h,960svh);position:relative;background:#0a0a0b;color:#f4f1ea;font-family:'Inter Tight',system-ui,sans-serif;isolation:isolate}
-.vante-stage{position:sticky;top:0;height:var(--vante-vp-h,100svh);overflow:hidden;background:#0a0a0b;color:#f4f1ea;-webkit-font-smoothing:antialiased;isolation:isolate}
+.vante-track{height:var(--vante-track-h,960svh);position:relative;background:#0a0a0b;color:#f4f1ea;font-family:'Inter Tight',system-ui,sans-serif;isolation:isolate;touch-action:pan-y}
+.vante-stage{position:sticky;top:0;height:var(--vante-vp-h,100svh);overflow:hidden;background:#0a0a0b;color:#f4f1ea;-webkit-font-smoothing:antialiased;isolation:isolate;touch-action:pan-y}
 .vante-bg-static{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:1;display:none;background:radial-gradient(60% 52% at 14% 24%,rgba(178,46,138,.26),rgba(61,18,97,.56) 46%,transparent 76%),radial-gradient(58% 52% at 86% 78%,rgba(240,173,87,.24),rgba(199,97,31,.42) 44%,transparent 78%),radial-gradient(44% 40% at 82% 20%,rgba(245,216,168,.14),transparent 72%),radial-gradient(44% 40% at 18% 82%,rgba(138,148,219,.12),transparent 72%),#050408}
 .vante-bg-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
 .vante-heading{position:absolute;inset:0;pointer-events:none;z-index:1}.vante-hl{position:absolute;left:0;right:0;font-family:'Abril Fatface',serif;font-weight:400;font-size:clamp(40px,6.7vw,130px);line-height:1;letter-spacing:-.02em;white-space:nowrap;text-align:center;will-change:transform}
@@ -23,6 +23,18 @@
 .vante-card-labels{position:absolute;inset:0;pointer-events:none;z-index:3}.vante-card-label{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:0;background:transparent;width:auto;cursor:default;color:#f4f1ea;font:500 clamp(14px,2vw,28px) "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 18px rgba(0,0,0,.9);opacity:0;transition:opacity .18s ease;}
 
 .vante-card-label[aria-disabled="false"]{pointer-events:auto;cursor:pointer;}.vante-card-label[aria-disabled="false"]:hover{background:rgba(244,241,234,.08);outline:1px solid rgba(244,241,234,.38);outline-offset:-5px;}.vante-card-label:focus-visible{pointer-events:auto;outline:2px solid #f4f1ea;outline-offset:-5px;}
+.vante-card-labels--fallback{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:center;justify-items:center;width:100%;max-width:740px;margin:0 auto;padding:8px 0;pointer-events:auto}
+.vante-card-labels--fallback .vante-card-label{position:static;width:100%;max-width:340px;aspect-ratio:2.1/1.32;opacity:1 !important;pointer-events:auto;cursor:pointer;border:1px solid rgba(244,241,234,.82);border-radius:10px;overflow:hidden;background:#131316}
+.vante-track--fallback{height:auto;min-height:var(--vante-vp-h,100svh)}
+.vante-track--fallback .vante-stage{position:relative;height:auto;min-height:var(--vante-vp-h,100svh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px 20px}
+.vante-track--fallback .vante-bg-static{display:block !important}
+.vante-track--fallback .vante-bg-canvas,.vante-track--fallback .vante-canvas{display:none}
+.vante-track--fallback .vante-heading{position:relative;inset:auto;display:flex;gap:.35em;justify-content:center}
+.vante-track--fallback .vante-hl{position:static;transform:none !important;font-size:clamp(32px,5vw,64px)}
+.vante-track--fallback .vante-hl span{margin:0 !important}
+.vante-fallback-img{width:100%;height:100%;object-fit:cover;display:block}
+.vante-fallback-label{position:absolute;inset:auto 0 0 0;padding:10px 14px;background:linear-gradient(to top,rgba(10,10,11,.92),rgba(10,10,11,.45) 70%,transparent);color:#f4f1ea;font:600 13px/1.2 "IBM Plex Mono",monospace;letter-spacing:.08em;text-align:left;text-transform:uppercase}
+@media(max-width:620px){.vante-card-labels--fallback{grid-template-columns:1fr}}
 .vante-corner-ai{left:-22vw;top:-24vw;background:radial-gradient(circle,#d97706 0%,rgba(217,119,6,.76) 28%,rgba(217,119,6,0) 72%)}
 .vante-corner-web{right:-22vw;top:-24vw;background:radial-gradient(circle,#50c878 0%,rgba(80,200,120,.76) 28%,rgba(80,200,120,0) 72%)}
 .vante-corner-cyber{left:-22vw;bottom:-24vw;background:radial-gradient(circle,#dc2626 0%,rgba(220,38,38,.76) 28%,rgba(220,38,38,0) 72%)}

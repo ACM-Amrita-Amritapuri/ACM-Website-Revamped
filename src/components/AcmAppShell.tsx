@@ -1,6 +1,8 @@
 import { useLocation, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
 import {
+  Suspense,
   createContext,
+  lazy,
   useCallback,
   useContext,
   useEffect,
@@ -10,17 +12,34 @@ import {
   type ReactNode,
 } from "react";
 import { RecordWall } from "@/components/RecordWall";
-import { EventGallery, type GalleryEvent } from "@/components/EventGallery";
+import type { GalleryEvent } from "@/components/EventGallery";
 import { NextbotWarmProvider } from "@/components/NextbotWarmHost";
-import { SigShowcase } from "@/components/SigShowcase";
-import { VanteRibbon } from "@/components/VanteRibbon";
-import { AlumniCinematicGallery } from "@/components/AlumniCinematicGallery";
-import { AlumniYearReel, type AlumniYearCardData } from "@/components/AlumniYearReel";
-import { FacultyExperience } from "@/components/FacultyExperience";
+import type { AlumniYearCardData } from "@/components/AlumniYearReel";
 import { HomeExperience } from "@/components/HomeExperience";
 import { AcmIntroLoader } from "@/components/AcmIntroLoader";
 import { SearchAnimation } from "@/components/SearchAnimation";
 import { FACULTY_DATA } from "@/data/faculty";
+
+const EventGallery = lazy(() =>
+  import("@/components/EventGallery").then((m) => ({ default: m.EventGallery })),
+);
+const SigShowcase = lazy(() =>
+  import("@/components/SigShowcase").then((m) => ({ default: m.SigShowcase })),
+);
+const VanteRibbon = lazy(() =>
+  import("@/components/VanteRibbon").then((m) => ({ default: m.VanteRibbon })),
+);
+const AlumniCinematicGallery = lazy(() =>
+  import("@/components/AlumniCinematicGallery").then((m) => ({
+    default: m.AlumniCinematicGallery,
+  })),
+);
+const AlumniYearReel = lazy(() =>
+  import("@/components/AlumniYearReel").then((m) => ({ default: m.AlumniYearReel })),
+);
+const FacultyExperience = lazy(() =>
+  import("@/components/FacultyExperience").then((m) => ({ default: m.FacultyExperience })),
+);
 import {
   BookOpen,
   Calendar,
@@ -40,7 +59,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type PageId = 
+export type PageId =
   | "home"
   | "about"
   | "events"
@@ -523,245 +542,245 @@ function AppShellView({
   return (
     <NextbotWarmProvider>
       <main className="min-h-screen w-full p-0">
-      {introStage === "search" && <SearchAnimation onComplete={handleSearchComplete} />}
-      {introStage === "logo" && (
-        <AcmIntroLoader onComplete={handleLogoComplete} onLogoCapture={handleLogoCapture} />
-      )}
-      {minimized && (
-        <button
-          type="button"
-          onClick={() => setMinimized(false)}
-          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border bg-card px-5 py-3 text-sm font-medium shadow-xl"
-        >
-          Restore ACM Browser
-        </button>
-      )}
-      <div
-        className={
-          "acm-app-shell flex h-[100dvh] w-full flex-col overflow-hidden bg-card " +
-          (minimized ? "hidden" : "") +
-          (expanded ? " fixed inset-0 z-50" : "")
-        }
-      >
-        <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 backdrop-blur-xl sm:gap-2 sm:px-3">
-          <div className="mr-1 flex shrink-0 gap-1.5 pb-2 sm:mr-2 sm:gap-2">
-            <button
-              type="button"
-              aria-label="Close tab"
-              title="Close"
-              onClick={() => controller.closeTab(current.id)}
-              className="h-3 w-3 rounded-full bg-dot-red hover:opacity-70"
-            />
-            <button
-              type="button"
-              aria-label="Minimize browser"
-              title="Minimize"
-              onClick={() => setMinimized((v) => !v)}
-              className="h-3 w-3 rounded-full bg-dot-yellow hover:opacity-70"
-            />
-            <button
-              type="button"
-              aria-label="Toggle full screen"
-              title="Full screen"
-              onClick={() => setExpanded((v) => !v)}
-              className="h-3 w-3 rounded-full bg-dot-green hover:opacity-70"
-            />
-          </div>
-          <div
-            role="tablist"
-            aria-label="Open tabs"
-            className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto"
+        {introStage === "search" && <SearchAnimation onComplete={handleSearchComplete} />}
+        {introStage === "logo" && (
+          <AcmIntroLoader onComplete={handleLogoComplete} onLogoCapture={handleLogoCapture} />
+        )}
+        {minimized && (
+          <button
+            type="button"
+            onClick={() => setMinimized(false)}
+            className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border bg-card px-5 py-3 text-sm font-medium shadow-xl"
           >
-            {controller.tabs.map((t) => {
-              const p = PAGES[t.page];
-              const on = t.id === controller.activeId && t.page === activePage;
-              const I = p.icon;
-              return (
-                <div
-                  key={t.id}
-                  className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
-                    on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    onClick={() => {
-                      controller.switchTab(t.id);
-                    }}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
-                  >
-                    <I className="h-3.5 w-3.5 shrink-0" />
-                    <span className="flex-1 truncate">{p.title}</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Close ${p.title}`}
-                    onClick={() => controller.closeTab(t.id)}
-                    className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
-                      on
-                        ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100"
-                        : "opacity-0 group-hover:opacity-100"
+            Restore ACM Browser
+          </button>
+        )}
+        <div
+          className={
+            "acm-app-shell flex h-[100dvh] w-full flex-col overflow-hidden bg-card " +
+            (minimized ? "hidden" : "") +
+            (expanded ? " fixed inset-0 z-50" : "")
+          }
+        >
+          <div className="flex items-center gap-1.5 border-b bg-chrome px-2.5 pt-2 backdrop-blur-xl sm:gap-2 sm:px-3">
+            <div className="mr-1 flex shrink-0 gap-1.5 pb-2 sm:mr-2 sm:gap-2">
+              <button
+                type="button"
+                aria-label="Close tab"
+                title="Close"
+                onClick={() => controller.closeTab(current.id)}
+                className="h-3 w-3 rounded-full bg-dot-red hover:opacity-70"
+              />
+              <button
+                type="button"
+                aria-label="Minimize browser"
+                title="Minimize"
+                onClick={() => setMinimized((v) => !v)}
+                className="h-3 w-3 rounded-full bg-dot-yellow hover:opacity-70"
+              />
+              <button
+                type="button"
+                aria-label="Toggle full screen"
+                title="Full screen"
+                onClick={() => setExpanded((v) => !v)}
+                className="h-3 w-3 rounded-full bg-dot-green hover:opacity-70"
+              />
+            </div>
+            <div
+              role="tablist"
+              aria-label="Open tabs"
+              className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto"
+            >
+              {controller.tabs.map((t) => {
+                const p = PAGES[t.page];
+                const on = t.id === controller.activeId && t.page === activePage;
+                const I = p.icon;
+                return (
+                  <div
+                    key={t.id}
+                    className={`tab-enter group flex min-w-[96px] max-w-[180px] shrink-0 items-center gap-1 rounded-t-lg pr-1.5 text-xs font-medium transition-colors sm:min-w-[120px] sm:max-w-[200px] ${
+                      on ? "bg-card text-foreground" : "text-chrome-foreground hover:bg-tab"
                     }`}
                   >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              );
-            })}
-            <button
-              type="button"
-              aria-label="New tab"
-              onClick={controller.openNewTab}
-              className="mb-1 shrink-0 rounded-full p-1 text-chrome-foreground hover:bg-tab"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-        <div ref={navToolbarRef} className="relative z-30 shrink-0 border-b bg-card">
-          <div className="flex items-center gap-2 px-2.5 py-2 text-sm sm:gap-3 sm:px-4">
-            <div className="flex shrink-0 gap-0.5 text-muted-foreground sm:gap-1">
-              <button
-                type="button"
-                aria-label="Back"
-                onClick={controller.goBack}
-                className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:p-0.5"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Forward"
-                onClick={controller.goForward}
-                className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:p-0.5"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="Reload"
-                onClick={controller.reload}
-                className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:ml-0.5 sm:p-0.5"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-              </button>
-            </div>
-            <div className="mx-auto flex min-w-0 flex-1 max-w-md items-center justify-center gap-1.5 rounded-lg bg-secondary px-2.5 py-1 text-xs text-muted-foreground sm:px-4">
-              <Lock className="h-3 w-3 shrink-0" />
-              <span className="truncate">{PAGES[activePage].url}</span>
-            </div>
-            <nav
-              aria-label="Primary navigation"
-              className="hidden shrink-0 items-center gap-1 lg:flex"
-            >
-              {(Object.keys(PAGES) as PageId[])
-                .filter((k) => !k.startsWith("sig-"))
-                .map((k) => {
-                  const isActive = activePage === k;
-                  return (
                     <button
-                      key={k}
                       type="button"
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={() => controller.openPage(k)}
-                      className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors ${
-                        isActive
-                          ? "bg-secondary font-medium text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => {
+                        controller.switchTab(t.id);
+                      }}
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1.5 pl-2.5 text-left outline-none sm:gap-2 sm:pl-3"
+                    >
+                      <I className="h-3.5 w-3.5 shrink-0" />
+                      <span className="flex-1 truncate">{p.title}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Close ${p.title}`}
+                      onClick={() => controller.closeTab(t.id)}
+                      className={`rounded-full p-0.5 transition-opacity hover:bg-muted focus-visible:opacity-100 ${
+                        on
+                          ? "opacity-75 sm:opacity-0 sm:group-hover:opacity-100"
+                          : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      {PAGES[k].title}
+                      <X className="h-3 w-3" />
                     </button>
-                  );
-                })}
-            </nav>
-            <div className="flex shrink-0 items-center gap-1.5">
+                  </div>
+                );
+              })}
               <button
                 type="button"
-                onClick={() => setDark((value) => !value)}
-                aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-                title={dark ? "Switch to light mode" : "Switch to dark mode"}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:bg-accent"
+                aria-label="New tab"
+                onClick={controller.openNewTab}
+                className="mb-1 shrink-0 rounded-full p-1 text-chrome-foreground hover:bg-tab"
               >
-                {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-primary-nav"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-foreground transition-colors hover:bg-accent lg:hidden"
-              >
-                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                <Plus className="h-4 w-4" />
               </button>
             </div>
           </div>
-
-          <div
-            id="mobile-primary-nav"
-            aria-hidden={!mobileMenuOpen}
-            className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out lg:hidden ${
-              mobileMenuOpen
-                ? "grid-rows-[1fr] border-t border-border opacity-100"
-                : "pointer-events-none grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
+          <div ref={navToolbarRef} className="relative z-30 shrink-0 border-b bg-card">
+            <div className="flex items-center gap-2 px-2.5 py-2 text-sm sm:gap-3 sm:px-4">
+              <div className="flex shrink-0 gap-0.5 text-muted-foreground sm:gap-1">
+                <button
+                  type="button"
+                  aria-label="Back"
+                  onClick={controller.goBack}
+                  className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:p-0.5"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Forward"
+                  onClick={controller.goForward}
+                  className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:p-0.5"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Reload"
+                  onClick={controller.reload}
+                  className="rounded p-1 transition-colors hover:bg-secondary hover:text-foreground sm:ml-0.5 sm:p-0.5"
+                >
+                  <RotateCw className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="mx-auto flex min-w-0 flex-1 max-w-md items-center justify-center gap-1.5 rounded-lg bg-secondary px-2.5 py-1 text-xs text-muted-foreground sm:px-4">
+                <Lock className="h-3 w-3 shrink-0" />
+                <span className="truncate">{PAGES[activePage].url}</span>
+              </div>
               <nav
-                aria-label="Mobile navigation"
-                className="grid grid-cols-2 gap-1.5 bg-card/95 p-3 backdrop-blur-xl sm:grid-cols-3"
+                aria-label="Primary navigation"
+                className="hidden shrink-0 items-center gap-1 lg:flex"
               >
                 {(Object.keys(PAGES) as PageId[])
                   .filter((k) => !k.startsWith("sig-"))
                   .map((k) => {
-                    const p = PAGES[k];
-                    const Icon = p.icon;
                     const isActive = activePage === k;
                     return (
                       <button
                         key={k}
                         type="button"
-                        tabIndex={mobileMenuOpen ? 0 : -1}
                         aria-current={isActive ? "page" : undefined}
-                        onClick={() => {
-                          controller.openPage(k);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                        onClick={() => controller.openPage(k)}
+                        className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs transition-colors ${
                           isActive
-                            ? "border-primary/40 bg-secondary text-foreground"
-                            : "border-transparent text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+                            ? "bg-secondary font-medium text-foreground"
+                            : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                        <span className="truncate">{p.title}</span>
+                        {PAGES[k].title}
                       </button>
                     );
                   })}
               </nav>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDark((value) => !value)}
+                  aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+                  title={dark ? "Switch to light mode" : "Switch to dark mode"}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:bg-accent"
+                >
+                  {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((v) => !v)}
+                  aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-primary-nav"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-foreground transition-colors hover:bg-accent lg:hidden"
+                >
+                  {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="mobile-primary-nav"
+              aria-hidden={!mobileMenuOpen}
+              className={`grid transition-[grid-template-rows,opacity] duration-250 ease-out lg:hidden ${
+                mobileMenuOpen
+                  ? "grid-rows-[1fr] border-t border-border opacity-100"
+                  : "pointer-events-none grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <nav
+                  aria-label="Mobile navigation"
+                  className="grid grid-cols-2 gap-1.5 bg-card/95 p-3 backdrop-blur-xl sm:grid-cols-3"
+                >
+                  {(Object.keys(PAGES) as PageId[])
+                    .filter((k) => !k.startsWith("sig-"))
+                    .map((k) => {
+                      const p = PAGES[k];
+                      const Icon = p.icon;
+                      const isActive = activePage === k;
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          tabIndex={mobileMenuOpen ? 0 : -1}
+                          aria-current={isActive ? "page" : undefined}
+                          onClick={() => {
+                            controller.openPage(k);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs font-medium transition-colors ${
+                            isActive
+                              ? "border-primary/40 bg-secondary text-foreground"
+                              : "border-transparent text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span className="truncate">{p.title}</span>
+                        </button>
+                      );
+                    })}
+                </nav>
+              </div>
             </div>
           </div>
+          <div
+            ref={scrollerRef}
+            key={`${current.id}-${activePage}-${controller.reloadKey}`}
+            className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
+          >
+            <Page
+              page={activePage}
+              L={L}
+              open={controller.openPage}
+              startParticleMorph={startParticleMorph}
+              carriedLogoSnapshot={carriedLogoSnapshot}
+              showHomePopup={introStage === "done" && !homePopupDismissed}
+              onDismissHomePopup={() => setHomePopupDismissed(true)}
+            />
+          </div>
         </div>
-        <div
-          ref={scrollerRef}
-          key={`${current.id}-${activePage}-${controller.reloadKey}`}
-          className="tab-enter relative flex-1 overflow-y-auto overflow-x-hidden"
-        >
-          <Page
-            page={activePage}
-            L={L}
-            open={controller.openPage}
-            startParticleMorph={startParticleMorph}
-            carriedLogoSnapshot={carriedLogoSnapshot}
-            showHomePopup={introStage === "done" && !homePopupDismissed}
-            onDismissHomePopup={() => setHomePopupDismissed(true)}
-          />
-        </div>
-      </div>
-    </main>
+      </main>
     </NextbotWarmProvider>
   );
 }
@@ -775,6 +794,9 @@ type Person = {
   photoPosition?: string;
   photoScale?: number;
   photoOrigin?: string;
+  instagram?: string;
+  linkedin?: string;
+  github?: string;
 };
 const P = (name: string, role: string, photo: string, area?: string): Person =>
   area ? { name, role, photo, area } : { name, role, photo };
@@ -782,7 +804,7 @@ const P = (name: string, role: string, photo: string, area?: string): Person =>
 const STATS = [
   ["08", "Hackathon awards"],
   ["100+", "Projects shipped"],
-  ["26", "Events hosted"],
+  ["08", "Events hosted"],
   ["08", "Research papers"],
 ] as const;
 const GOALS = [
@@ -887,78 +909,152 @@ const EVENTS: GalleryEvent[] = [
     text: "An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.",
     tags: ["Ideation", "Innovation", "Collaboration"],
     image: "/events/ideathon-auditorium.webp",
+    images: ["/events/ideathon-auditorium.webp", "/events/ideathon-team.webp"],
     aspect: 400 / 382,
     tone: "#3A3550",
   },
   {
-    year: "2025–2026",
-    title: "ACM Ideathon",
-    type: "Ideation & Innovation Event",
-    date: "2025–2026",
-    format: "Collaborative ideation",
-    audience: "Students",
-    text: "An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.",
-    tags: ["Ideation", "Innovation", "Collaboration"],
-    image: "/events/ideathon-team.webp",
-    aspect: 480 / 365,
-    tone: "#3A3550",
+    ...ANNUAL_EVENT_2026,
+    image: "/events/acm-annual-event-2026-1.jpg",
+    images: [
+      "/events/acm-annual-event-2026-1.jpg",
+      "/events/acm-annual-event-2026-2.jpg",
+      "/events/acm-annual-event-2026-3.jpg",
+      "/events/acm-annual-event-2026-4.jpg",
+      "/events/acm-annual-event-2026-5.jpg",
+    ],
+    aspect: 573 / 777,
   },
-  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-1.jpg", aspect: 573 / 777 },
-  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-2.jpg", aspect: 1024 / 564 },
-  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-3.jpg", aspect: 903 / 697 },
-  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-4.jpg", aspect: 930 / 702 },
-  { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-5.jpg", aspect: 932 / 695 },
   {
     ...ACTIVE_DIRECTORY_WORKSHOP,
     image: "/events/active-directory-workshop-1.jpg",
+    images: [
+      "/events/active-directory-workshop-1.jpg",
+      "/events/active-directory-workshop-2.jpg",
+      "/events/active-directory-workshop-3.jpg",
+    ],
     aspect: 941 / 687,
   },
   {
-    ...ACTIVE_DIRECTORY_WORKSHOP,
-    image: "/events/active-directory-workshop-2.jpg",
-    aspect: 597 / 771,
+    ...AGENTIC_AI_WORKSHOP,
+    image: "/events/agentic-ai-workshop-1.jpg",
+    images: ["/events/agentic-ai-workshop-1.jpg", "/events/agentic-ai-workshop-2.jpg"],
+    aspect: 1024 / 560,
   },
   {
-    ...ACTIVE_DIRECTORY_WORKSHOP,
-    image: "/events/active-directory-workshop-3.jpg",
-    aspect: 938 / 697,
+    ...BRIDGE_COURSE_2_0,
+    image: "/events/bridge-course-2-0-1.jpg",
+    images: [
+      "/events/bridge-course-2-0-1.jpg",
+      "/events/bridge-course-2-0-2.jpg",
+      "/events/bridge-course-2-0-3.jpg",
+      "/events/bridge-course-2-0-4.jpg",
+      "/events/bridge-course-2-0-5.jpg",
+    ],
+    aspect: 1024 / 586,
   },
-  { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-1.jpg", aspect: 1024 / 560 },
-  { ...AGENTIC_AI_WORKSHOP, image: "/events/agentic-ai-workshop-2.jpg", aspect: 1024 / 456 },
-  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-1.jpg", aspect: 1024 / 586 },
-  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-2.jpg", aspect: 1024 / 582 },
-  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-3.jpg", aspect: 1024 / 761 },
-  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-4.jpg", aspect: 1024 / 762 },
-  { ...BRIDGE_COURSE_2_0, image: "/events/bridge-course-2-0-5.jpg", aspect: 1024 / 760 },
-  { ...CYBER_TRENDS, image: "/events/cyber-trends-1.jpg", aspect: 1024 / 740 },
-  { ...CYBER_TRENDS, image: "/events/cyber-trends-2.jpg", aspect: 1024 / 753 },
-  { ...DEBUGGING_SESSION, image: "/events/debugging-session-1.jpg", aspect: 593 / 735 },
-  { ...DEBUGGING_SESSION, image: "/events/debugging-session-2.jpg", aspect: 1024 / 690 },
-  { ...EPOCHON_2_0, image: "/events/epochon-2-0-1.jpg", aspect: 1024 / 676 },
-  { ...EPOCHON_2_0, image: "/events/epochon-2-0-2.jpg", aspect: 1024 / 669 },
-  { ...EPOCHON_2_0, image: "/events/epochon-2-0-3.jpg", aspect: 1024 / 650 },
-  { ...EPOCHON_2_0, image: "/events/epochon-2-0-4.jpg", aspect: 1024 / 766 },
-  { ...EPOCHON_2_0, image: "/events/epochon-2-0-5.jpg", aspect: 1024 / 759 },
+  {
+    ...CYBER_TRENDS,
+    image: "/events/cyber-trends-1.jpg",
+    images: ["/events/cyber-trends-1.jpg", "/events/cyber-trends-2.jpg"],
+    aspect: 1024 / 740,
+  },
+  {
+    ...DEBUGGING_SESSION,
+    image: "/events/debugging-session-1.jpg",
+    images: ["/events/debugging-session-1.jpg", "/events/debugging-session-2.jpg"],
+    aspect: 593 / 735,
+  },
+  {
+    ...EPOCHON_2_0,
+    image: "/events/epochon-2-0-1.jpg",
+    images: [
+      "/events/epochon-2-0-1.jpg",
+      "/events/epochon-2-0-2.jpg",
+      "/events/epochon-2-0-3.jpg",
+      "/events/epochon-2-0-4.jpg",
+      "/events/epochon-2-0-5.jpg",
+    ],
+    aspect: 1024 / 676,
+  },
 ];
 const CORE: Person[] = [
-  { ...P("Anaswara A", "Chair", "anashwara", "Core Committee"), photoPosition: "50% 15%" },
-  P("Sanjay", "Vice Chair", "sanjay", "SIG AI"),
-  P("Nishanth", "Vice Chair", "nishanth", "SIG AI"),
+  {
+    ...P("Anaswara A", "Chair", "anashwara", "Core Committee"),
+    photoPosition: "50% 15%",
+    instagram: "https://www.instagram.com/anaswara_ani1?igsh=MXU5NWRranN1bXc5MQ==",
+    linkedin: "https://www.linkedin.com/in/anaswara-anil-2403b3282/",
+    github: "https://github.com/Atrnl",
+  },
+  {
+    ...P("Sanjay", "Vice Chair", "sanjay", "SIG AI"),
+    instagram: "https://www.instagram.com/__sanjay_hs?igsh=MWFzMXRnODhsbzFwOA==",
+    linkedin:
+      "https://www.linkedin.com/in/sanjay-viswakarma-hs?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/ima-a",
+  },
+  {
+    ...P("Nishanth", "Vice Chair", "nishanth", "SIG AI"),
+    instagram: "https://www.instagram.com/nishanth_1812/",
+    linkedin: "https://www.linkedin.com/in/nishanthdevabathini/",
+    github: "https://github.com/Nishanth1812",
+  },
   P("Sreelaya", "Secretary", "sreelaya", "Core Committee"),
-  P("Punit", "Treasurer & SIG AI Lead", "punit", "SIG AI"),
+  {
+    ...P("Punit", "Treasurer & SIG AI Lead", "punit", "SIG AI"),
+    instagram: "https://www.instagram.com/punit_279_/",
+    linkedin: "https://www.linkedin.com/in/punit-raveendran-805407321",
+    github: "https://github.com/PunitRaveendran",
+  },
   {
     ...P("Sai Anand", "Web Master", "/team/sai-anand.jpg", "SIG Web & App"),
     photoPosition: "100% 80%",
     photoScale: 1.38,
     photoOrigin: "98% 56%",
+    instagram: "https://www.instagram.com/saianand.petluri?igsh=MTR3dXczYTNweTBldw==",
+    linkedin:
+      "https://www.linkedin.com/in/sai-anand-petluri-50194b333?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/Anand9876",
   },
-  P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
-  P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
-  P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.jpg", "SIG Glitch"),
-  P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.jpg", "SIG AI"),
+  {
+    ...P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
+    linkedin: "https://www.linkedin.com/in/anirudh05suresh",
+    github: "https://github.com/Anirudh05bit",
+  },
+  {
+    ...P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
+    instagram: "https://www.instagram.com/verum_semin?igsh=OGZ2M3l1YTZlMGxk",
+    linkedin:
+      "https://www.linkedin.com/in/semin-achankunju-2536582ba?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/smnachankunju",
+  },
+  {
+    ...P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.jpg", "SIG Glitch"),
+    instagram: "https://www.instagram.com/parth.forgot.what.you.said?lqvp=MXAxamxtMGoyODQ5bA==",
+    linkedin:
+      "https://www.linkedin.com/in/parth-bajad-422609359?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/Ace72-stack",
+  },
+  {
+    ...P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.jpg", "SIG AI"),
+    instagram: "https://www.instagram.com/mohithzz_07/",
+    linkedin:
+      "https://www.linkedin.com/in/mohith-dande-01b58a371?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/Mohith1-stack",
+  },
   P("Gowri Menon", "Web & App Co-Lead", "/team/web-gowri-menon.jpg", "SIG Web & App"),
-  P("Poonguzhali", "Cyber Co-Lead", "/team/poonguzhaly.webp", "SIG Cyber"),
-  P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
+  {
+    ...P("Poonguzhali", "Cyber Co-Lead", "/team/poonguzhaly.webp", "SIG Cyber"),
+    instagram: "https://www.instagram.com/kuzhalikathiravan/",
+    linkedin:
+      "https://www.linkedin.com/in/poonguzhali-k-8804b9401?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/poonguzhali20",
+  },
+  {
+    ...P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
+    instagram: "https://www.instagram.com/rajmohith_007/",
+    github: "https://github.com/rajmohith-reddy",
+  },
   P("Tenisha", "Cyber Core Member", "tenisha", "SIG Cyber"),
 ];
 const CLUB_SOCIALS = {
@@ -990,6 +1086,10 @@ const ALUMNI: Record<string, Person[]> = {
     {
       ...P("Karthik Kishor", "Alumni Member", "/team/karthik-kishor.jpg"),
       photoPosition: "55% 15%",
+    },
+    {
+      ...P("Karthik R S", "Alumni Member", "/team/karthik-rs.jpg"),
+      photoPosition: "50% 15%",
     },
   ],
   "2024-25": [
@@ -1073,14 +1173,44 @@ function Page({
         />
       );
     case "about":
-      return <VanteRibbon onNavigate={open} />;
+      return (
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+              Loading…
+            </div>
+          }
+        >
+          <VanteRibbon onNavigate={open} />
+        </Suspense>
+      );
     case "sig-ai":
     case "sig-web":
     case "sig-cyber":
     case "sig-glitch":
-      return <SigShowcase id={page} onOpen={open} onBack={() => open("about")} />;
+      return (
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+              Loading…
+            </div>
+          }
+        >
+          <SigShowcase id={page} onOpen={open} onBack={() => open("about")} />
+        </Suspense>
+      );
     case "events":
-      return <EventGallery events={EVENTS} />;
+      return (
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+              Loading…
+            </div>
+          }
+        >
+          <EventGallery events={EVENTS} />
+        </Suspense>
+      );
     case "team":
       return (
         <div className="team-page flex min-h-full flex-col overflow-x-hidden md:h-full md:overflow-hidden">
@@ -1094,9 +1224,29 @@ function Page({
         </div>
       );
     case "faculty":
-      return <FacultyExperience />;
+      return (
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+              Loading…
+            </div>
+          }
+        >
+          <FacultyExperience />
+        </Suspense>
+      );
     case "alumni":
-      return <AlumniPage />;
+      return (
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+              Loading…
+            </div>
+          }
+        >
+          <AlumniPage />
+        </Suspense>
+      );
   }
 }
 

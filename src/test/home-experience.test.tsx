@@ -605,22 +605,14 @@ describe("HomeExperience particle morph, progressive ACM logo, slideshow, and di
 
     const card = dialog.lastElementChild as HTMLElement;
     expect(card.className).toContain("acm-popup-pop");
-    expect(card.className).toContain("max-w-[min(94vw,1120px)]");
+    expect(card.className).toContain("max-w-[min(86vw,720px)]");
 
-    const layoutGrid = card.lastElementChild as HTMLElement;
-    expect(layoutGrid.className).toContain("sm:grid-cols-[minmax(0,0.34fr)_minmax(0,0.66fr)]");
-
-    const textImg = screen.getByAltText(
-      /Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025/i,
+    const chronicleImg = screen.getByAltText(
+      /The ACM Chronicle: Proud Moment for ACM Amritapuri Team for winning the ACM India Outstanding Chapter Activities Award 2025/i,
     );
-    const photoImg = screen.getByAltText(
-      /ACM Amritapuri team receiving the ACM India Outstanding Chapter Activities Award 2025 on stage/i,
-    );
-    expect(textImg).toHaveAttribute("src", "/home/acm-award-text.jpg");
-    expect(photoImg).toHaveAttribute("src", "/home/acm-award-photo.jpg");
-    expect(textImg.className).toContain("object-contain");
-    expect(photoImg.className).toContain("object-contain");
-    expect(photoImg.className).toContain("sm:max-h-[80dvh]");
+    expect(chronicleImg).toHaveAttribute("src", "/home/acm-award-chronicle.jpg");
+    expect(chronicleImg.className).toContain("object-contain");
+    expect(chronicleImg.className).toContain("max-h-[68dvh]");
     expect(photoImg.style.objectPosition).toBe("");
     expect(photoImg.style.transform).toBe("");
     expect(screen.queryByText(/Chapter Recognition/i)).not.toBeInTheDocument();
