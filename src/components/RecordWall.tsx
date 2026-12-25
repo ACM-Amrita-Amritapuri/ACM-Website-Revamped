@@ -78,6 +78,12 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     };
   }, []);
 
+  // Fetch every portrait up front so switching members never waits on the network.
+  const photoList = people.map((p) => p.photo).join("\n");
+  useEffect(() => {
+    for (const src of photoList.split("\n")) new Image().src = src;
+  }, [photoList]);
+
   // Trigger clean exit layer animation when switching members
   useEffect(() => {
     if (prevIdxRef.current !== activeIdx) {

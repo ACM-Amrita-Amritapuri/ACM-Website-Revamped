@@ -74,6 +74,27 @@ describe("Core Team page", () => {
     expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
   });
 
+  it("downloads every portrait when the page opens, before any member is picked", async () => {
+    const requested: string[] = [];
+    vi.stubGlobal(
+      "Image",
+      class {
+        set src(value: string) {
+          requested.push(value);
+        }
+      },
+    );
+    const IndexComp = Route.options.component!;
+    render(<IndexComp />);
+
+    fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
+    await screen.findByRole("button", { name: /Anaswara A's record/i }, { timeout: 5000 });
+
+    expect(requested).toContain("/team/sreelaya.webp");
+    expect(requested).toContain("/team/tenisha.webp");
+    expect(requested).toContain("/team/ai-mohith.webp");
+  });
+
   it("includes Anirudh and Gowri in the Core Team cards", async () => {
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
