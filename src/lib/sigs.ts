@@ -367,7 +367,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       { name: "Koushik", tier: "Member", photo: "/team/ai-koushik.webp" },
       { name: "Govardhan", tier: "Member", photo: "/team/ai-govardhan.webp" },
       { name: "Mehrin", tier: "Member", photo: "/team/ai-mehrin.webp" },
-      { name: "Amrutha Tsavatapallo", tier: "Member", photo: "/team/ai-amrutha.webp" },
+      { name: "Amrutha Tsavatapalli", tier: "Member", photo: "/team/ai-amrutha.webp" },
       { name: "S. Jayachandrahasan", tier: "Member", photo: "/team/ai-jayachandrahasan.webp" },
       { name: "Ragini Gupta", tier: "Member", photo: "/team/ai-ragini.webp" },
       { name: "Anusree", tier: "Member", photo: "/team/ai-anusree.webp" },
