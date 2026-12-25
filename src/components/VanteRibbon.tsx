@@ -3,6 +3,7 @@ import * as THREE from "three";
 import "./VanteRibbon.css";
 import { SIG_GROUPS } from "@/lib/sigs";
 import { prefetchNextbotAssets } from "@/lib/splineNextbot";
+import { useWarmNextbot } from "@/components/NextbotWarmHost";
 import {
   createSigLiquidBackground,
   type SigLiquidBackgroundController,
@@ -30,6 +31,7 @@ export function VanteRibbon({
 }: {
   onNavigate: (page: (typeof SIG_GROUPS)[number]["id"]) => void;
 }) {
+  useWarmNextbot();
   const track = useRef<HTMLDivElement>(null),
     stage = useRef<HTMLElement>(null),
     bgStatic = useRef<HTMLDivElement>(null),
