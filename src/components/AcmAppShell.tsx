@@ -6,6 +6,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -524,9 +525,25 @@ type IntroStage = "search" | "logo" | "done";
 
 let hasCompletedIntroInPageLifecycle = false;
 
+// Also read by the inline script in __root.tsx, which hides the server-rendered intro on reload.
+const INTRO_SEEN_KEY = "acm-intro-seen";
+
+function introSeenThisVisit() {
+  try {
+    return window.sessionStorage.getItem(INTRO_SEEN_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Resets intro playback state for unit/integration tests. */
 export function resetIntroLoaderStateForTests() {
   hasCompletedIntroInPageLifecycle = false;
+  try {
+    window.sessionStorage.removeItem(INTRO_SEEN_KEY);
+  } catch {
+    // Storage may be blocked or unavailable
+  }
 }
 
 function AppShellView({
@@ -583,9 +600,16 @@ function AppShellView({
   const [carriedLogoSnapshot, setCarriedLogoSnapshot] = useState<HTMLCanvasElement | null>(null);
   const [homePopupDismissed, setHomePopupDismissed] = useState(false);
 
+  // The intro plays once per visit. The server cannot know this, so it is checked after hydration.
+  useLayoutEffect(() => {
+    if (!introSeenThisVisit()) return;
+    hasCompletedIntroInPageLifecycle = true;
+    setIntroStage("done");
+  }, []);
+
   // Preload Three.js during Stage 1 SearchAnimation so Stage 2 3D intro starts without delay
   useEffect(() => {
-    if (introStage === "search") {
+    if (introStage === "search" && !introSeenThisVisit()) {
       void preloadIntroThree().catch(() => {});
     }
   }, [introStage]);
@@ -615,6 +639,11 @@ function AppShellView({
 
   const handleLogoComplete = useCallback(() => {
     hasCompletedIntroInPageLifecycle = true;
+    try {
+      window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // Storage may be blocked or unavailable; the intro then replays on reload
+    }
     setStartParticleMorph(true);
     setIntroStage("done");
   }, []);

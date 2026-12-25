@@ -1,5 +1,10 @@
 /* Dedicated SearchAnimation styles reusing project theme tokens (--background, --foreground, --primary, etc.) */
 
+/* Already watched this visit: keep the server-rendered overlay from flashing before hydration. */
+.acm-intro-seen .acm-search-stage {
+  display: none;
+}
+
 .acm-search-stage {
   font-family: var(--font-sans);
   font-weight: 500;

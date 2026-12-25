@@ -131,7 +131,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('acm-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}}catch(e){}",
+              "try{var t=localStorage.getItem('acm-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}}catch(e){}try{if(sessionStorage.getItem('acm-intro-seen'))document.documentElement.classList.add('acm-intro-seen');}catch(e){}",
           }}
         />
       </head>
