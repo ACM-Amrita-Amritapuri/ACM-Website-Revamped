@@ -84,10 +84,18 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
     };
   }, []);
 
-  // Fetch every portrait up front so switching members never waits on the network.
+  // Fetch the other portraits once the visible one is in, so they never compete with it.
   const photoList = people.map((p) => p.photo).join("\n");
   useEffect(() => {
-    for (const src of photoList.split("\n")) new Image().src = src;
+    const [first = "", ...rest] = new Set(photoList.split("\n"));
+    const visible = new Image();
+    visible.onload = visible.onerror = () => {
+      for (const src of rest) new Image().src = src;
+    };
+    visible.src = first;
+    return () => {
+      visible.onload = visible.onerror = null;
+    };
   }, [photoList]);
 
   // Trigger clean exit layer animation when switching members
@@ -139,8 +147,14 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
   const fullName = activePerson?.name ?? "";
   const [typedCount, setTypedCount] = useState(0);
 
+  // The first member appears at once; typing and slow entrances start with the first switch.
+  const [switched, setSwitched] = useState(false);
+  if (!switched && activeIdx !== 0) setSwitched(true);
+  const shownCount = switched ? typedCount : fullName.length;
+
   // Typing reveal for the member's name synced with the left banner slide
   useEffect(() => {
+    if (!switched) return;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,7 +170,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
       if (count >= fullName.length) window.clearInterval(id);
     }, 180);
     return () => window.clearInterval(id);
-  }, [activeIdx, fullName]);
+  }, [activeIdx, fullName, switched]);
 
   const activeColor = spineColor(activeIdx);
   const darkBanner = isDark(activeColor);
@@ -224,6 +238,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
         ref={root}
         tabIndex={0}
         aria-label="Core team record shelf"
+        data-first-view={!switched || undefined}
         className="rw relative flex flex-1 min-h-[440px] flex-col justify-between overflow-hidden bg-[#07090f] outline-none"
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") {
@@ -342,8 +357,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                     className="text-lg font-extrabold uppercase leading-[0.98] tracking-tight"
                     style={{ overflowWrap: "anywhere" }}
                   >
-                    <span>{fullName.slice(0, typedCount)}</span>
-                    {typedCount < fullName.length && (
+                    <span>{fullName.slice(0, shownCount)}</span>
+                    {shownCount < fullName.length && (
                       <span
                         className="rw-caret ml-0.5 inline-block h-[0.82em] w-[2px] align-baseline"
                         style={{ background: bannerFg }}
@@ -515,6 +530,7 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
       ref={root}
       tabIndex={0}
       aria-label="Core team record shelf"
+      data-first-view={!switched || undefined}
       className="rw relative flex-1 min-h-0 overflow-hidden outline-none"
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") {
@@ -677,8 +693,8 @@ export function RecordWall({ people, socials }: { people: WallPerson[]; socials:
                       overflowWrap: "anywhere",
                     }}
                   >
-                    <span>{fullName.slice(0, typedCount)}</span>
-                    {typedCount < fullName.length && (
+                    <span>{fullName.slice(0, shownCount)}</span>
+                    {shownCount < fullName.length && (
                       <span
                         className="rw-caret ml-0.5 inline-block h-[0.82em] w-[2px] align-baseline"
                         style={{ background: bannerFg }}

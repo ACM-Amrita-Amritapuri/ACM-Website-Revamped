@@ -354,6 +354,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       { name: "Mohith Dande", tier: "Core", role: "AI Co-Lead", photo: "/team/ai-mohith.webp" },
       { name: "Sanjay", tier: "Core", role: "Vice Chair", photo: "/team/sanjay.webp" },
       { name: "Nishanth D", tier: "Core", role: "ACM Vice-Chair", photo: "/team/nishanth.webp" },
+      { name: "Sreelaya", tier: "Core", role: "Secretary", photo: "/team/sreelaya.webp" },
       { name: "Nandana", tier: "Member", photo: "/team/ai-nandana.webp" },
       { name: "Nitish", tier: "Member", photo: "/team/ai-nitish.webp" },
       { name: "Sanjana", tier: "Member", photo: "/team/ai-sanjana.webp" },
@@ -813,6 +814,13 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     members: [
       { name: "Semin", tier: "Core", role: "Cyber Lead" },
       { name: "Poonguzhali", tier: "Core", role: "Cyber Co-Lead" },
+      {
+        name: "Anaswara A",
+        tier: "Core",
+        role: "Chair",
+        photo: "/team/anashwara.webp",
+        photoPosition: "50% 15%",
+      },
       { name: "Tenisha", tier: "Core", role: "Core Member", photo: "/team/cyber-tenisha.webp" },
       { name: "Rajmohith", tier: "Core", role: "Core Member", photo: "/team/rajmohith.webp" },
       {

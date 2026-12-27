@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route } from "@/routes/index";
@@ -74,25 +75,69 @@ describe("Core Team page", () => {
     expect(screen.getByText("Vice Chair", { selector: ".rw-mono" })).toBeInTheDocument();
   });
 
-  it("downloads every portrait when the page opens, before any member is picked", async () => {
-    const requested: string[] = [];
+  async function openWithStubbedImages() {
+    const images: { src: string; onload: (() => void) | null; onerror: (() => void) | null }[] = [];
     vi.stubGlobal(
       "Image",
       class {
-        set src(value: string) {
-          requested.push(value);
+        src = "";
+        onload = null;
+        onerror = null;
+        constructor() {
+          images.push(this);
         }
       },
     );
     const IndexComp = Route.options.component!;
     render(<IndexComp />);
-
     fireEvent.click(screen.getByRole("link", { name: "Core Team" }));
     await screen.findByRole("button", { name: /Anaswara A's record/i }, { timeout: 5000 });
+    return images;
+  }
 
-    expect(requested).toContain("/team/sreelaya.webp");
-    expect(requested).toContain("/team/tenisha.webp");
-    expect(requested).toContain("/team/ai-mohith.webp");
+  it.each(["onload", "onerror"] as const)(
+    "fetches the visible portrait first and the rest after its %s",
+    async (event) => {
+      const images = await openWithStubbedImages();
+      expect(images.map((i) => i.src)).toEqual(["/team/anashwara.webp"]);
+
+      images[0]![event]!();
+
+      const requested = images.map((i) => i.src);
+      expect(requested).toContain("/team/sreelaya.webp");
+      expect(requested).toContain("/team/tenisha.webp");
+      expect(requested).toContain("/team/ai-mohith.webp");
+      expect(new Set(requested).size).toBe(requested.length);
+    },
+  );
+
+  it("lists each member once, with a light .webp portrait", async () => {
+    const images = await openWithStubbedImages();
+    images[0]!.onload!();
+
+    const spines = screen
+      .getAllByRole("button")
+      .map((b) => b.getAttribute("aria-label"))
+      .filter((label) => label && /, /.test(label));
+    expect(spines).toHaveLength(14);
+    expect(new Set(spines).size).toBe(14);
+
+    for (const { src } of images) {
+      expect(src).toMatch(/\.webp$/);
+      expect(statSync(`public${src}`).size, src).toBeLessThan(100_000);
+    }
+  });
+
+  it("shows the first name at once and types names only after switching", async () => {
+    await openWithStubbedImages();
+    const name = () => document.querySelector("h2")?.textContent;
+    expect(name()).toBe("Anaswara A");
+
+    fireEvent.click(screen.getByRole("button", { name: "Sanjay, Vice Chair" }));
+    expect(name()).not.toContain("Sanjay");
+
+    fireEvent.click(screen.getByRole("button", { name: "Anaswara A, Chair" }));
+    expect(name()).not.toContain("Anaswara A");
   });
 
   it.each([
