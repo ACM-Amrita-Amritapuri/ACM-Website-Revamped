@@ -814,7 +814,13 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     members: [
       { name: "Semin", tier: "Core", role: "Cyber Lead" },
       { name: "Poonguzhali", tier: "Core", role: "Cyber Co-Lead" },
-      { name: "Anaswara A", tier: "Core", role: "Chair", photo: "/team/anashwara.webp", photoPosition: "50% 15%" },
+      {
+        name: "Anaswara A",
+        tier: "Core",
+        role: "Chair",
+        photo: "/team/anashwara.webp",
+        photoPosition: "50% 15%",
+      },
       { name: "Tenisha", tier: "Core", role: "Core Member", photo: "/team/cyber-tenisha.webp" },
       { name: "Rajmohith", tier: "Core", role: "Core Member", photo: "/team/rajmohith.webp" },
       {
