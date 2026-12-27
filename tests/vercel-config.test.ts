@@ -21,9 +21,11 @@ describe("vercel.json static media cache headers", () => {
   it("matches public media files by extension without caching page routes or /assets", () => {
     const config = readVercelConfig();
     expect(config.framework).toBe("tanstack-start");
-    expect(config.headers).toHaveLength(1);
+    expect(config.headers).toHaveLength(2);
 
-    const rule = config.headers![0]!;
+    const rule = config.headers!.find((header) =>
+      header.headers.some((item) => item.key.toLowerCase() === "cache-control"),
+    )!;
     const cacheHeader = rule.headers.find((h) => h.key.toLowerCase() === "cache-control");
     expect(cacheHeader?.value).toBe(
       "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
@@ -68,5 +70,18 @@ describe("vercel.json static media cache headers", () => {
     ]) {
       expect(pattern.test(nonMediaPath), `Expected NO match for ${nonMediaPath}`).toBe(false);
     }
+  });
+
+  it("retains the site-wide security headers", () => {
+    const config = readVercelConfig();
+    const rule = config.headers!.find((header) => header.source === "/(.*)");
+
+    expect(rule?.headers.map((header) => header.key)).toEqual([
+      "Content-Security-Policy-Report-Only",
+      "X-Frame-Options",
+      "X-Content-Type-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+    ]);
   });
 });

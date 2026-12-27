@@ -126,10 +126,11 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
   const viewRef = useRef("gallery");
   const [imgs, setImgs] = useState<string[]>(() => events.map((e) => e.image ?? ""));
   const [view, setView] = useState<"gallery" | "page" | "list">("gallery");
+  const [webglFailed, setWebglFailed] = useState(false);
   const [cur, setCur] = useState(0);
+  const [photoIdx, setPhotoIdx] = useState(0);
   const [seq, setSeq] = useState(0);
   const [ready, setReady] = useState(false);
-  const [webglFailed, setWebglFailed] = useState(false);
   const [focused, setFocused] = useState(false);
   const [landed, setLanded] = useState(true);
   const [details, setDetails] = useState(true);
@@ -137,6 +138,7 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
   const openEvent = (i: number, from: Rect | null) => {
     flyFrom.current = from;
     setCur(i);
+    setPhotoIdx(0);
     setLanded(false);
     setDetails(false);
     setView("page");
@@ -826,7 +828,8 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
           renderer.domElement.remove();
           api.current = null;
         };
-      } catch {
+      } catch (err) {
+        console.error("EventGallery WebGL initialization failed, switching to list view", err);
         disposables.forEach((d) => d.dispose());
         if (createdRenderer) {
           createdRenderer.dispose();
@@ -847,6 +850,8 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
   }, []);
 
   const e = events[cur] ?? events[0]!;
+  const eventPhotos = e.images && e.images.length > 0 ? e.images : imgs[cur] ? [imgs[cur]] : [];
+  const activePhoto = eventPhotos[photoIdx] ?? imgs[cur] ?? "";
   const more = Array.from({ length: Math.min(4, n - 1) }, (_, k) => (cur + 1 + k) % n);
   const Toggle = () =>
     webglFailed ? null : (
@@ -940,8 +945,28 @@ export function EventGallery({ events }: { events: GalleryEvent[] }) {
         <div className="eg-wrap">
           <div className="eg-left">
             <div ref={imgBox} className="eg-print" style={{ opacity: landed ? 1 : 0 }}>
-              {imgs[cur] && <img src={imgs[cur]} alt={`${e.title} event photo`} />}
+              {activePhoto && <img src={activePhoto} alt={`${e.title} event photo`} />}
             </div>
+            {eventPhotos.length > 1 && (
+              <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Event photos">
+                {eventPhotos.map((src, idx) => (
+                  <button
+                    key={src}
+                    type="button"
+                    aria-label={`View photo ${idx + 1} of ${eventPhotos.length} for ${e.title}`}
+                    aria-pressed={photoIdx === idx}
+                    onClick={() => setPhotoIdx(idx)}
+                    className={`h-12 w-16 overflow-hidden rounded border transition ${
+                      photoIdx === idx
+                        ? "border-amber-300 ring-2 ring-amber-300/50"
+                        : "border-white/20 opacity-65 hover:opacity-100"
+                    }`}
+                  >
+                    <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="eg-meta eg-mono" style={{ opacity: details ? 1 : 0 }}>
               <span>
                 {cur + 1}/{n}
