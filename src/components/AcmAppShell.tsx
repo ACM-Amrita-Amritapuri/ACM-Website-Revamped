@@ -1,8 +1,8 @@
 import { useLocation, useMatches, useNavigate, useRouter } from "@tanstack/react-router";
 import {
+  Suspense,
   createContext,
   lazy,
-  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -1028,6 +1028,9 @@ type Person = {
   photoPosition?: string;
   photoScale?: number;
   photoOrigin?: string;
+  instagram?: string;
+  linkedin?: string;
+  github?: string;
 };
 const P = (name: string, role: string, photo: string, area?: string): Person =>
   area ? { name, role, photo, area } : { name, role, photo };
@@ -1035,7 +1038,7 @@ const P = (name: string, role: string, photo: string, area?: string): Person =>
 const STATS = [
   ["08", "Hackathon awards"],
   ["100+", "Projects shipped"],
-  ["26", "Events hosted"],
+  ["08", "Events hosted"],
   ["08", "Research papers"],
 ] as const;
 const GOALS = [
@@ -1140,21 +1143,21 @@ const EVENTS: GalleryEvent[] = [
     text: "An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.",
     tags: ["Ideation", "Innovation", "Collaboration"],
     image: "/events/ideathon-auditorium.webp",
+    images: ["/events/ideathon-auditorium.webp", "/events/ideathon-team.webp"],
     aspect: 400 / 382,
     tone: "#3A3550",
   },
   {
-    year: "2025–2026",
-    title: "ACM Ideathon",
-    type: "Ideation & Innovation Event",
-    date: "2025–2026",
-    format: "Collaborative ideation",
-    audience: "Students",
-    text: "An event bringing together creative minds to share ideas, collaborate, and showcase innovative solutions.",
-    tags: ["Ideation", "Innovation", "Collaboration"],
-    image: "/events/ideathon-team.webp",
-    aspect: 480 / 365,
-    tone: "#3A3550",
+    ...ANNUAL_EVENT_2026,
+    image: "/events/acm-annual-event-2026-1.jpg",
+    images: [
+      "/events/acm-annual-event-2026-1.jpg",
+      "/events/acm-annual-event-2026-2.jpg",
+      "/events/acm-annual-event-2026-3.jpg",
+      "/events/acm-annual-event-2026-4.jpg",
+      "/events/acm-annual-event-2026-5.jpg",
+    ],
+    aspect: 573 / 777,
   },
   { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-1.webp", aspect: 573 / 777 },
   { ...ANNUAL_EVENT_2026, image: "/events/acm-annual-event-2026-2.webp", aspect: 1024 / 564 },
@@ -1194,16 +1197,68 @@ const EVENTS: GalleryEvent[] = [
   { ...EPOCHON_2_0, image: "/events/epochon-2-0-5.webp", aspect: 1024 / 759 },
 ];
 const CORE: Person[] = [
-  { ...P("Anaswara A", "Chair", "anashwara", "Core Committee"), photoPosition: "50% 15%" },
-  P("Sanjay", "Vice Chair", "sanjay", "SIG AI"),
-  P("Nishanth", "Vice Chair", "nishanth", "SIG AI"),
+  {
+    ...P("Anaswara A", "Chair", "anashwara", "Core Committee"),
+    photoPosition: "50% 15%",
+    instagram: "https://www.instagram.com/anaswara_ani1?igsh=MXU5NWRranN1bXc5MQ==",
+    linkedin: "https://www.linkedin.com/in/anaswara-anil-2403b3282/",
+    github: "https://github.com/Atrnl",
+  },
+  {
+    ...P("Sanjay", "Vice Chair", "sanjay", "SIG AI"),
+    instagram: "https://www.instagram.com/__sanjay_hs?igsh=MWFzMXRnODhsbzFwOA==",
+    linkedin:
+      "https://www.linkedin.com/in/sanjay-viswakarma-hs?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/ima-a",
+  },
+  {
+    ...P("Nishanth", "Vice Chair", "nishanth", "SIG AI"),
+    instagram: "https://www.instagram.com/nishanth_1812/",
+    linkedin: "https://www.linkedin.com/in/nishanthdevabathini/",
+    github: "https://github.com/Nishanth1812",
+  },
   P("Sreelaya", "Secretary", "sreelaya", "Core Committee"),
-  P("Punit", "Treasurer & SIG AI Lead", "punit", "SIG AI"),
+  {
+    ...P("Punit", "Treasurer & SIG AI Lead", "punit", "SIG AI"),
+    instagram: "https://www.instagram.com/punit_279_/",
+    linkedin: "https://www.linkedin.com/in/punit-raveendran-805407321",
+    github: "https://github.com/PunitRaveendran",
+  },
   {
     ...P("Sai Anand", "Web Master", "/team/sai-anand-webmaster.webp", "SIG Web & App"),
     photoPosition: "100% 80%",
     photoScale: 1.38,
     photoOrigin: "98% 56%",
+    instagram: "https://www.instagram.com/saianand.petluri?igsh=MTR3dXczYTNweTBldw==",
+    linkedin:
+      "https://www.linkedin.com/in/sai-anand-petluri-50194b333?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/Anand9876",
+  },
+  {
+    ...P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
+    linkedin: "https://www.linkedin.com/in/anirudh05suresh",
+    github: "https://github.com/Anirudh05bit",
+  },
+  {
+    ...P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
+    instagram: "https://www.instagram.com/verum_semin?igsh=OGZ2M3l1YTZlMGxk",
+    linkedin:
+      "https://www.linkedin.com/in/semin-achankunju-2536582ba?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/smnachankunju",
+  },
+  {
+    ...P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.jpg", "SIG Glitch"),
+    instagram: "https://www.instagram.com/parth.forgot.what.you.said?lqvp=MXAxamxtMGoyODQ5bA==",
+    linkedin:
+      "https://www.linkedin.com/in/parth-bajad-422609359?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/Ace72-stack",
+  },
+  {
+    ...P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.jpg", "SIG AI"),
+    instagram: "https://www.instagram.com/mohithzz_07/",
+    linkedin:
+      "https://www.linkedin.com/in/mohith-dande-01b58a371?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    github: "https://github.com/Mohith1-stack",
   },
   P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
   P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
@@ -1243,6 +1298,10 @@ const ALUMNI: Record<string, Person[]> = {
     {
       ...P("Karthik Kishor", "Alumni Member", "/team/karthik-kishor.webp"),
       photoPosition: "55% 15%",
+    },
+    {
+      ...P("Karthik R S", "Alumni Member", "/team/karthik-rs.jpg"),
+      photoPosition: "50% 15%",
     },
   ],
   "2024-25": [
@@ -1349,7 +1408,17 @@ function Page({
     case "faculty":
       return <LazyFacultyExperience />;
     case "alumni":
-      return <AlumniPage />;
+      return (
+        <Suspense
+          fallback={
+            <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+              Loading…
+            </div>
+          }
+        >
+          <AlumniPage />
+        </Suspense>
+      );
   }
 }
 

@@ -352,6 +352,7 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
     members: [
       { name: "Punit Raveendran", tier: "Core", role: "AI Lead", photo: "/team/punit.webp" },
       { name: "Mohith Dande", tier: "Core", role: "AI Co-Lead", photo: "/team/ai-mohith.webp" },
+      { name: "Sanjay", tier: "Core", role: "Vice Chair", photo: "/team/sanjay.webp" },
       { name: "Nishanth D", tier: "Core", role: "ACM Vice-Chair", photo: "/team/nishanth.webp" },
       { name: "Nandana", tier: "Member", photo: "/team/ai-nandana.webp" },
       { name: "Nitish", tier: "Member", photo: "/team/ai-nitish.webp" },
@@ -861,8 +862,8 @@ const SIG_GROUPS_IN_SOURCE_ORDER: SigGroup[] = [
       },
       { name: "Anvesh", tier: "Member" },
       { name: "Arjun", tier: "Member" },
-      { name: "Joseph", tier: "Member" },
-      { name: "Abhinav", tier: "Member" },
+      { name: "Joseph", tier: "Member", photo: "/team/cyber-joseph.jpg" },
+      { name: "Abhinav", tier: "Member", photo: "/team/cyber-abhinav.jpg" },
     ],
     whyJoin: {
       eyebrow: "TRACK RECORD",
