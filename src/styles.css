@@ -284,6 +284,9 @@
 .rw-portrait-in {
   animation: rw-portrait-in 1.2s var(--rw-ease) both;
 }
+[data-first-view] :is(.rw-banner-in, .rw-album-in, .rw-portrait-in) {
+  animation-duration: 0.35s;
+}
 .rw-portrait-out {
   animation: rw-portrait-out 1s var(--rw-ease) forwards;
 }

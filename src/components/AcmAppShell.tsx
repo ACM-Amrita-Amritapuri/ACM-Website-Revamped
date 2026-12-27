@@ -1247,23 +1247,19 @@ const CORE: Person[] = [
     github: "https://github.com/smnachankunju",
   },
   {
-    ...P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.jpg", "SIG Glitch"),
+    ...P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.webp", "SIG Glitch"),
     instagram: "https://www.instagram.com/parth.forgot.what.you.said?lqvp=MXAxamxtMGoyODQ5bA==",
     linkedin:
       "https://www.linkedin.com/in/parth-bajad-422609359?utm_source=share_via&utm_content=profile&utm_medium=member_android",
     github: "https://github.com/Ace72-stack",
   },
   {
-    ...P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.jpg", "SIG AI"),
+    ...P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.webp", "SIG AI"),
     instagram: "https://www.instagram.com/mohithzz_07/",
     linkedin:
       "https://www.linkedin.com/in/mohith-dande-01b58a371?utm_source=share_via&utm_content=profile&utm_medium=member_android",
     github: "https://github.com/Mohith1-stack",
   },
-  P("Anirudh Suresh", "Web & App Development Lead", "/team/anirudh.webp", "SIG Web & App"),
-  P("Semin", "Cyber SIG Lead", "semin", "SIG Cyber"),
-  P("Parth", "SIG Glitch Lead", "/team/parth-glitch-lead.webp", "SIG Glitch"),
-  P("Mohith Dande", "AI Co-Lead", "/team/ai-mohith.webp", "SIG AI"),
   P("Gowri Menon", "Web & App Co-Lead", "/team/web-gowri-menon.webp", "SIG Web & App"),
   P("Poonguzhali", "Cyber Co-Lead", "/team/poonguzhaly.webp", "SIG Cyber"),
   P("Rajmohith", "Cyber Core Member", "rajmohith", "SIG Cyber"),
